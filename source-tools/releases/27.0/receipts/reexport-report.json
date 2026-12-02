@@ -1,0 +1,1496 @@
+{
+  "stats": {
+    "pbr_complex": 189,
+    "pbr_with_metal": 166,
+    "pbr_with_emissive": 135,
+    "iridescent_weapon_vfx": 11,
+    "translucent_glass": 12,
+    "pbr_alpha_masked": 3
+  },
+  "materials": {
+    "materials/df_items_v1/m_004d2ec1ab0d52a13d0a702a.vmat": {
+      "ue_json": "Prop_Collect_CapacitorA_1626.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_011e97215b8c2693ec9ad50f.vmat": {
+      "ue_json": "props_collect_lamp_1142.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_026bbd709cc02fa761afda78.vmat": {
+      "ue_json": "props_collect_MirrorYanzu_1189_02.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_03a3ae762caed082e8d95d36.vmat": {
+      "ue_json": "Prop_Collect_TacFigureB_1415.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_06292def822a2e21098f7a59.vmat": {
+      "ue_json": "props_collect_tankbattery_1087.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_07573e2367c1a012217b82a3.vmat": {
+      "ue_json": "Prop_Collect_RabbitDeity_1759.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_086b4c7a19feddc1183522b8.vmat": {
+      "ue_json": "props_collect_Story_666.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0a342ea7e50431e44763b97a.vmat": {
+      "ue_json": "props_collect_AmiyafigureB_1278.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0a5bfaffe71acb5eae2d97f0.vmat": {
+      "ue_json": "Prop_Collect_HavvkBadge_1476.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0bd869f7d9ca711ab291d07b.vmat": {
+      "ue_json": "Prop_PlaySKU_Poker_JokeRed_1615.json",
+      "parent": "M_Collection_Poker_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0cd2ea31fcc0f6f8c272da1a.vmat": {
+      "ue_json": "props_collect_Typewriter_1298_02.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": true
+    },
+    "materials/df_items_v1/m_0ceba80388d0f7c3e245b67c.vmat": {
+      "ue_json": "props_collect_Phonograph_1146.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0d8f314f7dd62fe46d1ca956.vmat": {
+      "ue_json": "props_key_ForrestReisKey_1288.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0e4f39bb827caf577c2ba74e.vmat": {
+      "ue_json": "props_collect_Echains_1320.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0e7d758bf4aeff65fe5169aa.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_TigerFish_1680.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_0ef387da24fec140b7bd0d48.vmat": {
+      "ue_json": "Prop_Collect_LootNote_1452.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_103e28715c7a74a13e608031.vmat": {
+      "ue_json": "Prop_Collect_5C5P2_up_1479.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_12dacec64eaaa66d419d4b24.vmat": {
+      "ue_json": "props_collect_GoldenCroc_1360.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1478f39e7a7758ef2f12acd0.vmat": {
+      "ue_json": "props_collect_9420_125.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_15111606502e60265f7a2f0b.vmat": {
+      "ue_json": "props_collect_handgun_409_02.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_15ccc0a0c56a88fd68787daf.vmat": {
+      "ue_json": "props_key_DfTreasure_810.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_172b55f6a21c7d322a09fbfa.vmat": {
+      "ue_json": "Prop_Collect_RocketChroma_1451.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_197615eba62f3f271b333f9d.vmat": {
+      "ue_json": "props_collect_ventilator_1065.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1aa8b84452de2a79af9d59c6.vmat": {
+      "ue_json": "Prop_Collect_AnaisReborn1_ig_RCV_1650.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1d70645620e597887260ae76.vmat": {
+      "ue_json": "Prop_Collect_BoatKey_1696.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1e301e1b439f346edac2437f.vmat": {
+      "ue_json": "props_collect_Treasure_494.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1ed25d30eb2415b9017ba390.vmat": {
+      "ue_json": "props_key_PrisonLV3_1242.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_1fd3e0161cc88af48f18c3bb.vmat": {
+      "ue_json": "Prop_Collect_LifeSupport_1377.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_203bed891e298e5d5ee02db4.vmat": {
+      "ue_json": "Prop_Collect_AnaisReborn1_ig_Chibi_1649.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_20d54e4688de8c5e385b4d6b.vmat": {
+      "ue_json": "props_tactical_561.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_21f7edaf1d3f687ff85e8712.vmat": {
+      "ue_json": "props_keycard_Astropark_Gold_712.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_220a59cab028ab79e52101ff.vmat": {
+      "ue_json": "Prop_Collect_ReactorCore_1559.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2223cf36ae31d4bd1679e710.vmat": {
+      "ue_json": "props_keycard_Dam_706.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2663c73ea14d5630275bf503.vmat": {
+      "ue_json": "props_Ammo_727.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_29b21aaca7f79390432ce6bd.vmat": {
+      "ue_json": "Prop_Collect_ChessRook_1539.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2a58ed44353e07d407d13cee.vmat": {
+      "ue_json": "Prop_Container_WhiteClam_1424.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2d06cb473c42d0d6056274fa.vmat": {
+      "ue_json": "Prop_Collect_SoccerChroma_1443.json",
+      "parent": "M_Unique_Prop_Collect_Soccer_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2d1450911c5eeaeb8d5d0a9e.vmat": {
+      "ue_json": "props_tactical_561_Glass.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2d1d4198582c75bbcbc848d4.vmat": {
+      "ue_json": "props_collect_Giltcard_1208.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2e2a576a376ed1a8e9c28839.vmat": {
+      "ue_json": "Prop_Collect_ChessTimer_1525_02.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_2e5aa777789eb27ef8e80388.vmat": {
+      "ue_json": "props_key_DamMauriceKey_1287.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_326a4c31746a118ba24fe970.vmat": {
+      "ue_json": "props_collect_box_672.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_346762b3aa6018dabef3efa2.vmat": {
+      "ue_json": "props_collect_laptop_948.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_35afd460baeb65b190f794b9.vmat": {
+      "ue_json": "props_collect_reactor_1083.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_35c2ebe0351caf6b7d60c3d2.vmat": {
+      "ue_json": "props_collect_Story_533.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_3ba20ccc53e5c036c838f627.vmat": {
+      "ue_json": "props_collect_6D2KC_8o_1331.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_3c442a55a6c5ec0224e35327.vmat": {
+      "ue_json": "props_collect_Painting_1323.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_3c79d6116be17c5655ce22fd.vmat": {
+      "ue_json": "Prop_Key_NukeKeyGold_1505.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_3cd2fc91581eed269db7d2d7.vmat": {
+      "ue_json": "props_collect_FlashdiskAdv_1259.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_3e3f6a030fe8cad1ca2a43de.vmat": {
+      "ue_json": "props_collect_portableradar_943.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_40262d5357ff0530329326fd.vmat": {
+      "ue_json": "props_collect_militaryPDA_930.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_405e01790cd40a86ab91e8d2.vmat": {
+      "ue_json": "Prop_Collect_A0874_m0_1497_1.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_41ad21025557018cdaa40e6a.vmat": {
+      "ue_json": "props_collect_graphicscard_946.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_42bc45e3455f93408c299dd8.vmat": {
+      "ue_json": "props_collect_winepot_1145.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_435b98ac13f4c9caffdc24e3.vmat": {
+      "ue_json": "props_key_Jailgoldkey_1244.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_446671b36d728448525d9c0a.vmat": {
+      "ue_json": "props_collect_PajamasFigureFG_1366.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_452eca943e5fd6035d6f3706.vmat": {
+      "ue_json": "Prop_Collect_PlasCut_1507.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_458460c2ceffe072d207c8df.vmat": {
+      "ue_json": "props_collect_Oceantears_1226.json",
+      "parent": "M_Unique_Oceantears_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_45b0e28746dcaf700b62ec03.vmat": {
+      "ue_json": "Prop_Collect_RedChili_1448_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_47ccf330f01d3107d04296cb.vmat": {
+      "ue_json": "Prop_Collect_ChessBishop_1637.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_4819f25688bc0c239e0ebabe.vmat": {
+      "ue_json": "food_energygel_030.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_496c851f687172e679988d6f.vmat": {
+      "ue_json": "props_collect_DfTreasure_811.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_4a31fb32d331472135ee513e.vmat": {
+      "ue_json": "props_collect_Electronic_607.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_4fd4fb4ca6e8f480afd34f5e.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_SnakeHead_1675.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_51f0af219c7dc9ab0e0d6fff.vmat": {
+      "ue_json": "props_collect_Videotape_1284.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5284fdd4e08217c59eab48e6.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_Salmon_1679.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_52cc2fcd762491c25f677958.vmat": {
+      "ue_json": "props_collect_keyring_691.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_53dbb0dfc8910f77c5b19cfa.vmat": {
+      "ue_json": "props_collect_Receiver_1275.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5406fd1958e78bb9a3301ebe.vmat": {
+      "ue_json": "Prop_Collect_OperationToken_1408.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_540a423fdf52c3dccf409554.vmat": {
+      "ue_json": "Prop_Collect_FSL_1428.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_54e87a516da4e468288c4213.vmat": {
+      "ue_json": "Prop_Collect_Staff_1697.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_56cc7f1a52223ea74b5e48e9.vmat": {
+      "ue_json": "props_keycard_Dam_Gold_710.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_56f22d9cc7491253cdc0b0a1.vmat": {
+      "ue_json": "props_keycard_Astropark_708.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_58aaff0553e46e45dd42116c.vmat": {
+      "ue_json": "props_collect_Electronic_507.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_594a6f54e8c6420de4609ee0.vmat": {
+      "ue_json": "props_collect_GoldenEgg_1282.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_597fe51c79a140df380a5b3c.vmat": {
+      "ue_json": "Prop_Collect_StarSensor_1385.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5a9b5807ef19f0d3d042c0c3.vmat": {
+      "ue_json": "props_key_Jailmasterkey_1243.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5ae22e8d3423f34e9e376049.vmat": {
+      "ue_json": "props_collect_Electronic_646.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5b49801ee88154924db99cba.vmat": {
+      "ue_json": "Prop_Key_VioletKey_1411.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5d59910d248ff99a99e1593a.vmat": {
+      "ue_json": "props_collect_BlackTortoise_1160.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_5e73a696c9d16a0b6725f41d.vmat": {
+      "ue_json": "props_collect_Typewriter_1298_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6105ab570dcf64288c79284c.vmat": {
+      "ue_json": "Prop_Collect_LambChibi_1465.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6241d5a5628d79077ba64b80.vmat": {
+      "ue_json": "props_collect_PorcelainPot_1328.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_62b814949b66acfb2cfb932f.vmat": {
+      "ue_json": "props_collect_WardenMedal_1300.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_634268106db83c4471d45991.vmat": {
+      "ue_json": "Prop_Collect_ChessTimer_1525_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6389ab855bd127a36352eca4.vmat": {
+      "ue_json": "props_collect_MBTmodel_955.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_63eda2cc5218108533e0da71.vmat": {
+      "ue_json": "props_collect_Story_643.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6605437110d1544e33501e86.vmat": {
+      "ue_json": "props_Ammo_815.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_66daeb54e29c23ab5d657f90.vmat": {
+      "ue_json": "Prop_Key_SpaceCityHudsonKey_1528.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_69700cf31025e24579d0c122.vmat": {
+      "ue_json": "Prop_Collect_HoodieFigureB_1401.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6a1fd70daed9e4e32a257994.vmat": {
+      "ue_json": "props_collect_Buliding_500.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6cff6e0249ee84591b51b26d.vmat": {
+      "ue_json": "Prop_Collect_A0874_4m_1498.json",
+      "parent": "M_Collection_SSS_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6d4eddd4a7a7c3d325a4f24b.vmat": {
+      "ue_json": "props_collect_Treasure_529.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6e867ca9fd875dfbcb916a06.vmat": {
+      "ue_json": "props_collect_MirrorYanzu_1189_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6e88352f5dad55b381dbb58b.vmat": {
+      "ue_json": "props_Ammo_730.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6f1aacb6a733f64b322995eb.vmat": {
+      "ue_json": "Prop_Key_GoldKey_1412.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6f58eaf502b5456480e1bbb8.vmat": {
+      "ue_json": "Prop_Collect_7DL9D_ig_1521.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_6ff6a484555cce747dac2ed2.vmat": {
+      "ue_json": "props_collect_Chess_1148.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_709ea8db7a0ea6a9e97a20ac.vmat": {
+      "ue_json": "props_collect_RareCaviar_1183.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_722fb5571f2a01f1fbcd6fc6.vmat": {
+      "ue_json": "Prop_Collect_harmonica_fm_1652_02.json",
+      "parent": "M_Collect_harmonica_1652_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": true
+    },
+    "materials/df_items_v1/m_736b1701b77db96ca787bacb.vmat": {
+      "ue_json": "props_collect_Iridescence_1216.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_744a098634357b228e80b8aa.vmat": {
+      "ue_json": "props_collect_luxurywatch_926_G.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_75586526be0bbddbf6fa09f2.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_Arowana_1676.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_76f45e0434db7a8382f89c6c.vmat": {
+      "ue_json": "props_collect_Electronic_644.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_78171baecff0e0150f416221.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_BullShark_1678.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_78b8d762d76ac0bf939b259b.vmat": {
+      "ue_json": "props_collect_ECMO_1202.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_7c4be6f2dce23ccd5294f710.vmat": {
+      "ue_json": "Prop_Collect_harmonica_fm_1652_01.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_7c4c82b1a989da2e25c09b09.vmat": {
+      "ue_json": "props_collect_APCmodel_954.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_7cd4619dea742e712820a09f.vmat": {
+      "ue_json": "props_collect_Armilla_1143.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_7fd5a6d6788d133584d1ae81.vmat": {
+      "ue_json": "Props_Collect_Medical_464B.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_854d4dda989f0a76a0990238.vmat": {
+      "ue_json": "props_collect_topserver_1078.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_87137885c42c187862f4524d.vmat": {
+      "ue_json": "Prop_Collect_RedCarp_1395.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_8766adfb8ec74691bdfa7b4b.vmat": {
+      "ue_json": "Prop_Collect_AbsoluteCinema_1558.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_8abf24b568b91e86117378fe.vmat": {
+      "ue_json": "props_keycard_Brakkesh_709.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_8b6fc0e95b0c88c80656c488.vmat": {
+      "ue_json": "props_collect_Buoyancy_1239.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_8d91179ccc944e2bf1e8c82e.vmat": {
+      "ue_json": "Prop_Collect_RedMandel_1475_02.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_917f7d99c2b668b935c28957.vmat": {
+      "ue_json": "Prop_Collect_9CYV3_2g_1432.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_91e32b7afbf15f9b6b031aae.vmat": {
+      "ue_json": "props_collect_Electronic_602.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_95acb78c5f0da0c2284138fc.vmat": {
+      "ue_json": "props_collect_box_541.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_97940d00deedc7e513ce079f.vmat": {
+      "ue_json": "Prop_Collect_PeaceApple_1403.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_97fedf5e3508d67f49dbf1d7.vmat": {
+      "ue_json": "Prop_Collect_NukeElement_1404.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_996f29f73a41f444aafa248c.vmat": {
+      "ue_json": "Prop_Collect_GTIBadge_1478.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_997c061d4c695d58f3f7ba55.vmat": {
+      "ue_json": "Prop_Key_NukeKey_1504.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_997ee502362d1653611c9ae4.vmat": {
+      "ue_json": "props_collect_dustcatcher_1072_02.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_99ba7420f5f8012101cd3649.vmat": {
+      "ue_json": "props_collect_Codebox_1156.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_9a8751512be0b196b11256f9.vmat": {
+      "ue_json": "props_collect_GoldenNest_1301.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_9c1975e706dc2c3168d91178.vmat": {
+      "ue_json": "Props_Collect_Macbook_449.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_9d5d5a6c060fe24d1fcb64f3.vmat": {
+      "ue_json": "props_collect_guitar_245.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_9e3c9ea35d39176405d3173e.vmat": {
+      "ue_json": "Bullets_AmmoBox_50_1352.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_9eb1637e45a4efe63ee364a3.vmat": {
+      "ue_json": "props_collect_FusionUnit_1304_02.json",
+      "parent": "M_Weapon_NRMAC_Translucent_Master_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_a2d3ad58c939dd68ccf4d979.vmat": {
+      "ue_json": "props_key_PrisonLV1_1240.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_a33d68b972c9a49ad5e65955.vmat": {
+      "ue_json": "Prop_Collect_VlinderChibi_1648.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_a7db89b2006c98fb4f7174d0.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_BlackBait_1789.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b092a46bf4e546da6393f8c4.vmat": {
+      "ue_json": "Prop_Collect_U235_1506.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b1a03963b2fc7f8ee4100604.vmat": {
+      "ue_json": "Props_Collect_telephone_434.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b27e6907d663ea4654f8319f.vmat": {
+      "ue_json": "Prop_Collect_CoffeeMachine_1758.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b38846a91e5c76402086a267.vmat": {
+      "ue_json": "props_collect_6D2KC_8y_1316.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b3d5897954a610bb7778e9e7.vmat": {
+      "ue_json": "Prop_PlaySKU_Poker_DeckBox_1536_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b3e1b3d1f16a49aecd983bba.vmat": {
+      "ue_json": "Prop_Collect_Y2Nest_1695_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b4cee779d6357b9557804064.vmat": {
+      "ue_json": "props_collect_dustcatcher_1072_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b64eabc78d9a8cf6eeb8ff6a.vmat": {
+      "ue_json": "props_collect_FusionUnit_1304_01.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b6fed102f2fdc3f445c98987.vmat": {
+      "ue_json": "props_collect_reactor_1083_glass.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b8d311af31aded586dd70da6.vmat": {
+      "ue_json": "Props_Collect_Intelligence_457.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_b96293827d78307a8ebe3c1e.vmat": {
+      "ue_json": "Prop_Collect_Y2Nest_1695_03.json",
+      "parent": "M_Collection_DaHong_Mask_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": true
+    },
+    "materials/df_items_v1/m_b9d6eb7f11fe21cabbb5b8cb.vmat": {
+      "ue_json": "Prop_Collect_FortuneWheel_1405.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_bb1dad42c1bf41f1ddeb427b.vmat": {
+      "ue_json": "Prop_Collect_Envelope_1393.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_bbfe1f308e680f6b6fafdfc8.vmat": {
+      "ue_json": "props_collect_Medical_778.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_bc7b9a37c3072f399582bd74.vmat": {
+      "ue_json": "props_collect_precoffeebean_993.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_bc9c10f818128b556548d3b9.vmat": {
+      "ue_json": "props_keycard_Forest_Gold_711.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_bca1be8dc1845da561de42f4.vmat": {
+      "ue_json": "props_collect_Story_641.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_be5f63cded7060b7802fcf03.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_VIBalpha_1765.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c18c27d70f04eb564dd6836a.vmat": {
+      "ue_json": "Props_Collect_Electronic_466.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c39946e6b13d5cc6d002e246.vmat": {
+      "ue_json": "props_collect_sweeper_1071.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c5274c0901549cf772352f91.vmat": {
+      "ue_json": "props_AmmoBox_46X30_1345.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c5b8dc06d58214ddede0d7af.vmat": {
+      "ue_json": "Prop_Collect_ChessKing_1636.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c77a5c613513c81ac276b4fb.vmat": {
+      "ue_json": "props_collect_Treasure_702.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_c8eb8f2364151fbfb4aad480.vmat": {
+      "ue_json": "props_collect_dustcatcher_1072_G.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_cad091dfeb94378c896f2c6e.vmat": {
+      "ue_json": "props_collect_box_689.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_cb990842fa0058887b803387.vmat": {
+      "ue_json": "props_collect_Medrobot_1166.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_cca9e86de553780a8ddf2cb8.vmat": {
+      "ue_json": "props_collect_cloudstorage_1069.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_cecba76791e8244dd558534a.vmat": {
+      "ue_json": "props_collect_Electronic_646.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d10f8be1ee20128c24feb07d.vmat": {
+      "ue_json": "Prop_Collect_HorseRocket_1390.json",
+      "parent": "M_Unique_Prop_Collect_HorseRocket_1390_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d1a02cc3fc7e090f089f8f38.vmat": {
+      "ue_json": "Prop_Collect_HavvkBadgeEX_1481.json",
+      "parent": "M_S9_SafeCase_vy_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d1bddd4b6f7fd79a6f69490f.vmat": {
+      "ue_json": "props_collect_OldMan_1305.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d2fcdcc3f1023e486e1dfbff.vmat": {
+      "ue_json": "Prop_Collect_7DL9D_7r_1440.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d3a2af2f26bcc3bb68cc4eff.vmat": {
+      "ue_json": "props_collect_Story_533_glass.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d3c2f155c9e5785748c09db5.vmat": {
+      "ue_json": "Prop_Collect_Z73O1_ft_1453.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d40790d606296b08ee3123cf.vmat": {
+      "ue_json": "Prop_Collect_NukeElement_1404_Glass.json",
+      "parent": "M_Weapon_NRMAC_Translucent_Master_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d5bf87d0b7522cb3bc0ed09a.vmat": {
+      "ue_json": "props_collect_SpringFestival_1188.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d65dc7a8b1ca7d9545e77bec.vmat": {
+      "ue_json": "Prop_Collect_ChessKnight_1538.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d67fb4891fae25f79c60e83e.vmat": {
+      "ue_json": "Prop_Key_NukeBossKey_1527.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d6c84a6c33177ebd4f3ffd6b.vmat": {
+      "ue_json": "props_collect_Recorder_1299.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d7425ca727c500b537e1ba7c.vmat": {
+      "ue_json": "props_keycard_Brakkesh_Gold_713.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d78a37d44af016a728199854.vmat": {
+      "ue_json": "props_collect_militaryUAV_927_glass.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d869898b8c9ce0379e9597ca.vmat": {
+      "ue_json": "props_key_PrisonLV2_1241.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_d8aee4ef5ecb8e47886ca71a.vmat": {
+      "ue_json": "Prop_Collect_Y2Nest_1695_02.json",
+      "parent": "M_Collection_DaHong_Mask_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": true
+    },
+    "materials/df_items_v1/m_d902f88028c8704be20d0228.vmat": {
+      "ue_json": "props_collect_EsportsTrophy_1326.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_da51c065320e005227d980da.vmat": {
+      "ue_json": "Prop_Collect_7DL9D_7r_1440.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_dad5c22e38c8dc476869e930.vmat": {
+      "ue_json": "Prop_Collect_AhsarahBadgeEX_1482.json",
+      "parent": "M_S9_SafeCase_vy_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_dc857abb6ed7e6a5d79d755a.vmat": {
+      "ue_json": "props_collect_Prisonmap4_1272.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_dc85b42ab6b41c4787ee27fa.vmat": {
+      "ue_json": "pprops_collect_LunaFigureGold_1274_V2.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_dcb4139e2711e7049339e634.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_TenPounder_1681.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ddc283eea18521455c8895c8.vmat": {
+      "ue_json": "Prop_Collect_A0874_pa_1496.json",
+      "parent": "M_Unique_Prop_Collect_HorseRocket_1390_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_de9fc493d1a4f407dcb8f37c.vmat": {
+      "ue_json": "props_collect_8D8B8_52_1277.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e02c538f443fdb3345134b49.vmat": {
+      "ue_json": "props_collect_keyring_693.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e1b9d8944de514b512d9f83f.vmat": {
+      "ue_json": "props_collect_badge_232.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e41ad9e502a39cbf183eb828.vmat": {
+      "ue_json": "props_AmmoBox_68X51_1341.json",
+      "parent": "M_Weapon_NRMAC_Master_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e45b2786e3508b7211886cdb.vmat": {
+      "ue_json": "props_collect_militaryUAV_927.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e58b19e004ff863ef7863423.vmat": {
+      "ue_json": "props_keycard_Forest_707.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e630485e5a2ef82a6b662ef9.vmat": {
+      "ue_json": "props_collect_Medical_780.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e8a98c305f1f9299dca7b2fc.vmat": {
+      "ue_json": "Prop_Collect_Pouch_1413.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_e93d8bf1e3bf600aa7b8ab4c.vmat": {
+      "ue_json": "props_collect_terrarium_1153.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_eb9391974e693c2d24c8a6c7.vmat": {
+      "ue_json": "Prop_Collect_LifeSupport_1377_Glass.json",
+      "parent": "M_Weapon_NRMAC_Translucent_Master_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ed8ad2b20e2be12d75470f86.vmat": {
+      "ue_json": "props_Med_654_glass.json",
+      "parent": "M_Collection_Transparent_HD",
+      "shader": "glass",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_edafcdd0c02fbcf0155f9ea1.vmat": {
+      "ue_json": "props_collect_HyperGas_1309.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ee2d6ec6ccf995148f75a535.vmat": {
+      "ue_json": "Prop_Collect_GTIBadgeEX_1483.json",
+      "parent": "M_S9_SafeCase_vy_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_eeddb71965c3e20733b2d56d.vmat": {
+      "ue_json": "props_collect_Building_598.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ef2b7e3c48d9d606b49eda7c.vmat": {
+      "ue_json": "Prop_Collect_AhsarahBadge_1477.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_efed4d8fc3de12891fae4d63.vmat": {
+      "ue_json": "props_collect_carbattery_1082.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_efef5b3c99575076f222d553.vmat": {
+      "ue_json": "Prop_PlaySKU_Fishing_Trout_1677.json",
+      "parent": "M_Unique_Prop_PlaySKU_Fish_Common_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f1d631831f5f7a239ecea077.vmat": {
+      "ue_json": "props_collect_ColorfulEgg_1283.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f2572f4921200028a230a01f.vmat": {
+      "ue_json": "props_collect_box_305.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f29d81d0b6bf770a03bf53b0.vmat": {
+      "ue_json": "Prop_Collect_RocketChroma_1451.json",
+      "parent": "M_Unique_TastienGold_HD",
+      "shader": "iridescent",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f395938e1348cae03cbecf2f.vmat": {
+      "ue_json": "Prop_Collect_OxKey_1464.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": false,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f45ef61f46393f9efafd7b73.vmat": {
+      "ue_json": "props_collect_Surveyor_1158.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f4e0493246134188b4f185ac.vmat": {
+      "ue_json": "Props_Collect_Intelligence_458.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f65e86d85ced15af56f2a924.vmat": {
+      "ue_json": "props_collect_luxurywatch_926.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_f9bc8184118d3b519142d55b.vmat": {
+      "ue_json": "props_collect_UltrasonicKnife_1317.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_fa448d82ed9c1c43102b666b.vmat": {
+      "ue_json": "Prop_Collect_RedMandel_1475_01.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_fdc02e583b7a4439618da388.vmat": {
+      "ue_json": "props_Med_722_B1.json",
+      "parent": "M_Collection_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ffcb3313ded4d9461454b60f.vmat": {
+      "ue_json": "props_collect_Dailyessentials_508.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    },
+    "materials/df_items_v1/m_ffdee0ce994bf78c59c5ff66.vmat": {
+      "ue_json": "props_collect_Electronic_603.json",
+      "parent": "M_Collection_DaHong_HD",
+      "shader": "complex",
+      "has_emissive": true,
+      "is_masked": false
+    }
+  }
+}

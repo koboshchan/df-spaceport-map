@@ -1,0 +1,35 @@
+{
+  "sizes": {
+    "df_spaceport_release27_0_part0": {
+      "before_mb": 334.28,
+      "after_mb": 114.19
+    },
+    "df_spaceport_release27_0_part1": {
+      "before_mb": 417.74,
+      "after_mb": 154.75
+    }
+  },
+  "patch_stats": {
+    "swapped_to_hull": 11318,
+    "made_nonsolid": 4355,
+    "glass_converted": 466
+  },
+  "packed_models": 344,
+  "files": {
+    "df_spaceport_release27_0.vpk": {
+      "bytes": 1871601774,
+      "sha256": "e0a984749f9e214be4039db75995f8edc60416b4985b2028869ee6d4342d46f3",
+      "client_installed": true
+    },
+    "df_spaceport_release27_0_part0.vpk": {
+      "bytes": 157456337,
+      "sha256": "8ea4a7c4e424a7c0bd0dd73b5289d3a1a49510188406d8a29afcd0e9b3b54321",
+      "client_installed": true
+    },
+    "df_spaceport_release27_0_part1.vpk": {
+      "bytes": 231741347,
+      "sha256": "82513e3e389e4ead5a90186a7ae112bdf7912f8ce27c1783f121dc91d6515fad",
+      "client_installed": true
+    }
+  }
+}

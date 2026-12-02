@@ -1,0 +1,80 @@
+{
+  "red_entries_packed": 1197,
+  "layered517_entries_packed": 2068,
+  "total_entries_packed": 3265,
+  "vpk_bytes": 1983950606,
+  "vpk_sha256": "48ea2e68d80209b3f66e540a2127a02d4594dc1518a159b57e80b3c270eb61ae",
+  "client_installed": true,
+  "unlocked_red_items": [
+    [
+      "14060000003",
+      "高级头盔维修组合",
+      "models/df_items_v1/i_9c970d3979e46b0f30e59e63.vmdl"
+    ],
+    [
+      "15020010031",
+      "强化碳纤维板",
+      "models/df_items_v1/i_ebc0d36deedc936c1325ebd8.vmdl"
+    ],
+    [
+      "15200000049",
+      "炫彩麦小蛋",
+      "models/df_items_v1/i_cec5bf784767622bebc030a4.vmdl"
+    ],
+    [
+      "15200000069",
+      "炫彩克小圈",
+      "models/df_items_v1/i_3847dec3c29c095957131f8d.vmdl"
+    ],
+    [
+      "15200000115",
+      "炫彩兰小登",
+      "models/df_items_v1/i_dd06a5850f4bdc74d15d98fe.vmdl"
+    ],
+    [
+      "15200000125",
+      "炫彩鸟蛋",
+      "models/df_items_v1/i_8ca52d67653f3f43afec00df.vmdl"
+    ],
+    [
+      "15200000131",
+      "炫彩拉小宅",
+      "models/df_items_v1/i_92b3ac0cbb1340d4886a0926.vmdl"
+    ],
+    [
+      "15200000156",
+      "炫彩威小龙",
+      "models/df_items_v1/i_77522ae32b6dcadf15d7a0b4.vmdl"
+    ],
+    [
+      "15200000168",
+      "炫彩乌小蛋",
+      "models/df_items_v1/i_98e4b10f3801aa178ec52555.vmdl"
+    ],
+    [
+      "15200000185",
+      "炫彩足球",
+      "models/df_items_v1/i_3134a472759c0ebb71db7461.vmdl"
+    ],
+    [
+      "15200000197",
+      "炫彩露小娜",
+      "models/df_items_v1/i_efb70211f286c0c482fce980.vmdl"
+    ],
+    [
+      "15200000282",
+      "炫彩花小蝶",
+      "models/df_items_v1/i_d85302c43277dda87f2a89a5.vmdl"
+    ],
+    [
+      "15090910087",
+      "纯净人工晶簇",
+      "models/native_item_match_v1/hoa_glass_control.vmdl"
+    ],
+    [
+      "15200000072",
+      "至纯源石",
+      "models/df_items_v1/i_originiums_1252.vmdl"
+    ]
+  ]
+}
