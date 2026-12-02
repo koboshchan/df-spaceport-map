@@ -31,3 +31,7 @@ Complete Spaceport map compaction, breakable glass, decoded SM5 layered material
 ### 5. CS2 `1.42.0.1` Plugins (`source-tools/releases/27.0/plugins/`)
 - **`ItemSpawner v0.9.2-dualprimary-nobind-blockbag`**: Update-proof, zero-binary-hook, bind-free Dual Primary (auto-stows 2nd rifle with clip+reserve ammo; swap via double-tap `F`, `X`/`Z`/`C` radio keys, `!inv` Block Backpack GUI click, or `css_swap`).
 - **`DeltaOps v1.4.0-spaceport-14201`**: 6 Delta Force operators (`红狼 D-Wolf`, `蜂医 Stinger`, `露娜 Luna`, `威龙 Vyron`, `骇爪 Hackclaw`, `牧羊人 Shepherd`) updated for CS2 `1.42.0.1` (`point_hurt` damage with zero hardcoded offsets, bind-free `T` / Middle-Mouse triggers + `!v`/`!x`, FFA `mp_teammates_are_enemies` & Raid `200 HP` safe).
+
+## Release 27.0 Hotfixes (2026-12-01)
+- **Fixed `scenesystem.dll+0x77936` client crash**: Converted all `115` `csgo_static_overlay.vfx` materials (`8,051` prop instances across `part0` + `part1`) to `csgo_complex.vfx` (`F_ALPHA_TEST 1`, `F_DO_NOT_CAST_SHADOWS 1`), eliminating overlay constant-buffer overflow (`0` `csgo_static_overlay.vfx` remaining, `df_spaceport_release27_0.vpk` `sha256=975b29b0640b8839604eddb6135d4d6482ef59897cac1cc4fccdc6a92c495969`).
+- **`DeltaOps v2.0.0-spaceport-en`**: Rewritten in English for 4 operators (D-Wolf, Stinger, Luna, Vyron; Hackclaw & Shepherd removed), single active ability on Middle Mouse (`player_ping`), zero chat messages, no startup selection popup, using official Delta Force `SlotCharing.uasset` (`GamePlayMode_SOL`) cooldowns & gadget refresh timers.

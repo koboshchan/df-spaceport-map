@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "0.9.2-dualprimary-nobind-blockbag";
+    public override string ModuleVersion => "0.9.3-dualprimary-nobind-blockbag";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
@@ -239,7 +239,8 @@ public sealed class ItemSpawner : BasePlugin
             TrySwapPrimaryWeapons(player, st);
             return HookResult.Handled;
         }
-        foreach (string radioCmd in new[] { "radio", "radio1", "radio2", "radio3", "+radialradio", "+radialradio2" })
+        // Bind-free Dual Primary trigger #2: Press [C] (radio3 / +radialradio2) when carrying 2 primaries (Z reserved for DeltaOps Skill 1, X for Healthshot)
+        foreach (string radioCmd in new[] { "radio3", "+radialradio2" })
         {
             AddCommandListener(radioCmd, HandleRadioSwap);
         }
