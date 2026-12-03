@@ -1,0 +1,37 @@
+{
+  "release": "28.0",
+  "map_name": "df_spaceport_release28_0",
+  "vpk_bytes": 1927584329,
+  "vpk_mib": 1838.29,
+  "vpk_entries": 18398,
+  "vpk_md5": "E7AE5CDEB64C900C3EFB48F72096FEBB",
+  "vpk_sha256": "0341f94de4efaa1b00d476231c99cb76193c30f79c00396b05ec76ff345c4db1",
+  "vpk_verify": "PASS",
+  "missing_custom_rerl_refs": 0,
+  "interactive_entities": {
+    "prop_door_rotating": 83,
+    "func_door": 191,
+    "func_door_rotating": 2,
+    "func_button": 20,
+    "logic_branch": 5,
+    "prop_physics_glass": 225,
+    "ue_gameplay_bp_doors_added": 109,
+    "v4_static_doors_converted": 115
+  },
+  "overlays": {
+    "water_fancy_materials": 6,
+    "hd_led_billboards": 2,
+    "item_physics_models": 199,
+    "panorama_ui": [
+      "raid_inventory.vxml_c",
+      "raid_inv_lite.vxml_c",
+      "extracthud.vxml_c",
+      "raid_shop.vxml_c",
+      "raid_operator_select.vxml_c"
+    ]
+  },
+  "plugins": {
+    "ItemSpawner": "0.9.12-inv-prespawn-no-overflow",
+    "DeltaOps": "2.0.0-spaceport-en"
+  }
+}
