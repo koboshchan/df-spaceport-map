@@ -84,18 +84,18 @@ def step1_build_nomid_doorframe():
     uv_gltf = read_accessor(j, buf, prim["attributes"]["TEXCOORD_0"])
     indices = read_accessor(j, buf, prim["indices"])
 
-    # Source2Viewer glTF export maps CS2 (X, Y, Z) -> glTF (Y_cs2, Z_cs2, X_cs2) in meters (1 in = 0.0254m -> 39.37007874 in/m)
-    # Verify exact mapping from earlier inspection:
-    #   glTF X = [0, 0.325m] = [0, 12.8"]   -> CS2 Y = [0, 12.8"]
-    #   glTF Y = [0, 2.341m] = [0, 92.16"]  -> CS2 Z = [0, 92.16"]
-    #   glTF Z = [-1.463m, 0] = [-57.6", 0] -> CS2 X = [-57.6", 0]
+    # Source2Viewer glTF export maps CS2 (X, Y, Z) -> glTF (+X_cs2, +Z_cs2, -Y_cs2) in meters (1 in = 0.0254m)
+    # Exact inverse (det = +1): CS2 (X, Y, Z) = (glTF_X, -glTF_Z, glTF_Y) * M2IN
+    #   CS2 X = [0, 12.8"]  (depth)
+    #   CS2 Y = [0, 57.6"]  (width: center post at Y in [0, 3.6"], outer jamb at Y in [54.0", 57.6"])
+    #   CS2 Z = [0, 92.16"] (height: top lintel at Z >= 88.5")
     M2IN = 1.0 / 0.0254
 
     def to_cs2(v):
-        return (float(v[2]) * M2IN, float(v[0]) * M2IN, float(v[1]) * M2IN)
+        return (float(v[0]) * M2IN, float(-v[2]) * M2IN, float(v[1]) * M2IN)
 
     def nrm_to_cs2(n):
-        return (float(n[2]), float(n[0]), float(n[1]))
+        return (float(n[0]), float(-n[2]), float(n[1]))
 
     mat_name = "materials/df_v24/mat_80965a5ef1a3665f.vmat"
     smd_lines = [
@@ -116,19 +116,19 @@ def step1_build_nomid_doorframe():
         i0, i1, i2 = int(indices[ti]), int(indices[ti + 1]), int(indices[ti + 2])
         p0, p1, p2 = to_cs2(pos_gltf[i0]), to_cs2(pos_gltf[i1]), to_cs2(pos_gltf[i2])
 
-        # Center jamb post sits at X in [-3.6, 0.0], spanning Z in [0.0, 92.2].
-        # Top lintel sits at Z >= 88.5 across X in [-57.6, 0.0].
-        # Remove any triangle whose ALL vertices have X > -4.2 AND at least one vertex has Z < 88.2!
-        xs = (p0[0], p1[0], p2[0])
+        # Center jamb post sits at Y in [0.0, 3.6], spanning Z in [0.0, 92.2].
+        # Top lintel sits at Z >= 88.5 across Y in [0.0, 57.6].
+        # Remove any triangle whose ALL vertices have Y < 4.2 AND at least one vertex has Z < 88.2!
+        ys = (p0[1], p1[1], p2[1])
         zs = (p0[2], p1[2], p2[2])
-        if min(xs) > -4.2 and min(zs) < 88.2:
+        if max(ys) < 4.2 and min(zs) < 88.2:
             removed_tris += 1
             continue
 
         kept_tris += 1
         smd_lines.append(mat_name)
-        # Source2Viewer glTF winding is CCW; reverse to preserve outward normal in SMD
-        for idx, p in ((i0, p0), (i2, p2), (i1, p1)):
+        # Preserve outward normal winding (check cross product against averaged vertex normal)
+        for idx, p in ((i0, p0), (i1, p1), (i2, p2)):
             n = nrm_to_cs2(nrm_gltf[idx])
             u, v = float(uv_gltf[idx][0]), 1.0 - float(uv_gltf[idx][1])
             smd_lines.append(f"0 {p[0]:.6f} {p[1]:.6f} {p[2]:.6f} {n[0]:.6f} {n[1]:.6f} {n[2]:.6f} {u:.6f} {v:.6f}")
@@ -172,18 +172,18 @@ def step1_build_nomid_doorframe():
 \t\t\t\t\t\tparent_bone = ""
 \t\t\t\t\t\tsurface_prop = "metal"
 \t\t\t\t\t\tcollision_tags = "solid"
-\t\t\t\t\t\torigin = [ -55.8, 6.4, 46.1 ]
+\t\t\t\t\t\torigin = [ 6.4, 55.8, 46.1 ]
 \t\t\t\t\t\tangles = [ 0.0, 0.0, 0.0 ]
-\t\t\t\t\t\tdimensions = [ 3.6, 12.8, 92.2 ]
+\t\t\t\t\t\tdimensions = [ 12.8, 3.6, 92.2 ]
 \t\t\t\t\t},
 \t\t\t\t\t{
 \t\t\t\t\t\t_class = "PhysicsShapeBox"
 \t\t\t\t\t\tparent_bone = ""
 \t\t\t\t\t\tsurface_prop = "metal"
 \t\t\t\t\t\tcollision_tags = "solid"
-\t\t\t\t\t\torigin = [ -28.8, 6.4, 90.4 ]
+\t\t\t\t\t\torigin = [ 6.4, 28.8, 90.4 ]
 \t\t\t\t\t\tangles = [ 0.0, 0.0, 0.0 ]
-\t\t\t\t\t\tdimensions = [ 57.6, 12.8, 3.6 ]
+\t\t\t\t\t\tdimensions = [ 12.8, 57.6, 3.6 ]
 \t\t\t\t\t},
 \t\t\t\t]
 \t\t\t},
