@@ -61,10 +61,11 @@ BRIDGE_ZIPLINES = {
         "a": [-1335.101749, -7547.538201, 458.005608],
         "b": [-531.649288, -8320.615659, 402.067800],
         "poles": [
-            {"pos": [-1345.7892, -7554.0745, 362.9656], "ang": [0.0, 44.86834, 0.0]},
-            {"pos": [-520.6918, -8314.3157, 307.0278], "ang": [0.0, 224.86842, 0.0]},
+            {"pos": [-1346.192, -7553.353, 362.966], "ang": [0.0, 46.104, 0.0]},
+            {"pos": [-520.559, -8314.801, 307.028], "ang": [0.0, 226.104, 0.0]},
         ],
         "cable_model": "models/df_bridge/bridge_zip_intact_cable.vmdl",
+        "cable_ang": [0.0, 270.0, 0.0],  # Source 2 SMD importer rotates +90 deg around Z
     },
     "broken": {
         "id": "br_broken",
@@ -72,10 +73,11 @@ BRIDGE_ZIPLINES = {
         "a": [-1972.144194, -7757.328107, 457.743348],
         "b": [-1306.436689, -9059.673123, 402.405998],
         "poles": [
-            {"pos": [-1982.8317, -7763.8644, 362.7033], "ang": [0.0, 44.86834, 0.0]},
-            {"pos": [-1295.4792, -9053.3731, 307.3660], "ang": [0.0, 224.86842, 0.0]},
+            {"pos": [-1984.525, -7759.209, 362.703], "ang": [0.0, 27.074, 0.0]},
+            {"pos": [-1294.056, -9057.792, 307.366], "ang": [0.0, 207.074, 0.0]},
         ],
         "cable_model": "models/df_bridge/bridge_zip_broken_cable.vmdl",
+        "cable_ang": [0.0, 270.0, 0.0],  # Source 2 SMD importer rotates +90 deg around Z
     },
 }
 
@@ -218,7 +220,7 @@ def extract_variant_props(var_name: str, state_key: str):
     props.append({
         "model": zip_info["cable_model"],
         "pos": [round(v, 3) for v in zip_info["a"]],
-        "ang": [0.0, 0.0, 0.0],
+        "ang": zip_info["cable_ang"],
         "scale": 1.0,
         "solid": False,
     })

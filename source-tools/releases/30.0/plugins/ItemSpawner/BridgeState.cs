@@ -173,8 +173,8 @@ public sealed partial class ItemSpawner
         if (announce)
         {
             Server.PrintToChatAll(broken
-                ? "\x02[BRIDGE EVENT]\x01 South Bridge switched to \x10COLLAPSED (Broken)\x01 — broken bridge rubble & west zipline active!"
-                : "\x04[BRIDGE EVENT]\x01 South Bridge switched to \x10INTACT\x01 — road crossing & bridge zipline active!");
+                ? "\u0002[BRIDGE EVENT]\u0001 South Bridge switched to \u0010COLLAPSED (Broken)\u0001 — broken bridge rubble & west zipline active!"
+                : "\u0004[BRIDGE EVENT]\u0001 South Bridge switched to \u0010INTACT\u0001 — road crossing & bridge zipline active!");
         }
 
         void SpawnWave()
@@ -282,8 +282,8 @@ public sealed partial class ItemSpawner
     private string GetBridgeStatusChatLine()
     {
         return bridgeIsBroken
-            ? "\x10• South Bridge:\x01 \x02COLLAPSED (Broken)\x01 — Rocket ruins & west zipline active!"
-            : "\x10• South Bridge:\x01 \x04INTACT\x01 — Full road crossing & bridge zipline active!";
+            ? "\u0010• South Bridge:\u0001 \u0002COLLAPSED (Broken)\u0001 — Rocket ruins & west zipline active!"
+            : "\u0010• South Bridge:\u0001 \u0004INTACT\u0001 — Full road crossing & bridge zipline active!";
     }
 
     private void CmdBridgeState(CCSPlayerController? player, CommandInfo cmd)

@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.4.1-spaceport-raidloop";
+    public override string ModuleVersion => "1.4.2-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
     private bool pluginUnloaded;
 
