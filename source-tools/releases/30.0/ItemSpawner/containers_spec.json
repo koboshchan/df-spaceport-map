@@ -1,0 +1,570 @@
+[
+  {
+    "id": "tool_cabinet",
+    "canonical": "props_collect_983_3P",
+    "name": "Tool Cabinet",
+    "blueprint": "BP_InteractorContainer_ToolCabinetLarge_2",
+    "boxId": 936,
+    "tier": "T2",
+    "gridW": 6,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "tools",
+      "energy",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/props_collect_983_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__Close.uasset"
+    }
+  },
+  {
+    "id": "tool_cabinet_b",
+    "canonical": "props_collect_box_540_3P",
+    "name": "Large Tool Cabinet",
+    "blueprint": "BP_InteractorContainer_ToolCabinetLarge",
+    "boxId": 936,
+    "tier": "T2",
+    "gridW": 6,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "tools",
+      "energy",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/collect_box_540/props_collect_box_540_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Close.uasset"
+    }
+  },
+  {
+    "id": "wilderness_crate",
+    "canonical": "Props_Collect_box_542_2_3P",
+    "name": "Wilderness Supply Crate",
+    "blueprint": "BP_InteractorContainer_Militarybox7",
+    "boxId": 948,
+    "tier": "T2",
+    "gridW": 5,
+    "gridH": 7,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "repair",
+      "tools",
+      "medical",
+      "energy",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Props_Collect_box_542_2_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close.uasset"
+    }
+  },
+  {
+    "id": "ammo_crate",
+    "canonical": "Props_Collect_Box_542_3P",
+    "name": "Weapon / Ammo Crate",
+    "blueprint": "BP_InteractorContainer_Militarybox2",
+    "boxId": 933,
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "repair",
+      "tools",
+      "energy",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Props_Collect_Box_542_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close.uasset"
+    }
+  },
+  {
+    "id": "med_supply_pile",
+    "canonical": "Props_Collect_Box_543_3P",
+    "name": "Medical Supplies",
+    "blueprint": "BP_InteractorContainer_MedSupplyPile",
+    "boxId": 940,
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "medical",
+      "meds"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Props_Collect_Box_543_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Close.uasset"
+    }
+  },
+  {
+    "id": "server_rack",
+    "canonical": "props_collect_box_544_3P",
+    "name": "Server Rack",
+    "blueprint": "BP_InteractorContainer_Server",
+    "boxId": 937,
+    "tier": "T1",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/props_collect_box_544_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Close.uasset"
+    }
+  },
+  {
+    "id": "briefcase",
+    "canonical": "props_collect_box_545_3P",
+    "name": "Briefcase",
+    "blueprint": "BP_InteractorContainer_Handsuitcase",
+    "boxId": 938,
+    "tier": "T1",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "intel",
+      "electronics",
+      "craft",
+      "keycard"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/props_collect_box_545_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Close.uasset"
+    }
+  },
+  {
+    "id": "safe_code",
+    "canonical": "props_collect_box_546_02_3P",
+    "name": "Electronic Safe",
+    "blueprint": "BP_Interactor_Container_SafeBox_Code",
+    "boxId": 550001,
+    "tier": "T0",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 3.0,
+    "categories": [
+      "treasure",
+      "craft",
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/props_collect_box_546_02_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close_idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open_idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close.uasset"
+    }
+  },
+  {
+    "id": "safe_box",
+    "canonical": "props_collect_box_546_3P",
+    "name": "Safe",
+    "blueprint": "BP_Interactor_Container_SafeBox",
+    "boxId": 920,
+    "tier": "T0",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 3.0,
+    "categories": [
+      "treasure",
+      "craft",
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/props_collect_box_546_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close_idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open_idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close.uasset"
+    }
+  },
+  {
+    "id": "luxury_suitcase",
+    "canonical": "props_collect_box_547_3P",
+    "name": "Premium Suitcase",
+    "blueprint": "BP_InteractorContainer_Lxrysuitcase",
+    "boxId": 934,
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "craft",
+      "household",
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/props_collect_box_547_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Close.uasset"
+    }
+  },
+  {
+    "id": "clothing",
+    "canonical": "props_collect_box_549_3P",
+    "name": "Jacket / Clothing",
+    "blueprint": "BP_InteractorContainer_Cloth_Ground",
+    "boxId": 916,
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "keycard",
+      "intel",
+      "household",
+      "meds"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/props_collect_box_549_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_colse_idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_open_idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_colse_idle.uasset"
+    }
+  },
+  {
+    "id": "plastic_crate",
+    "canonical": "props_collect_box_553_3P",
+    "name": "Large Tool Box",
+    "blueprint": "BP_InteractorContainer_PlasticCrate",
+    "boxId": 906,
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "tools",
+      "energy",
+      "household"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/props_collect_box_553_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Close.uasset"
+    }
+  },
+  {
+    "id": "drawer_cabinet",
+    "canonical": "props_collect_box_558B_3P",
+    "name": "Drawer Cabinet",
+    "blueprint": "BP_InteractorContainer_CabinetDrawer",
+    "boxId": 914,
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "intel",
+      "household",
+      "tools",
+      "keycard"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/props_collect_box_558B_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_Close.uasset"
+    }
+  },
+  {
+    "id": "computer_case",
+    "canonical": "props_collect_box_559_3P",
+    "name": "PC Case",
+    "blueprint": "BP_InteractorContainer_ComputerCase",
+    "boxId": 909,
+    "tier": "T1",
+    "gridW": 3,
+    "gridH": 3,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/props_collect_box_559_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_Close.uasset"
+    }
+  },
+  {
+    "id": "aviation_crate",
+    "canonical": "props_collect_box_657_3P",
+    "name": "Aviation Crate",
+    "blueprint": "BP_InteractorContainer_AirCargoContainer",
+    "boxId": 943,
+    "tier": "T1",
+    "gridW": 6,
+    "gridH": 5,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "electronics",
+      "energy",
+      "tools",
+      "craft",
+      "treasure"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/props_collect_box_657_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_Close.uasset"
+    }
+  },
+  {
+    "id": "laptop_bag",
+    "canonical": "props_collect_computerbag_923_3P",
+    "name": "Laptop Bag",
+    "blueprint": "BP_InteractorContainer_computerbag2",
+    "boxId": 916,
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "electronics",
+      "intel",
+      "household"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/props_collect_computerbag_923_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_Close.uasset"
+    }
+  },
+  {
+    "id": "express_box",
+    "canonical": "props_collect_express_box_894_1P",
+    "name": "Express Box",
+    "blueprint": "BP_InteractorContainer_OfficeBox",
+    "boxId": 945,
+    "tier": "T4",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "household",
+      "tools",
+      "electronics",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/props_collect_express_box_894_1P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_Close.uasset"
+    }
+  },
+  {
+    "id": "flight_case",
+    "canonical": "props_collect_flightcase_924_3P",
+    "name": "Flight Case",
+    "blueprint": "BP_InteractorContainer_flightcase",
+    "boxId": 957,
+    "tier": "T1",
+    "gridW": 5,
+    "gridH": 5,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "electronics",
+      "tools",
+      "craft",
+      "medical",
+      "energy"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/props_collect_flightcase_924_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_Close.uasset"
+    }
+  },
+  {
+    "id": "operational_bag",
+    "canonical": "props_collect_operationalbag_922_3P",
+    "name": "Tactical Bag",
+    "blueprint": "BP_InteractorContainer_operationalbag",
+    "boxId": 956,
+    "tier": "T2",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "medical",
+      "meds",
+      "tools",
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/props_collect_operationalbag_922_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_Close.uasset"
+    }
+  },
+  {
+    "id": "small_safe",
+    "canonical": "props_collect_SmallSafeBox_802_3P",
+    "name": "Small Safe",
+    "blueprint": "BP_Interact_SmallSafebox",
+    "boxId": 950,
+    "tier": "T0",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "treasure",
+      "craft",
+      "electronics",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/props_collect_SmallSafeBox_802_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_Close.uasset"
+    }
+  },
+  {
+    "id": "event_crate",
+    "canonical": "props_Container_ArknightsSupplies_1246_3P",
+    "name": "Special Supply Crate",
+    "blueprint": "BP_InteractorContainer_She2EventSupplies",
+    "boxId": 973,
+    "tier": "T1",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "treasure",
+      "craft",
+      "electronics",
+      "medical"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/props_Container_ArknightsSupplies_1246_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Close.uasset"
+    }
+  },
+  {
+    "id": "medical_kit",
+    "canonical": "SM_Feature_MedicalKit_01",
+    "name": "First Aid Kit",
+    "blueprint": "BP_InteractorContainer_MedicalKit",
+    "boxId": 905,
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "medical",
+      "meds"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/SM_Feature_MedicalKit_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitOpen.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitOpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitClose.uasset"
+    }
+  },
+  {
+    "id": "dumpster",
+    "canonical": "SM_GEN_Construction_Dupmster",
+    "name": "Dumpster",
+    "blueprint": "BP_InteractorContainer_Dupmster",
+    "boxId": 913,
+    "tier": "T3",
+    "gridW": 6,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "household",
+      "tools",
+      "energy",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Dupmster/SM_GEN_Construction_Dupmster.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_Close.uasset"
+    }
+  },
+  {
+    "id": "paper_box",
+    "canonical": "SM_GEN_Feature_Carton_01",
+    "name": "Cardboard Box",
+    "blueprint": "BP_InteractorContainer_PaperBox",
+    "boxId": 902,
+    "tier": "T4",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "household",
+      "tools",
+      "meds",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/SM_GEN_Feature_Carton_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_Close.uasset"
+    }
+  }
+]

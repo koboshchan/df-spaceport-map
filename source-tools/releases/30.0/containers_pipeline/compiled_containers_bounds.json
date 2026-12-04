@@ -1,0 +1,314 @@
+{
+  "tool_cabinet": {
+    "min": [
+      -20.11,
+      -20.41,
+      0.06
+    ],
+    "max": [
+      14.73,
+      21.54,
+      50.48
+    ],
+    "vmdl": "models/df_containers/tool_cabinet/tool_cabinet.vmdl"
+  },
+  "tool_cabinet_b": {
+    "min": [
+      -11.76,
+      -20.39,
+      -0.22
+    ],
+    "max": [
+      11.76,
+      20.39,
+      43.51
+    ],
+    "vmdl": "models/df_containers/tool_cabinet_b/tool_cabinet_b.vmdl"
+  },
+  "wilderness_crate": {
+    "min": [
+      -14.78,
+      -18.39,
+      0.0
+    ],
+    "max": [
+      14.78,
+      18.39,
+      14.4
+    ],
+    "vmdl": "models/df_containers/wilderness_crate/wilderness_crate.vmdl"
+  },
+  "ammo_crate": {
+    "min": [
+      -14.78,
+      -18.39,
+      0.0
+    ],
+    "max": [
+      14.78,
+      18.39,
+      14.4
+    ],
+    "vmdl": "models/df_containers/ammo_crate/ammo_crate.vmdl"
+  },
+  "med_supply_pile": {
+    "min": [
+      -36.91,
+      -49.85,
+      0.0
+    ],
+    "max": [
+      36.91,
+      49.86,
+      64.0
+    ],
+    "vmdl": "models/df_containers/med_supply_pile/med_supply_pile.vmdl"
+  },
+  "server_rack": {
+    "min": [
+      -18.55,
+      -13.63,
+      0.17
+    ],
+    "max": [
+      19.02,
+      13.63,
+      101.41
+    ],
+    "vmdl": "models/df_containers/server_rack/server_rack.vmdl"
+  },
+  "briefcase": {
+    "min": [
+      -12.47,
+      -18.0,
+      -0.0
+    ],
+    "max": [
+      12.84,
+      18.0,
+      7.39
+    ],
+    "vmdl": "models/df_containers/briefcase/briefcase.vmdl"
+  },
+  "safe_code": {
+    "min": [
+      -19.7,
+      -15.2,
+      -0.0
+    ],
+    "max": [
+      19.69,
+      15.2,
+      42.7
+    ],
+    "vmdl": "models/df_containers/safe_code/safe_code.vmdl"
+  },
+  "safe_box": {
+    "min": [
+      -19.7,
+      -15.24,
+      -0.0
+    ],
+    "max": [
+      19.69,
+      15.24,
+      42.7
+    ],
+    "vmdl": "models/df_containers/safe_box/safe_box.vmdl"
+  },
+  "luxury_suitcase": {
+    "min": [
+      -8.55,
+      -11.38,
+      0.19
+    ],
+    "max": [
+      8.55,
+      12.15,
+      37.89
+    ],
+    "vmdl": "models/df_containers/luxury_suitcase/luxury_suitcase.vmdl"
+  },
+  "clothing": {
+    "min": [
+      -11.37,
+      -12.2,
+      -0.15
+    ],
+    "max": [
+      11.51,
+      12.65,
+      4.21
+    ],
+    "vmdl": "models/df_containers/clothing/clothing.vmdl"
+  },
+  "plastic_crate": {
+    "min": [
+      -9.0,
+      -12.81,
+      0.01
+    ],
+    "max": [
+      9.0,
+      13.09,
+      11.06
+    ],
+    "vmdl": "models/df_containers/plastic_crate/plastic_crate.vmdl"
+  },
+  "drawer_cabinet": {
+    "min": [
+      -11.07,
+      -14.04,
+      0.03
+    ],
+    "max": [
+      2.81,
+      14.04,
+      43.05
+    ],
+    "vmdl": "models/df_containers/drawer_cabinet/drawer_cabinet.vmdl"
+  },
+  "computer_case": {
+    "min": [
+      -10.13,
+      -5.4,
+      0.13
+    ],
+    "max": [
+      10.26,
+      5.4,
+      21.73
+    ],
+    "vmdl": "models/df_containers/computer_case/computer_case.vmdl"
+  },
+  "aviation_crate": {
+    "min": [
+      -32.5,
+      -54.46,
+      0.28
+    ],
+    "max": [
+      34.36,
+      28.79,
+      71.73
+    ],
+    "vmdl": "models/df_containers/aviation_crate/aviation_crate.vmdl"
+  },
+  "laptop_bag": {
+    "min": [
+      -4.57,
+      -5.99,
+      0.02
+    ],
+    "max": [
+      4.4,
+      5.72,
+      19.41
+    ],
+    "vmdl": "models/df_containers/laptop_bag/laptop_bag.vmdl"
+  },
+  "express_box": {
+    "min": [
+      -11.81,
+      -11.87,
+      0.02
+    ],
+    "max": [
+      11.8,
+      13.41,
+      27.62
+    ],
+    "vmdl": "models/df_containers/express_box/express_box.vmdl"
+  },
+  "flight_case": {
+    "min": [
+      -14.74,
+      -21.78,
+      -0.0
+    ],
+    "max": [
+      14.81,
+      21.78,
+      28.97
+    ],
+    "vmdl": "models/df_containers/flight_case/flight_case.vmdl"
+  },
+  "operational_bag": {
+    "min": [
+      -8.89,
+      -18.08,
+      -0.09
+    ],
+    "max": [
+      9.21,
+      18.57,
+      19.65
+    ],
+    "vmdl": "models/df_containers/operational_bag/operational_bag.vmdl"
+  },
+  "small_safe": {
+    "min": [
+      -7.94,
+      -9.03,
+      0.14
+    ],
+    "max": [
+      7.79,
+      9.03,
+      10.95
+    ],
+    "vmdl": "models/df_containers/small_safe/small_safe.vmdl"
+  },
+  "event_crate": {
+    "min": [
+      -5.36,
+      -10.86,
+      0.12
+    ],
+    "max": [
+      10.08,
+      10.86,
+      17.13
+    ],
+    "vmdl": "models/df_containers/event_crate/event_crate.vmdl"
+  },
+  "medical_kit": {
+    "min": [
+      -9.21,
+      -13.15,
+      -0.0
+    ],
+    "max": [
+      9.21,
+      13.15,
+      16.24
+    ],
+    "vmdl": "models/df_containers/medical_kit/medical_kit.vmdl"
+  },
+  "dumpster": {
+    "min": [
+      -50.46,
+      -32.17,
+      -0.19
+    ],
+    "max": [
+      51.08,
+      31.27,
+      69.3
+    ],
+    "vmdl": "models/df_containers/dumpster/dumpster.vmdl"
+  },
+  "paper_box": {
+    "min": [
+      -8.1,
+      -8.1,
+      -0.0
+    ],
+    "max": [
+      8.11,
+      8.1,
+      17.31
+    ],
+    "vmdl": "models/df_containers/paper_box/paper_box.vmdl"
+  }
+}
