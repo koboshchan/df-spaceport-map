@@ -17,6 +17,9 @@ public sealed partial class ItemSpawner
 {
     private const string LobbyHudResource = "panorama/layout/custom_game/raid_lobby.vxml_c";
     private const string LobbyRootId = "RaidLobbyRoot";
+    private const string ExtractHudResource = "panorama/layout/custom_game/extracthud.vxml_c";
+    private const string ExtractHudRootId = "ExtractRoot";
+    private const int DefaultRaidMaxHealth = 200;
     private const string ExtractLeverModel = "models/props/df_extract_lever.vmdl";
     private const string LootPointsPath = "/debugtest/itemspawner/spaceport_loot_points.json";
 
@@ -78,13 +81,13 @@ public sealed partial class ItemSpawner
     };
 
     // All 4 Exact Delta Force Spaceport Extraction Lever Locations (SpaceCenter_Level1_GameplayConfig.umap)
-    // df_extract_lever.vmdl faces +X while UE4 BP_Interact_ExitTrigger faces +Y -> cs2_yaw = (-ue4_yaw - 90) mod 360
+    // df_extract_lever.vmdl faces +X -> cs2_yaw = (-ue4_yaw + 180) mod 360 so backs sit flush against walls
     private static readonly LeverSpotDef[] SpaceportLevers =
     {
-        new(101, "Blue Room Lever", 2066.8f, -183.9f, 137.4f, 90f),
-        new(102, "Centrifuge Lever", -2815.8f, -3177.1f, 229.8f, 90f),
-        new(103, "Black Chamber Lever", 1349.8f, -1253.4f, 201.9f, -90f),
-        new(104, "Buoyancy Lab Lever", -1237.8f, 192.4f, 183.0f, 180f),
+        new(101, "Blue Room Lever", 2066.8f, -183.9f, 137.4f, 0f),
+        new(102, "Centrifuge Lever", -2815.8f, -3177.1f, 229.8f, 0f),
+        new(103, "Black Chamber Lever", 1349.8f, -1253.4f, 201.9f, 180f),
+        new(104, "Buoyancy Lab Lever", -1237.8f, 192.4f, 183.0f, 90f),
     };
 
     // Verified Central Square / Helipad Extraction Zone & Warning Zone polygons (spaceport-default-20261105.json)
@@ -159,6 +162,17 @@ public sealed partial class ItemSpawner
     private readonly Dictionary<int, HudDiffCache> lobbyCaches = new();
     private readonly Dictionary<int, Queue<Action>> lobbyRenderQueues = new();
     private int lastPhaseAnnouncedSec = -1;
+    private bool pendingMapResetToLobby;
+
+    // Native Extraction Countdown HUD (extracthud.vxml_c — driven directly so it never times out)
+    private sealed class ExtractHudSlotState
+    {
+        public bool Visible;
+        public int Mode = -1; // 0=neutral (go to extract), 1=inside (extracting green), 2=outside (warning red)
+        public int D0 = -1, D1 = -1, D2 = -1, D3 = -1;
+    }
+    private CCSCustomHudLayout? extractHud;
+    private readonly Dictionary<int, ExtractHudSlotState> extractHudSlots = new();
 
     private void InitializeRaidLoop()
     {
@@ -174,6 +188,7 @@ public sealed partial class ItemSpawner
 
         RegisterEventHandler<EventPlayerConnectFull>(OnRaidPlayerConnectFull);
         RegisterEventHandler<EventPlayerTeam>(OnRaidPlayerTeam);
+        RegisterEventHandler<EventPlayerSpawn>(OnRaidPlayerSpawn);
         RegisterEventHandler<EventPlayerDeath>(OnRaidPlayerDeath);
         RegisterEventHandler<EventRoundStart>(OnRaidRoundStart);
 
@@ -200,6 +215,7 @@ public sealed partial class ItemSpawner
     {
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
+        CloseAllExtractHuds(destroyHud: true);
         ssgHttp.Dispose();
     }
 
@@ -207,6 +223,8 @@ public sealed partial class ItemSpawner
     {
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
+        CloseAllExtractHuds(destroyHud: true);
+        pendingMapResetToLobby = false;
         raidPlayers.Clear();
         activeRaidLoadouts.Clear();
         assignedSquadSpawns.Clear();
@@ -239,6 +257,15 @@ public sealed partial class ItemSpawner
             {
                 Log("LOBBY_PRESPAWN ERR " + ex.Message);
             }
+            try
+            {
+                CCSCustomHudLayout eh = EnsureExtractHud(out bool freshExt);
+                Log($"EXTRACT_HUD_PRESPAWN idx={eh.Index} fresh={freshExt} map={Server.MapName}");
+            }
+            catch (Exception ex)
+            {
+                Log("EXTRACT_HUD_PRESPAWN ERR " + ex.Message);
+            }
         });
     }
 
@@ -246,6 +273,8 @@ public sealed partial class ItemSpawner
     {
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
+        CloseAllExtractHuds(destroyHud: true);
+        pendingMapResetToLobby = false;
         raidPlayers.Clear();
         activeRaidLoadouts.Clear();
         assignedSquadSpawns.Clear();
@@ -395,6 +424,8 @@ public sealed partial class ItemSpawner
                 }
                 if (invHud != null && invHud.IsValid)
                     info.TransmitEntities.Remove((int)invHud.Index);
+                if (extractHud != null && extractHud.IsValid)
+                    info.TransmitEntities.Remove((int)extractHud.Index);
             }
 
             //    Packet 4+ (tick >= 64): reveal world loot items 2 at a time every 10 ticks
@@ -445,11 +476,56 @@ public sealed partial class ItemSpawner
         catch { }
     }
 
+    private HookResult OnRaidPlayerSpawn(EventPlayerSpawn ev, GameEventInfo info)
+    {
+        CCSPlayerController? p = ev.Userid;
+        if (p == null || !p.IsValid || p.IsBot || p.IsHLTV) return HookResult.Continue;
+        uint raw = p.EntityHandle.Raw;
+        Server.NextFrame(() =>
+        {
+            if (p.IsValid && p.EntityHandle.Raw == raw && p.PawnIsAlive)
+                ApplyDefaultRaidHealth(p);
+        });
+        AddTimer(0.15f, () =>
+        {
+            if (p.IsValid && p.EntityHandle.Raw == raw && p.PawnIsAlive)
+                ApplyDefaultRaidHealth(p);
+        });
+        return HookResult.Continue;
+    }
+
     private HookResult OnRaidRoundStart(EventRoundStart ev, GameEventInfo info)
     {
         ApplySpaceportRaidCvars();
         DisableIndoorWaterTriggers();
         RefreshTransmitSplitCache();
+
+        // If we just ran mp_restartgame 1 to reset the map after a raid, recreate fresh HUDs & re-open Lobby
+        if (raidLoopEnabled && raidPhase == RaidPhase.Lobby)
+        {
+            pendingMapResetToLobby = false;
+            AddTimer(0.45f, () =>
+            {
+                if (raidPhase != RaidPhase.Lobby) return;
+                ApplySpaceportRaidCvars();
+                DisableIndoorWaterTriggers();
+                RefreshTransmitSplitCache();
+                try { EnsureInventoryHud(out _); } catch { }
+                try { EnsureArmoryHud(out _); } catch { }
+                try { EnsureLobbyHud(out _); } catch { }
+                try { EnsureExtractHud(out _); } catch { }
+
+                foreach (CCSPlayerController p in GetHumanPlayers())
+                {
+                    MoveToSpectatorSafe(p);
+                    RefreshSsgBalanceForPlayer(p);
+                    OpenLobbyUi(p);
+                }
+                RefreshAllOpenLobbyUis();
+                Log($"RAID_MAP_RESET_COMPLETE match={raidMatchId} humans={GetHumanPlayers().Count}");
+            });
+            return HookResult.Continue;
+        }
 
         // Recover players, weapons, levers & loot if CS2 triggered a "Game Commencing" round restart after Deploy!
         if (raidLoopEnabled && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
@@ -463,6 +539,7 @@ public sealed partial class ItemSpawner
                 ApplySpaceportRaidCvars();
                 DisableIndoorWaterTriggers();
                 EnsureExtractionLeversAlive();
+                try { EnsureExtractHud(out _); } catch { }
 
                 if (worldItems.Count == 0 && !lootSpawnInProgress)
                     SpawnSpaceportRaidLoot();
@@ -482,6 +559,7 @@ public sealed partial class ItemSpawner
                             pawn.Teleport(sp.Pos, sp.Ang, new Vector(0, 0, 0));
 
                         SetPawnFrozen(pawn, frozen: raidPhase == RaidPhase.Deploy);
+                        ApplyDefaultRaidHealth(p);
                         StripNonKnifeWeapons(p);
                         GetInventory(p).Clear();
                         lastSyncedHealthshotCount[p.Slot] = 0;
@@ -502,9 +580,11 @@ public sealed partial class ItemSpawner
     private void OnRaidClientDisconnect(int slot)
     {
         CloseLobbyForSlot(slot);
+        HideExtractHudForSlot(slot);
         lobbyCaches.Remove(slot);
         lobbyRenderQueues.Remove(slot);
         lobbyRowTargets.Remove(slot);
+        extractHudSlots.Remove(slot);
         clientJoinTick.Remove(slot);
         clientLastTransmitTick.Remove(slot);
         transmitSplitLoggedSlots.Remove(slot);
@@ -846,6 +926,8 @@ public sealed partial class ItemSpawner
 
         if (raidPhase == RaidPhase.Lobby)
         {
+            if (pendingMapResetToLobby)
+                return;
             // Keep everyone in Spectator with Lobby UI locked open
             foreach (CCSPlayerController p in humans)
             {
@@ -930,7 +1012,7 @@ public sealed partial class ItemSpawner
         {
             EnsureExtractionLeversAlive();
 
-            // Extraction countdown handling
+            // Extraction countdown handling & native ExtractHud overlay update
             if (extractionOpen)
             {
                 int extRem = Math.Max(0, (int)Math.Ceiling(extractionEndsAt - now));
@@ -938,10 +1020,18 @@ public sealed partial class ItemSpawner
                 {
                     CompleteExtractionWindow();
                 }
-                else if (extRem == 60 || extRem == 30 || extRem == 10)
+                else
                 {
-                    Server.PrintToChatAll($"\x04[EXTRACTION]\x01 Central Square Helipad departs in \x10{extRem}s\x01!");
+                    UpdateExtractHudForAllPlayers(extRem);
+                    if (extRem == 60 || extRem == 30 || extRem == 10)
+                    {
+                        Server.PrintToChatAll($"\x04[EXTRACTION]\x01 Central Square Helipad departs in \x10{extRem}s\x01!");
+                    }
                 }
+            }
+            else if (extractHudSlots.Count > 0)
+            {
+                HideExtractHudForAllPlayers();
             }
 
             // 30-minute raid clock
@@ -1120,7 +1210,8 @@ public sealed partial class ItemSpawner
                     CCSPlayerPawn? pawn = p.PlayerPawn.Value;
                     if (pawn == null || !pawn.IsValid) return;
 
-                    // Strip default starting pistol so only confirmed Armory loadout + knife are carried
+                    // Apply default 200 HP & strip default starting pistol so only confirmed Armory loadout + knife are carried
+                    ApplyDefaultRaidHealth(p);
                     StripNonKnifeWeapons(p);
 
                     pawn.Teleport(targetPos, targetAng, new Vector(0, 0, 0));
@@ -1190,6 +1281,7 @@ public sealed partial class ItemSpawner
         raidPhase = RaidPhase.RaidEnd;
         raidPhaseEndsAt = Server.CurrentTime + RaidEndSummarySec;
         extractionOpen = false;
+        HideExtractHudForAllPlayers();
 
         // Handle any MIA players on timeout: Safe Box stays protected, unextracted bag lost
         if (timedOut)
@@ -1232,8 +1324,10 @@ public sealed partial class ItemSpawner
     {
         ResetWorldState();
         DestroyActiveLevers();
-        CloseAllInventoryUis(destroyHud: false);
-        CloseAllArmoryUis(destroyHud: false);
+        CloseAllInventoryUis(destroyHud: true);
+        CloseAllArmoryUis(destroyHud: true);
+        CloseAllLobbyUis(destroyHud: true);
+        CloseAllExtractHuds(destroyHud: true);
         stagedDeployCarts.Clear();
         activeRaidLoadouts.Clear();
         assignedSquadSpawns.Clear();
@@ -1244,6 +1338,7 @@ public sealed partial class ItemSpawner
         raidPhase = RaidPhase.Lobby;
         extractionOpen = false;
         leversPulledCount = 0;
+        pendingMapResetToLobby = true;
 
         foreach (RaidParticipant rp in raidPlayers.Values)
         {
@@ -1262,11 +1357,35 @@ public sealed partial class ItemSpawner
             TryCallDeltaOpsCloseUi(p.Slot);
             GetInventory(p).Clear();
             MoveToSpectatorSafe(p);
-            RefreshSsgBalanceForPlayer(p);
-            OpenLobbyUi(p);
         }
-        RefreshAllOpenLobbyUis();
-        Log($"RAID_PHASE Lobby match={raidMatchId}");
+
+        // Full CS2 map entity reset (closes all doors, restores broken glass, clears dropped weapons & physics props)
+        // without disconnecting any clients; OnRaidRoundStart recreates HUDs & re-opens Spectator Lobby.
+        Server.ExecuteCommand("mp_restartgame 1");
+        Log($"RAID_PHASE Lobby match={raidMatchId} mapReset=mp_restartgame");
+
+        int resetMatch = raidMatchId;
+        AddTimer(2.2f, () =>
+        {
+            if (raidMatchId != resetMatch || raidPhase != RaidPhase.Lobby || !pendingMapResetToLobby)
+                return;
+            pendingMapResetToLobby = false;
+            ApplySpaceportRaidCvars();
+            DisableIndoorWaterTriggers();
+            RefreshTransmitSplitCache();
+            try { EnsureInventoryHud(out _); } catch { }
+            try { EnsureArmoryHud(out _); } catch { }
+            try { EnsureLobbyHud(out _); } catch { }
+            try { EnsureExtractHud(out _); } catch { }
+            foreach (CCSPlayerController p in GetHumanPlayers())
+            {
+                MoveToSpectatorSafe(p);
+                RefreshSsgBalanceForPlayer(p);
+                OpenLobbyUi(p);
+            }
+            RefreshAllOpenLobbyUis();
+            Log($"RAID_MAP_RESET_FALLBACK match={raidMatchId}");
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -1407,6 +1526,7 @@ public sealed partial class ItemSpawner
         {
             extractionOpen = true;
             extractionEndsAt = Server.CurrentTime + ExtractionCountdownSec;
+            UpdateExtractHudForAllPlayers(ExtractionCountdownSec);
             Server.PrintToChatAll($"\x04🚨 [EXTRACTION OPEN — 5:00]\x01 \x04{actorName}\x01 pulled \x10{lever.Spot.Name}\x01 (2/2)!");
             Server.PrintToChatAll("\x04[EXTRACTION]\x01 Head to \x10Central Square Helipad\x01! Stay inside the green extraction zone when the countdown hits 0:00 to extract!");
         }
@@ -1434,6 +1554,7 @@ public sealed partial class ItemSpawner
     {
         if (!extractionOpen) return;
         extractionOpen = false;
+        HideExtractHudForAllPlayers();
 
         int extractedNow = 0;
         foreach (CCSPlayerController p in GetHumanPlayers())
@@ -2200,6 +2321,149 @@ public sealed partial class ItemSpawner
 
     private static List<CCSPlayerController> GetHumanPlayers() =>
         Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsBot && !p.IsHLTV && p.SteamID != 0).ToList();
+
+    private static void ApplyDefaultRaidHealth(CCSPlayerController player)
+    {
+        if (!player.IsValid || !player.PawnIsAlive) return;
+        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
+        if (pawn == null || !pawn.IsValid) return;
+        try
+        {
+            pawn.MaxHealth = DefaultRaidMaxHealth;
+            pawn.Health = DefaultRaidMaxHealth;
+            Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iMaxHealth");
+            Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iHealth");
+        }
+        catch { }
+    }
+
+    // -------------------------------------------------------------------------
+    // NATIVE EXTRACTION COUNTDOWN HUD (extracthud.vxml_c — direct, zero timeout)
+    // -------------------------------------------------------------------------
+
+    private CCSCustomHudLayout EnsureExtractHud(out bool newlyCreated)
+    {
+        if (extractHud != null && extractHud.IsValid)
+        {
+            newlyCreated = false;
+            return extractHud;
+        }
+        CCSCustomHudLayout hud = Utilities.CreateEntityByName<CCSCustomHudLayout>("custom_hud_layout")
+            ?? throw new InvalidOperationException("Unable to create extracthud custom_hud_layout");
+        hud.StrLayout = ExtractHudResource;
+        hud.Observable = false;
+        hud.DispatchSpawn();
+        extractHud = hud;
+        extractHudSlots.Clear();
+        newlyCreated = true;
+        return hud;
+    }
+
+    private void UpdateExtractHudForAllPlayers(int secondsRemaining)
+    {
+        CCSCustomHudLayout hud;
+        try { hud = EnsureExtractHud(out _); }
+        catch (Exception ex) { Log("EXTRACT_HUD_ERR " + ex.Message); return; }
+
+        int clamped = Math.Clamp(secondsRemaining, 0, 5999);
+        int mins = clamped / 60;
+        int secs = clamped % 60;
+        int d0 = Math.Clamp(mins / 10, 0, 9);
+        int d1 = mins % 10;
+        int d2 = secs / 10;
+        int d3 = secs % 10;
+
+        foreach (CCSPlayerController p in GetHumanPlayers())
+        {
+            if (!p.IsValid) continue;
+            if (!p.PawnIsAlive || p.PlayerPawn.Value?.AbsOrigin is not { } pos)
+            {
+                HideExtractHudForSlot(p.Slot);
+                continue;
+            }
+
+            if (!extractHudSlots.TryGetValue(p.Slot, out ExtractHudSlotState? st))
+                st = extractHudSlots[p.Slot] = new ExtractHudSlotState();
+
+            bool insideExtract = PointInPolygon(pos.X, pos.Y, ExtractionPoly);
+            bool insideWarning = !insideExtract && PointInPolygon(pos.X, pos.Y, WarningPoly);
+            int mode = insideExtract ? 1 : (insideWarning ? 2 : 0);
+
+            try
+            {
+                nint hh = hud.Handle;
+                nint ph = p.Handle;
+                if (!st.Visible)
+                {
+                    NativeAPI.SetHasClassForPlayer(hh, ph, ExtractHudRootId, "show", true);
+                    st.Visible = true;
+                }
+                if (st.Mode != mode)
+                {
+                    NativeAPI.SetHasClassForPlayer(hh, ph, ExtractHudRootId, "outside", mode == 2);
+                    NativeAPI.SetHasClassForPlayer(hh, ph, ExtractHudRootId, "neutral", mode == 0);
+                    st.Mode = mode;
+                }
+                if (st.D0 != d0)
+                {
+                    if (st.D0 >= 0) NativeAPI.SetHasClassForPlayer(hh, ph, $"d0_{st.D0}", "show", false);
+                    NativeAPI.SetHasClassForPlayer(hh, ph, $"d0_{d0}", "show", true);
+                    st.D0 = d0;
+                }
+                if (st.D1 != d1)
+                {
+                    if (st.D1 >= 0) NativeAPI.SetHasClassForPlayer(hh, ph, $"d1_{st.D1}", "show", false);
+                    NativeAPI.SetHasClassForPlayer(hh, ph, $"d1_{d1}", "show", true);
+                    st.D1 = d1;
+                }
+                if (st.D2 != d2)
+                {
+                    if (st.D2 >= 0) NativeAPI.SetHasClassForPlayer(hh, ph, $"d2_{st.D2}", "show", false);
+                    NativeAPI.SetHasClassForPlayer(hh, ph, $"d2_{d2}", "show", true);
+                    st.D2 = d2;
+                }
+                if (st.D3 != d3)
+                {
+                    if (st.D3 >= 0) NativeAPI.SetHasClassForPlayer(hh, ph, $"d3_{st.D3}", "show", false);
+                    NativeAPI.SetHasClassForPlayer(hh, ph, $"d3_{d3}", "show", true);
+                    st.D3 = d3;
+                }
+            }
+            catch { }
+        }
+    }
+
+    private void HideExtractHudForSlot(int slot)
+    {
+        if (!extractHudSlots.TryGetValue(slot, out ExtractHudSlotState? st) || !st.Visible)
+            return;
+        st.Visible = false;
+        if (extractHud != null && extractHud.IsValid)
+        {
+            CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && p.IsValid)
+            {
+                try { NativeAPI.SetHasClassForPlayer(extractHud.Handle, p.Handle, ExtractHudRootId, "show", false); } catch { }
+            }
+        }
+    }
+
+    private void HideExtractHudForAllPlayers()
+    {
+        foreach (int slot in extractHudSlots.Keys.ToArray())
+            HideExtractHudForSlot(slot);
+    }
+
+    private void CloseAllExtractHuds(bool destroyHud)
+    {
+        HideExtractHudForAllPlayers();
+        extractHudSlots.Clear();
+        if (destroyHud && extractHud != null)
+        {
+            try { if (extractHud.IsValid) extractHud.Remove(); } catch { }
+            extractHud = null;
+        }
+    }
 
     private static void SetPawnFrozen(CCSPlayerPawn pawn, bool frozen)
     {

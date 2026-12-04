@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.2.0-spaceport-raidloop";
+    public override string ModuleVersion => "1.3.0-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
@@ -400,6 +400,7 @@ public sealed partial class ItemSpawner : BasePlugin
             manifest.AddResource("panorama/layout/custom_game/raid_shop.vxml");
             manifest.AddResource("panorama/layout/custom_game/raid_lobby.vxml");
             manifest.AddResource("panorama/layout/custom_game/raid_inv_lite.vxml");
+            manifest.AddResource("panorama/layout/custom_game/extracthud.vxml");
             manifest.AddResource(ExtractLeverModel);
         }
         catch (Exception ex)

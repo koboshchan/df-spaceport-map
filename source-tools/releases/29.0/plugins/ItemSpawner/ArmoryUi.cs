@@ -699,14 +699,14 @@ public sealed partial class ItemSpawner
             }
         }
 
-        // Deliver Weapons + Reserve Ammo
+        // Deliver Weapons + Reserve Magazines (CS2 reserve counter is magazine count directly)
         void DeliverWeapon(string? wid, int spareMags)
         {
             if (wid == null || !ArmoryById.TryGetValue(wid, out var def)) return;
             try
             {
                 player.GiveNamedItem(def.DesignerName);
-                int targetReserve = Math.Max(0, spareMags * def.MagSize);
+                int targetReserveMags = Math.Max(0, spareMags);
                 AddTimer(0.10f, () =>
                 {
                     if (!player.IsValid || !player.PawnIsAlive) return;
@@ -718,7 +718,7 @@ public sealed partial class ItemSpawner
                         if (string.Equals(h.Value.DesignerName, def.DesignerName, StringComparison.OrdinalIgnoreCase))
                         {
                             CCSWeaponBase w = h.Value.As<CCSWeaponBase>();
-                            w.ReserveAmmo[0] = targetReserve;
+                            w.ReserveAmmo[0] = targetReserveMags;
                             Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
                             break;
                         }
