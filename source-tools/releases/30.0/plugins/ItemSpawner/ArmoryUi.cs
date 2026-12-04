@@ -462,19 +462,23 @@ public sealed partial class ItemSpawner
     {
         if (shopHud == null || !shopHud.IsValid || !layout.IsValid || layout.EntityHandle.Raw != shopHud.EntityHandle.Raw)
             return false;
-        if (!player.IsValid || !shopSessions.TryGetValue(player.Slot, out ArmoryUiSession? session))
+        if (!player.IsValid)
             return true;
-
-        Log($"SHOP_CLICK steam={player.SteamID} id={id}");
-        ArmoryCart cart = session.Cart;
 
         if (id == "shop_close" || id == "shop_dim")
         {
+            Log($"SHOP_CLICK steam={player.SteamID} id={id}");
             if (IsArmoryPreGameLocked())
                 return true;
             CloseArmoryUi(player);
             return true;
         }
+
+        if (!shopSessions.TryGetValue(player.Slot, out ArmoryUiSession? session))
+            return true;
+
+        Log($"SHOP_CLICK steam={player.SteamID} id={id}");
+        ArmoryCart cart = session.Cart;
 
         if (IsArmoryPreGameLocked() && IsPlayerPrepConfirmed(player.SteamID))
         {

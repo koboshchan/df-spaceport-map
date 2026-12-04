@@ -18,8 +18,9 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.4.0-spaceport-raidloop";
+    public override string ModuleVersion => "1.4.1-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
+    private bool pluginUnloaded;
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
     private const string InventoryHudResource = "panorama/layout/custom_game/raid_inventory.vxml_c";
@@ -200,15 +201,18 @@ public sealed partial class ItemSpawner : BasePlugin
 
         AddCommandListener("cancelselect", (player, _) =>
         {
+            if (pluginUnloaded) return HookResult.Continue;
             if (player != null && player.IsValid)
             {
                 bool handled = false;
-                if (invSessions.ContainsKey(player.Slot))
+                bool invCaptured = invHud != null && invHud.IsValid && NativeAPI.IsInputCaptureEnabled(invHud.Handle, player.Handle);
+                if (invSessions.ContainsKey(player.Slot) || invCaptured)
                 {
                     CloseInventoryUi(player);
                     handled = true;
                 }
-                if (shopSessions.ContainsKey(player.Slot) && !IsArmoryPreGameLocked())
+                bool shopCaptured = shopHud != null && shopHud.IsValid && NativeAPI.IsInputCaptureEnabled(shopHud.Handle, player.Handle);
+                if ((shopSessions.ContainsKey(player.Slot) || shopCaptured) && !IsArmoryPreGameLocked())
                 {
                     CloseArmoryUi(player);
                     handled = true;
@@ -282,6 +286,13 @@ public sealed partial class ItemSpawner : BasePlugin
 
     public override void Unload(bool hotReload)
     {
+        pluginUnloaded = true;
+        try { RemoveCommandListener("open_buymenu", OnBuyMenuKeyCommand, HookMode.Pre); } catch { }
+        try { RemoveCommandListener("buymenu", OnBuyMenuKeyCommand, HookMode.Pre); } catch { }
+        try { RemoveCommandListener("buy", OnBlockNativeBuyCommand, HookMode.Pre); } catch { }
+        try { RemoveCommandListener("autobuy", OnBlockNativeBuyCommand, HookMode.Pre); } catch { }
+        try { RemoveCommandListener("rebuy", OnBlockNativeBuyCommand, HookMode.Pre); } catch { }
+        try { RemoveCommandListener("buyrandom", OnBlockNativeBuyCommand, HookMode.Pre); } catch { }
         ShutdownRaidLoop();
         ResetWorldState();
         CloseAllInventoryUis(destroyHud: true);
@@ -295,20 +306,24 @@ public sealed partial class ItemSpawner : BasePlugin
 
     private HookResult OnBlockNativeBuyCommand(CCSPlayerController? player, CommandInfo info)
     {
+        if (pluginUnloaded) return HookResult.Continue;
         if (player == null || !player.IsValid || player.IsBot) return HookResult.Continue;
         return HookResult.Handled;
     }
 
     private HookResult OnBuyMenuKeyCommand(CCSPlayerController? player, CommandInfo info)
     {
+        if (pluginUnloaded)
+            return HookResult.Continue;
         if (player == null || !player.IsValid || player.IsBot || player.IsHLTV)
             return HookResult.Continue;
 
-        // Never allow [B] to interfere with locked pre-game UIs (Lobby / Operator / Armory Prep)
-        if (IsPreGameUiLocked())
-            return HookResult.Handled;
+        // Check if inventory is already open (even if dead or session was desynced)
+        bool invOpen = invSessions.ContainsKey(player.Slot)
+            || (invHud != null && invHud.IsValid && NativeAPI.IsInputCaptureEnabled(invHud.Handle, player.Handle));
 
-        if (!player.PawnIsAlive)
+        // Never allow [B] to open inventory during locked pre-game UIs or while dead (closing is always allowed)
+        if (!invOpen && (IsPreGameUiLocked() || !player.PawnIsAlive))
             return HookResult.Handled;
 
         string cmdName = info.GetArg(0);
@@ -340,7 +355,7 @@ public sealed partial class ItemSpawner : BasePlugin
             return HookResult.Handled;
         lastBuyKeyAt[player.Slot] = now;
 
-        if (invSessions.ContainsKey(player.Slot))
+        if (invOpen)
             CloseInventoryUi(player);
         else
             OpenInventoryUi(player);
@@ -1075,7 +1090,8 @@ public sealed partial class ItemSpawner : BasePlugin
         {
             CloseArmoryUi(player);
         }
-        if (invSessions.ContainsKey(player.Slot))
+        bool invCaptured = invHud != null && invHud.IsValid && NativeAPI.IsInputCaptureEnabled(invHud.Handle, player.Handle);
+        if (invSessions.ContainsKey(player.Slot) || invCaptured)
         {
             CloseInventoryUi(player);
             return;
@@ -1112,6 +1128,7 @@ public sealed partial class ItemSpawner : BasePlugin
 
     private void OpenInventoryUi(CCSPlayerController player)
     {
+        if (pluginUnloaded) return;
         try
         {
             CloseInvLiteUi(player);
@@ -1217,15 +1234,19 @@ public sealed partial class ItemSpawner : BasePlugin
 
         if (invHud == null || !invHud.IsValid || !layout.IsValid || layout.EntityHandle.Raw != invHud.EntityHandle.Raw)
             return;
-        if (!player.IsValid || !invSessions.TryGetValue(player.Slot, out InventoryUiSession? session))
+        if (!player.IsValid)
             return;
-        Log($"INV_CLICK steam={player.SteamID} id={id}");
 
         if (id == "inv_close" || id == "inv_dim")
         {
+            Log($"INV_CLICK steam={player.SteamID} id={id}");
             CloseInventoryUi(player);
             return;
         }
+
+        if (!invSessions.TryGetValue(player.Slot, out InventoryUiSession? session))
+            return;
+        Log($"INV_CLICK steam={player.SteamID} id={id}");
 
         PlayerBlockInventory inv = GetInventory(player);
 

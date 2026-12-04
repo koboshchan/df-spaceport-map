@@ -192,17 +192,41 @@ public sealed partial class ItemSpawner
                     CDynamicProp? prop = Utilities.CreateEntityByName<CDynamicProp>("prop_dynamic_override");
                     if (prop == null || !prop.IsValid) continue;
 
-                    prop.UseAnimGraph = false;
-                    prop.MoveType = MoveType_t.MOVETYPE_NONE;
-                    prop.ActualMoveType = MoveType_t.MOVETYPE_NONE;
-
-                    prop.DispatchSpawn();
-                    prop.SetModel(spec.Model);
-
                     Vector pos = new(spec.Pos[0], spec.Pos[1], spec.Pos[2]);
                     QAngle ang = new(spec.Ang[0], spec.Ang[1], spec.Ang[2]);
-                    prop.Teleport(pos, ang, new Vector(0f, 0f, 0f));
+                    float scl = MathF.Abs(spec.Scale - 1.0f) > 0.005f ? spec.Scale : 1.0f;
 
+                    CEntityKeyValues kv = new();
+                    kv.SetString("model", spec.Model);
+                    kv.SetVector("origin", pos);
+                    kv.SetAngle("angles", ang);
+                    kv.SetInt("solid", spec.Solid ? (int)SolidType_t.SOLID_VPHYSICS : (int)SolidType_t.SOLID_NONE);
+                    kv.SetBool("use_animgraph", false);
+                    if (scl != 1.0f)
+                        kv.SetVector("scales", new Vector(scl, scl, scl));
+
+                    prop.UseAnimGraph = false;
+                    prop.Teleport(pos, ang, new Vector(0f, 0f, 0f));
+                    if (spec.Solid)
+                    {
+                        prop.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
+                        prop.Collision.SolidFlags = 0;
+                    }
+                    else
+                    {
+                        prop.Collision.SolidType = SolidType_t.SOLID_NONE;
+                        prop.Collision.SolidFlags = 4; // FSOLID_NOT_SOLID
+                    }
+
+                    prop.DispatchSpawn(kv);
+
+                    // Ensure world transform, scale, and collision are replicated cleanly to clients
+                    prop.Teleport(pos, ang, new Vector(0f, 0f, 0f));
+                    if (scl != 1.0f && prop.CBodyComponent?.SceneNode is { } sn)
+                    {
+                        sn.Scale = scl;
+                        Utilities.SetStateChanged(prop, "CBaseEntity", "m_CBodyComponent");
+                    }
                     if (spec.Solid)
                     {
                         prop.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
@@ -218,10 +242,9 @@ public sealed partial class ItemSpawner
                         try { prop.AcceptInput("DisableCollision"); } catch { }
                     }
 
-                    if (MathF.Abs(spec.Scale - 1.0f) > 0.005f && prop.CBodyComponent?.SceneNode is { } sn)
+                    if (i == 0)
                     {
-                        sn.Scale = spec.Scale;
-                        Utilities.SetStateChanged(prop, "CBaseEntity", "m_CBodyComponent");
+                        Log($"BRIDGE_PROP_SAMPLE idx=0 model={prop.CBodyComponent?.SceneNode?.GetSkeletonInstance().ModelState.ModelName} solid={prop.Collision.SolidType} flags={prop.Collision.SolidFlags} cg={prop.Collision.CollisionGroup} move={prop.MoveType} mins={prop.Collision.Mins} maxs={prop.Collision.Maxs}");
                     }
 
                     activeBridgeProps.Add((prop, prop.EntityHandle.Raw));
