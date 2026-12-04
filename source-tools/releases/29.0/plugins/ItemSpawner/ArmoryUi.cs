@@ -742,10 +742,6 @@ public sealed partial class ItemSpawner
         {
             queue = shopRenderQueues[player.Slot] = new Queue<Action>();
         }
-        else
-        {
-            queue.Clear();
-        }
 
         nint hudHandle = hud.Handle;
         nint playerHandle = player.Handle;

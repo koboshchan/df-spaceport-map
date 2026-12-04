@@ -1568,8 +1568,6 @@ public sealed partial class ItemSpawner
         HudDiffCache cache = GetLobbyCache(viewer.Slot);
         if (!lobbyRenderQueues.TryGetValue(viewer.Slot, out Queue<Action>? queue))
             queue = lobbyRenderQueues[viewer.Slot] = new Queue<Action>();
-        else
-            queue.Clear();
 
         nint hudH = lobbyHud.Handle;
         nint plH = viewer.Handle;
@@ -1610,9 +1608,27 @@ public sealed partial class ItemSpawner
         RaidParticipant? partner = mySquad.FirstOrDefault(m => m.SteamId != me.SteamId);
         int readyCnt = humans.Count(h => raidPlayers.TryGetValue(h.SteamID, out var r) && r.LobbyReady);
 
+        // Priority 1: SSG Link Gate overlay + wallet status (enqueue FIRST so new players see it immediately!)
+        SsgLinkUiState lnk = GetSsgLinkState(viewer.SteamID);
+        SetCls(LobbyRootId, "NeedLink", lnk.ModalOpen);
+        SetCls(LobbyRootId, "LinkLive", IsSsgLiveConfigured);
+        SetCls(LobbyRootId, "LinkLocal", !IsSsgLiveConfigured);
+        SetCls(LobbyRootId, "SsgLinked", IsSsgLiveConfigured && lnk.IsLiveLinked);
+        SetText("lnk_status", lnk.StatusText);
+        SetText("lnk_sub", lnk.Subtitle);
+        SetText("lnk_url", lnk.VerificationUri);
+        SetText("lnk_code", lnk.UserCode);
+        SetText("lnk_foot", lnk.FootNote);
+        SetText("lob_ssg_tag", IsSsgLiveConfigured ? (lnk.IsLiveLinked ? "LINKED" : "UNLINKED") : "LOCAL");
+        SetText("lob_ssg", $"${GetSsgBalance(viewer.SteamID):N0}");
+
+        // Priority 2: Header & Ready button
         SetText("lob_phase", "SPECTATOR LOBBY — PLAN YOUR SQUAD");
         SetText("lob_timer", $"RAID #{raidMatchId}");
         SetText("lob_ready_cnt", $"{readyCnt} / {humans.Count} READY");
+        SetCls(LobbyRootId, "IsReady", me.LobbyReady);
+        SetText("lob_ready_btn", me.LobbyReady ? "READY — CLICK TO UNREADY" : "LOCK SQUAD & READY UP");
+        SetText("lob_hint", "All ready -> Operator Select (Spectator) -> Armory Loadout -> Deploy");
 
         // Incoming invite banner
         RaidParticipant? inviter = null;
@@ -1682,25 +1698,6 @@ public sealed partial class ItemSpawner
                 return $"SQUAD #{g.Key} ({kind}): {string.Join(" + ", names)}";
             });
         SetText("lob_teams", string.Join("\n", groups));
-
-        // Direct SSG Wallet + New Player Link Gate overlay
-        SsgLinkUiState lnk = GetSsgLinkState(viewer.SteamID);
-        SetCls(LobbyRootId, "NeedLink", lnk.ModalOpen);
-        SetCls(LobbyRootId, "LinkLive", IsSsgLiveConfigured);
-        SetCls(LobbyRootId, "LinkLocal", !IsSsgLiveConfigured);
-        SetCls(LobbyRootId, "SsgLinked", IsSsgLiveConfigured && lnk.IsLiveLinked);
-        SetText("lob_ssg_tag", IsSsgLiveConfigured ? (lnk.IsLiveLinked ? "LINKED" : "UNLINKED") : "LOCAL");
-        SetText("lob_ssg", $"${GetSsgBalance(viewer.SteamID):N0}");
-        SetText("lnk_status", lnk.StatusText);
-        SetText("lnk_sub", lnk.Subtitle);
-        SetText("lnk_url", lnk.VerificationUri);
-        SetText("lnk_code", lnk.UserCode);
-        SetText("lnk_foot", lnk.FootNote);
-
-        // Ready button
-        SetCls(LobbyRootId, "IsReady", me.LobbyReady);
-        SetText("lob_ready_btn", me.LobbyReady ? "READY — CLICK TO UNREADY" : "LOCK SQUAD & READY UP");
-        SetText("lob_hint", "All ready -> Operator Select (Spectator) -> Armory Loadout -> Deploy");
     }
 
     private bool HandleLobbyHudClick(CCSPlayerController player, CCSCustomHudLayout layout, string id)

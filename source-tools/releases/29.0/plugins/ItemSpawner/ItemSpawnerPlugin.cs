@@ -15,7 +15,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.1.2-spaceport-raidloop";
+    public override string ModuleVersion => "1.1.3-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
@@ -1335,10 +1335,6 @@ public sealed partial class ItemSpawner : BasePlugin
         if (!invRenderQueues.TryGetValue(player.Slot, out Queue<Action>? queue))
         {
             queue = invRenderQueues[player.Slot] = new Queue<Action>();
-        }
-        else
-        {
-            queue.Clear();
         }
 
         nint hudHandle = hud.Handle;

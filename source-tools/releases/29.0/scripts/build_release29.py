@@ -343,13 +343,16 @@ def step4_compile_radar():
 \t\t\t"m_fileName" "string" "panorama/images/overheadmaps/{MAP_NEW}_radar.png"
 \t\t\t"m_colorSpace" "string" "srgb"
 \t\t\t"m_typeString" "string" "2D"
+\t\t\t"m_imageProcessorArray" "element_array"
+\t\t\t[
+\t\t\t]
 \t\t}}
 \t]
 \t"m_outputTypeString" "string" "2D"
-\t"m_outputFormat" "string" "DXT5"
+\t"m_outputFormat" "string" "BGRA8888"
 \t"m_outputClearColor" "vector4" "0 0 0 0"
 \t"m_nOutputMinDimension" "int" "0"
-\t"m_nOutputMaxDimension" "int" "0"
+\t"m_nOutputMaxDimension" "int" "1024"
 \t"m_textureOutputChannelArray" "element_array"
 \t[
 \t\t"CDmeTextureOutputChannel"
@@ -366,7 +369,7 @@ def step4_compile_radar():
 \t\t\t"m_outputColorSpace" "string" "srgb"
 \t\t}}
 \t]
-\t"m_vClamp" "vector3" "1 1 1"
+\t"m_vClamp" "vector3" "1 1 0"
 \t"m_bNoLod" "bool" "1"
 }}
 ''', encoding="utf-8")
