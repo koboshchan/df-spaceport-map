@@ -103,7 +103,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
     private readonly HashSet<int> _opLockedSlots = new();
 
     public override string ModuleName => "Delta Ops";
-    public override string ModuleVersion => "2.2.2-spaceport-raidloop";
+    public override string ModuleVersion => "2.2.3-spaceport-raidloop";
 
     private static readonly PluginCapability<Action<int, int>> CapOpenOpUi = new("deltaops:open_ui");
     private static readonly PluginCapability<Action<int>> CapCloseOpUi = new("deltaops:close_ui");
@@ -173,7 +173,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
 
         RegisterListener<Listeners.OnServerPrecacheResources>(manifest =>
         {
-            try { manifest.AddResource(OperatorHudResource); } catch { }
+            try { manifest.AddResource("panorama/layout/custom_game/raid_operator_select.vxml"); } catch { }
         });
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);

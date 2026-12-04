@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.1.4-spaceport-raidloop";
+    public override string ModuleVersion => "1.1.5-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
@@ -29,7 +29,7 @@ public sealed partial class ItemSpawner : BasePlugin
     private const string InvLiteHudResource = "panorama/layout/custom_game/raid_inv_lite.vxml_c";
     private const string InvLiteRootId = "InvLiteRoot";
     private const int MaxWorldItems = 64;
-    private const int MaxInvCallsPerTick = 4;
+    private const int MaxInvCallsPerTick = 2;
 
     private sealed class WorldLootItem
     {
@@ -182,6 +182,7 @@ public sealed partial class ItemSpawner : BasePlugin
         });
         RegisterListener<Listeners.OnTick>(OnTick);
         RegisterListener<Listeners.OnCustomHudClicked>(OnInventoryHudClicked);
+        RegisterListener<Listeners.CheckTransmit>(OnRaidCheckTransmit);
 
         RegisterEventHandler<EventBulletImpact>(OnBulletImpact);
         RegisterEventHandler<EventPlayerSpawn>((ev, _) =>
@@ -392,13 +393,13 @@ public sealed partial class ItemSpawner : BasePlugin
     {
         resourcesRegistered = false;
         registeredModels.Clear();
-        // Precache Panorama HUD layouts into the map baseline so clients never overflow on first !inv
+        // Precache Panorama HUD layouts (.vxml without _c — engine appends _c automatically!)
         try
         {
-            manifest.AddResource(InventoryHudResource);
-            manifest.AddResource(ShopHudResource);
-            manifest.AddResource(LobbyHudResource);
-            manifest.AddResource(InvLiteHudResource);
+            manifest.AddResource("panorama/layout/custom_game/raid_inventory.vxml");
+            manifest.AddResource("panorama/layout/custom_game/raid_shop.vxml");
+            manifest.AddResource("panorama/layout/custom_game/raid_lobby.vxml");
+            manifest.AddResource("panorama/layout/custom_game/raid_inv_lite.vxml");
             manifest.AddResource(ExtractLeverModel);
         }
         catch (Exception ex)
@@ -864,8 +865,8 @@ public sealed partial class ItemSpawner : BasePlugin
             }
         }
 
-        // Drain throttled Inventory, Armory & Lobby HUD updates gently -> zero netchannel overflow!
-        if ((invRenderQueues.Count > 0 || shopRenderQueues.Count > 0 || lobbyRenderQueues.Count > 0) && (Server.TickCount % 2) == 0)
+        // Drain throttled Inventory, Armory & Lobby HUD updates gently (2 calls / 3 ticks -> zero netchan overflow!)
+        if ((invRenderQueues.Count > 0 || shopRenderQueues.Count > 0 || lobbyRenderQueues.Count > 0) && (Server.TickCount % 3) == 0)
         {
             foreach (int slot in invRenderQueues.Keys.ToArray())
             {

@@ -144,6 +144,14 @@ public sealed partial class ItemSpawner
     private readonly List<LootPointDef> lootSafePoints = new();
     private readonly List<LootPointDef> lootGeneralPoints = new();
 
+    // CheckTransmit anti-overflow packet splitter & server-only entity stripper
+    private readonly List<int> serverOnlyTriggerIndices = new();
+    private readonly List<int> splitWave1Indices = new();
+    private readonly List<int> splitWave2Indices = new();
+    private readonly Dictionary<int, int> clientJoinTick = new();
+    private readonly Dictionary<int, int> clientLastTransmitTick = new();
+    private readonly HashSet<int> transmitSplitLoggedSlots = new();
+
     // Spectator Lobby HUD
     private CCSCustomHudLayout? lobbyHud;
     private readonly HashSet<int> lobbyOpenSlots = new();
@@ -203,6 +211,12 @@ public sealed partial class ItemSpawner
         assignedSquadSpawns.Clear();
         pendingDuoInvites.Clear();
         stagedDeployCarts.Clear();
+        serverOnlyTriggerIndices.Clear();
+        splitWave1Indices.Clear();
+        splitWave2Indices.Clear();
+        clientJoinTick.Clear();
+        clientLastTransmitTick.Clear();
+        transmitSplitLoggedSlots.Clear();
         raidPhase = RaidPhase.Lobby;
         extractionOpen = false;
         leversPulledCount = 0;
@@ -214,6 +228,7 @@ public sealed partial class ItemSpawner
         {
             ApplySpaceportRaidCvars();
             DisableIndoorWaterTriggers();
+            RefreshTransmitSplitCache();
             try
             {
                 CCSCustomHudLayout lh = EnsureLobbyHud(out bool fresh);
@@ -235,6 +250,12 @@ public sealed partial class ItemSpawner
         assignedSquadSpawns.Clear();
         pendingDuoInvites.Clear();
         stagedDeployCarts.Clear();
+        serverOnlyTriggerIndices.Clear();
+        splitWave1Indices.Clear();
+        splitWave2Indices.Clear();
+        clientJoinTick.Clear();
+        clientLastTransmitTick.Clear();
+        transmitSplitLoggedSlots.Clear();
         raidPhase = RaidPhase.Lobby;
         extractionOpen = false;
         leversPulledCount = 0;
@@ -248,7 +269,154 @@ public sealed partial class ItemSpawner
             "mp_free_armor 0; mp_buy_anywhere 1; mp_buytime 9999; mp_buy_allow_guns 0; mp_buy_allow_grenades 0; " +
             "mp_startmoney 0; mp_maxmoney 0; ff_damage_reduction_grenade_self 1; " +
             "mp_autoteambalance 0; mp_limitteams 0; mp_roundtime 35; mp_roundtime_defuse 35; " +
-            "ammo_item_limit_healthshot 12;");
+            "ammo_item_limit_healthshot 12; " +
+            "net_option SendBufferSize 4194304; net_option SendRateMin 1048576; net_option SendRateMax 4194304;");
+    }
+
+    private void RefreshTransmitSplitCache()
+    {
+        serverOnlyTriggerIndices.Clear();
+        splitWave1Indices.Clear();
+        splitWave2Indices.Clear();
+        try
+        {
+            Dictionary<string, int> classCounts = new(StringComparer.OrdinalIgnoreCase);
+            int splitIdx = 0;
+            foreach (CEntityInstance ent in Utilities.GetAllEntities())
+            {
+                if (ent == null || !ent.IsValid) continue;
+                string dn = ent.DesignerName ?? "";
+                if (dn.Length == 0) continue;
+
+                classCounts[dn] = classCounts.TryGetValue(dn, out int c) ? c + 1 : 1;
+                int entIdx = (int)ent.Index;
+                if (entIdx <= 0) continue;
+
+                if (dn.Equals("trigger_hurt", StringComparison.OrdinalIgnoreCase))
+                {
+                    serverOnlyTriggerIndices.Add(entIdx);
+                }
+                else if (dn.Equals("func_breakable", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("prop_door_rotating", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("func_door", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("func_door_rotating", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("prop_dynamic", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("prop_dynamic_override", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("prop_physics_multiplayer", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("prop_physics", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Spread visual/interactive map props across 3 packets:
+                    // mod 0 -> Packet 1 (immediate), mod 1 -> Packet 2 (+0.31s), mod 2 -> Packet 3 (+0.62s)
+                    int bucket = splitIdx++ % 3;
+                    if (bucket == 1) splitWave1Indices.Add(entIdx);
+                    else if (bucket == 2) splitWave2Indices.Add(entIdx);
+                }
+            }
+
+            string topClasses = string.Join(",", classCounts
+                .OrderByDescending(kv => kv.Value)
+                .Take(12)
+                .Select(kv => $"{kv.Key}={kv.Value}"));
+            Log($"TRANSMIT_CACHE triggers={serverOnlyTriggerIndices.Count} wave1={splitWave1Indices.Count} wave2={splitWave2Indices.Count} top=[{topClasses}]");
+        }
+        catch (Exception ex)
+        {
+            Log("TRANSMIT_CACHE ERR " + ex.Message);
+        }
+    }
+
+    private void OnRaidCheckTransmit(CCheckTransmitInfoList infoList)
+    {
+        int nowTick = Server.TickCount;
+        foreach ((CCheckTransmitInfo info, CCSPlayerController? player) in infoList)
+        {
+            if (player == null || !player.IsValid || player.IsBot || player.IsHLTV)
+                continue;
+
+            int slot = player.Slot;
+            if (!clientJoinTick.TryGetValue(slot, out int joinedTick)
+                || (clientLastTransmitTick.TryGetValue(slot, out int lastTick) && (nowTick - lastTick) > 64))
+            {
+                joinedTick = nowTick;
+                clientJoinTick[slot] = joinedTick;
+                transmitSplitLoggedSlots.Remove(slot);
+            }
+            clientLastTransmitTick[slot] = nowTick;
+            int ageTicks = nowTick - joinedTick;
+
+            // 1. Always strip invisible server-only trigger_hurt volumes from client snapshots
+            int strippedTriggers = 0;
+            for (int i = 0; i < serverOnlyTriggerIndices.Count; i++)
+            {
+                int entIdx = serverOnlyTriggerIndices[i];
+                if (info.TransmitEntities.Contains(entIdx))
+                {
+                    info.TransmitEntities.Remove(entIdx);
+                    strippedTriggers++;
+                }
+            }
+
+            // 2. Split initial map entity transmission across 3+ packets so join/full-update stays well below 64 KB!
+            //    Packet 1 (ticks 0..19): core world + players + Lobby HUD + wave 0 (1/3 of props/doors/glass)
+            //    Packet 2 (tick >= 20):  reveals wave 1 (next 1/3) + Armory HUD
+            int deferredWave1 = 0;
+            if (ageTicks < 20)
+            {
+                for (int i = 0; i < splitWave1Indices.Count; i++)
+                {
+                    int entIdx = splitWave1Indices[i];
+                    if (info.TransmitEntities.Contains(entIdx))
+                    {
+                        info.TransmitEntities.Remove(entIdx);
+                        deferredWave1++;
+                    }
+                }
+                if (shopHud != null && shopHud.IsValid)
+                    info.TransmitEntities.Remove((int)shopHud.Index);
+            }
+
+            //    Packet 3 (tick >= 40): reveals wave 2 (final 1/3) + Inventory HUD
+            int deferredWave2 = 0;
+            if (ageTicks < 40)
+            {
+                for (int i = 0; i < splitWave2Indices.Count; i++)
+                {
+                    int entIdx = splitWave2Indices[i];
+                    if (info.TransmitEntities.Contains(entIdx))
+                    {
+                        info.TransmitEntities.Remove(entIdx);
+                        deferredWave2++;
+                    }
+                }
+                if (invHud != null && invHud.IsValid)
+                    info.TransmitEntities.Remove((int)invHud.Index);
+            }
+
+            //    Packet 4+ (tick >= 64): reveal world loot items 2 at a time every 10 ticks
+            int deferredLoot = 0;
+            if (worldItems.Count > 0 && ageTicks < 64 + worldItems.Count * 5)
+            {
+                int allowed = ageTicks < 64 ? 0 : ((ageTicks - 64) / 10 + 1) * 2;
+                for (int i = allowed; i < worldItems.Count; i++)
+                {
+                    WorldLootItem loot = worldItems[i];
+                    if (loot.Anchor.IsValid)
+                    {
+                        int entIdx = (int)loot.Anchor.Index;
+                        if (info.TransmitEntities.Contains(entIdx))
+                        {
+                            info.TransmitEntities.Remove(entIdx);
+                            deferredLoot++;
+                        }
+                    }
+                }
+            }
+
+            if (transmitSplitLoggedSlots.Add(slot))
+            {
+                Log($"TRANSMIT_SPLIT_ACTIVE slot={slot} tick={nowTick} strippedTriggers={strippedTriggers} deferredW1={deferredWave1} deferredW2={deferredWave2} deferredLoot={deferredLoot}");
+            }
+        }
     }
 
     private void DisableIndoorWaterTriggers()
@@ -276,6 +444,7 @@ public sealed partial class ItemSpawner
     {
         ApplySpaceportRaidCvars();
         DisableIndoorWaterTriggers();
+        RefreshTransmitSplitCache();
 
         // Recover players, weapons, levers & loot if CS2 triggered a "Game Commencing" round restart after Deploy!
         if (raidLoopEnabled && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
@@ -331,6 +500,10 @@ public sealed partial class ItemSpawner
         lobbyCaches.Remove(slot);
         lobbyRenderQueues.Remove(slot);
         lobbyRowTargets.Remove(slot);
+        clientJoinTick.Remove(slot);
+        clientLastTransmitTick.Remove(slot);
+        transmitSplitLoggedSlots.Remove(slot);
+        Log($"RAID_DISCONNECT slot={slot} phase={raidPhase}");
 
         CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
         if (p != null && p.IsValid && !p.IsBot && p.SteamID != 0)
@@ -509,11 +682,13 @@ public sealed partial class ItemSpawner
 
         InitSsgForConnectingPlayer(p);
         EnsureParticipant(p);
+        clientJoinTick[p.Slot] = Server.TickCount;
+        Log($"RAID_CONNECT steam={p.SteamID} slot={p.Slot} name={p.PlayerName} phase={raidPhase}");
 
         if (!raidLoopEnabled) return HookResult.Continue;
 
         uint pRaw = p.EntityHandle.Raw;
-        AddTimer(0.6f, () =>
+        AddTimer(1.6f, () =>
         {
             if (!p.IsValid || p.EntityHandle.Raw != pRaw) return;
             if (raidPhase is RaidPhase.Lobby or RaidPhase.OperatorSelect or RaidPhase.Prep)
@@ -522,7 +697,12 @@ public sealed partial class ItemSpawner
                 if (raidPhase == RaidPhase.Lobby)
                 {
                     OpenLobbyUi(p);
-                    RefreshAllOpenLobbyUis();
+                    foreach (int otherSlot in lobbyOpenSlots.ToArray())
+                    {
+                        if (otherSlot == p.Slot) continue;
+                        CCSPlayerController? op = Utilities.GetPlayerFromSlot(otherSlot);
+                        if (op != null && op.IsValid) RenderLobbyForPlayer(op);
+                    }
                 }
                 else if (raidPhase == RaidPhase.OperatorSelect)
                 {
@@ -873,6 +1053,7 @@ public sealed partial class ItemSpawner
         // Configure Spaceport Extraction FFA + Duo rules ([B] opens Inventory; self-HE enabled; native CS2 buying blocked)
         ApplySpaceportRaidCvars();
         DisableIndoorWaterTriggers();
+        RefreshTransmitSplitCache();
 
         // Assign distinct verified Spaceport spawns per Squad (duos share spawn!)
         Random rng = new();
@@ -1710,6 +1891,7 @@ public sealed partial class ItemSpawner
             return false;
 
         RaidParticipant me = EnsureParticipant(player);
+        Log($"LOBBY_CLICK steam={player.SteamID} id={id}");
 
         if (id is "lob_close" or "lob_dim")
         {
