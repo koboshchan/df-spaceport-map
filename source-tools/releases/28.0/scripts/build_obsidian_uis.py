@@ -943,10 +943,222 @@ def generate_operator_select():
     (WC_C / "panorama/styles/custom_game/raid_operator_select.css").write_text(css, encoding="utf-8")
 
 
+# ==============================================================================
+# 4. SPECTATOR SQUAD / DUO LOBBY UI (raid_lobby.xml / raid_lobby.css)
+#    Obsidian & Amber theme — choose solo/duo squads while in Spectator before
+#    Operator Select and Armory Loadout prep.
+# ==============================================================================
+def generate_raid_lobby():
+    player_rows = []
+    for i in range(12):
+        player_rows.append(
+            f'<Panel id="lob_r_{i}" class="PRow">'
+            f'<Panel class="PRowBar" hittest="false" />'
+            f'<Label class="PName" text="{{s:lob_p{i}_name}}" hittest="false" />'
+            f'<Label class="PSq" text="{{s:lob_p{i}_sq}}" hittest="false" />'
+            f'<Label class="PSt" text="{{s:lob_p{i}_st}}" hittest="false" />'
+            f'<Button id="lob_inv_{i}" class="PActBtn"><Label text="{{s:lob_p{i}_act}}" hittest="false" /></Button>'
+            f'</Panel>'
+        )
+    rows_xml = "".join(player_rows)
+
+    xml = f'''<root><styles><include src="s2r://panorama/styles/custom_game/raid_lobby.vcss_c" /></styles>
+<Panel class="Screen">
+  <Panel id="RaidLobbyRoot" class="Root">
+    <Button id="lob_dim" class="Dim" />
+    <Panel class="Win">
+      <Panel class="Hd">
+        <Panel class="HdBar" />
+        <Label class="Title" text="SPACEPORT EXTRACTION // SQUAD LOBBY" />
+        <Label class="Sub" text="{{s:lob_phase}}" />
+        <Panel class="HdRight">
+          <Label class="TimerPill" text="{{s:lob_timer}}" />
+          <Label class="ReadyPill" text="{{s:lob_ready_cnt}}" />
+          <Button id="lob_close" class="CloseBtn"><Label text="HIDE" hittest="false" /></Button>
+        </Panel>
+      </Panel>
+
+      <Panel id="lob_inv_banner" class="InvBanner">
+        <Panel class="InvDot" />
+        <Label class="InvMsg" text="{{s:lob_inv_msg}}" />
+        <Panel class="InvBtns">
+          <Button id="lob_inv_accept" class="InvAcc"><Label text="ACCEPT DUO" hittest="false" /></Button>
+          <Button id="lob_inv_decline" class="InvDec"><Label text="DECLINE" hittest="false" /></Button>
+        </Panel>
+      </Panel>
+
+      <Panel class="FlowStrip">
+        <Label class="StepActive" text="1. SQUADS (SPECTATOR)" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="2. OPERATOR SELECT" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="3. ARMORY LOADOUT" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="4. DEPLOY TO SPACEPORT" />
+      </Panel>
+
+      <Panel class="Body">
+        <Panel class="ColLeft">
+          <Panel class="SecHd">
+            <Label class="SecTitle" text="PLAYERS IN SPECTATOR LOBBY" />
+            <Label class="SecHint" text="DUO MAX 2 PER SQUAD" />
+          </Panel>
+          <Panel class="PList">
+            {rows_xml}
+          </Panel>
+        </Panel>
+
+        <Panel class="ColRight">
+          <Panel class="SquadCard">
+            <Panel class="SecHd">
+              <Label class="SecTitle" text="{{s:lob_my_sq}}" />
+              <Label class="SecTag" text="{{s:lob_my_mode}}" />
+            </Panel>
+            <Panel class="MemSlot">
+              <Label class="MemLbl" text="SLOT 1 (YOU)" />
+              <Label class="MemName" text="{{s:lob_m1_name}}" />
+              <Label class="MemSt" text="{{s:lob_m1_st}}" />
+            </Panel>
+            <Panel class="MemSlot MemSlot2">
+              <Label class="MemLbl" text="SLOT 2 (PARTNER)" />
+              <Label class="MemName" text="{{s:lob_m2_name}}" />
+              <Label class="MemSt" text="{{s:lob_m2_st}}" />
+            </Panel>
+            <Panel class="SqBtnRow">
+              <Button id="lob_solo" class="SqBtn"><Label text="GO SOLO" hittest="false" /></Button>
+              <Button id="lob_leave" class="SqBtn SqBtnDanger"><Label text="LEAVE DUO" hittest="false" /></Button>
+            </Panel>
+          </Panel>
+
+          <Panel class="RosterCard">
+            <Label class="SecTitle" text="FORMED SQUADS" />
+            <Label class="RosterTxt" text="{{s:lob_teams}}" />
+          </Panel>
+
+          <Panel class="WalletBar">
+            <Label class="WalletLbl" text="SSG WALLET" />
+            <Label class="WalletVal" text="{{s:lob_ssg}}" />
+          </Panel>
+
+          <Button id="lob_ready" class="ReadyBtn">
+            <Label text="{{s:lob_ready_btn}}" hittest="false" />
+          </Button>
+          <Button id="lob_start_now" class="StartBtn">
+            <Label text="ADVANCE TO OPERATOR &amp; LOADOUT NOW" hittest="false" />
+          </Button>
+          <Label class="FootHint" text="{{s:lob_hint}}" />
+        </Panel>
+      </Panel>
+    </Panel>
+  </Panel>
+</Panel>
+</root>'''
+
+    css = '''.Screen{width:100%;height:100%;z-index:99999;}
+.Root{width:100%;height:100%;visibility:collapse;}
+.Root.Open{visibility:visible;}
+.Dim{width:100%;height:100%;background-color:#06080cd8;}
+.Win{width:1320px;height:780px;horizontal-align:center;vertical-align:center;background-color:#0d0f13;border:1px solid #2b313c;flow-children:down;}
+
+.Hd{width:100%;height:60px;background-color:#131720;border-bottom:1px solid #262c36;flow-children:right;}
+.HdBar{width:5px;height:100%;background-color:#E5A93B;margin-right:16px;}
+.Title{vertical-align:center;font-size:20px;font-weight:bold;color:#f3f5f8;letter-spacing:1.5px;margin-right:18px;}
+.Sub{vertical-align:center;font-size:12px;font-weight:bold;color:#E5A93B;letter-spacing:1.2px;}
+.HdRight{width:fill-parent-flow(1.0);height:100%;flow-children:right;horizontal-align:right;padding-right:16px;}
+.TimerPill{vertical-align:center;padding:5px 12px;background-color:#1c222d;border:1px solid #353f52;color:#E5A93B;font-size:13px;font-weight:bold;margin-right:10px;horizontal-align:right;}
+.ReadyPill{vertical-align:center;padding:5px 12px;background-color:#14281f;border:1px solid #2eb872;color:#6ef0ae;font-size:13px;font-weight:bold;margin-right:12px;}
+.CloseBtn{vertical-align:center;width:72px;height:32px;background-color:#1e2430;border:1px solid #384254;}
+.CloseBtn:hover{background-color:#2c3546;}
+.CloseBtn Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#d6dce6;}
+
+.InvBanner{width:100%;height:50px;background-color:#261e0e;border-bottom:1px solid #E5A93B;padding-left:20px;padding-right:20px;flow-children:right;visibility:collapse;}
+.Root.HasInv .InvBanner{visibility:visible;}
+.InvDot{width:10px;height:10px;border-radius:5px;background-color:#E5A93B;vertical-align:center;margin-right:12px;}
+.InvMsg{vertical-align:center;font-size:14px;font-weight:bold;color:#ffdf99;width:fill-parent-flow(1.0);}
+.InvBtns{height:100%;flow-children:right;}
+.InvAcc{vertical-align:center;width:128px;height:32px;background-color:#2eb872;margin-right:8px;}
+.InvAcc:hover{background-color:#3ad685;}
+.InvAcc Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#06140c;}
+.InvDec{vertical-align:center;width:96px;height:32px;background-color:#3a1d20;border:1px solid #8a353b;}
+.InvDec:hover{background-color:#52272c;}
+.InvDec Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#f5b8bd;}
+
+.FlowStrip{width:100%;height:34px;background-color:#10131a;border-bottom:1px solid #20252f;padding-left:20px;flow-children:right;}
+.StepActive{vertical-align:center;font-size:11px;font-weight:bold;color:#E5A93B;letter-spacing:1.2px;}
+.StepIdle{vertical-align:center;font-size:11px;font-weight:bold;color:#667084;letter-spacing:1.1px;}
+.StepSep{vertical-align:center;font-size:11px;font-weight:bold;color:#3d4656;margin-left:12px;margin-right:12px;}
+
+.Body{width:100%;height:fill-parent-flow(1.0);padding:18px;flow-children:right;}
+.ColLeft{width:760px;height:100%;background-color:#12161e;border:1px solid #242a35;padding:14px;margin-right:16px;flow-children:down;}
+.ColRight{width:fill-parent-flow(1.0);height:100%;flow-children:down;}
+
+.SecHd{width:100%;height:26px;margin-bottom:10px;flow-children:right;}
+.SecTitle{vertical-align:center;font-size:13px;font-weight:bold;color:#cfd6e3;letter-spacing:1.3px;width:fill-parent-flow(1.0);}
+.SecHint{vertical-align:center;font-size:11px;font-weight:bold;color:#7e8a9e;}
+.SecTag{vertical-align:center;font-size:11px;font-weight:bold;color:#E5A93B;padding:2px 8px;background-color:#261f12;border:1px solid #5c4720;}
+
+.PList{width:100%;height:fill-parent-flow(1.0);flow-children:down;}
+.PRow{width:100%;height:44px;margin-bottom:6px;background-color:#171c26;border:1px solid #252c38;flow-children:right;visibility:collapse;}
+.PRow.Show{visibility:visible;}
+.PRow.Me{border:1px solid #E5A93B;background-color:#1d1b16;}
+.PRow.Mate{border:1px solid #2eb872;background-color:#122019;}
+.PRowBar{width:4px;height:100%;background-color:#3a4354;margin-right:12px;}
+.PRow.Me .PRowBar{background-color:#E5A93B;}
+.PRow.Mate .PRowBar{background-color:#2eb872;}
+.PRow.Ready .PRowBar{background-color:#2eb872;}
+.PName{vertical-align:center;width:270px;font-size:14px;font-weight:bold;color:#eef2f7;}
+.PSq{vertical-align:center;width:140px;font-size:12px;font-weight:bold;color:#E5A93B;}
+.PSt{vertical-align:center;width:120px;font-size:12px;font-weight:bold;color:#8fa0b8;}
+.PRow.Ready .PSt{color:#6ef0ae;}
+.PActBtn{vertical-align:center;width:154px;height:30px;margin-right:10px;background-color:#232b3a;border:1px solid #44536d;visibility:collapse;}
+.PRow.CanInv .PActBtn{visibility:visible;}
+.PActBtn:hover{background-color:#E5A93B;border:1px solid #ffcf70;}
+.PActBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#e6ecf5;}
+.PActBtn:hover Label{color:#120d05;}
+
+.SquadCard{width:100%;background-color:#12161e;border:1px solid #252c38;padding:14px;margin-bottom:12px;flow-children:down;}
+.MemSlot{width:100%;height:50px;background-color:#181d27;border:1px solid #2a3242;padding-left:12px;padding-right:12px;margin-bottom:8px;flow-children:right;}
+.MemSlot2{margin-bottom:12px;}
+.MemLbl{vertical-align:center;width:125px;font-size:11px;font-weight:bold;color:#7e8a9e;}
+.MemName{vertical-align:center;width:fill-parent-flow(1.0);font-size:14px;font-weight:bold;color:#f0f4f8;}
+.MemSt{vertical-align:center;font-size:11px;font-weight:bold;color:#E5A93B;}
+.SqBtnRow{width:100%;height:36px;flow-children:right;}
+.SqBtn{width:fill-parent-flow(1.0);height:36px;background-color:#1c2330;border:1px solid #354156;margin-right:8px;}
+.SqBtn:hover{background-color:#283347;border:1px solid #E5A93B;}
+.SqBtnDanger{margin-right:0px;background-color:#261619;border:1px solid #633138;}
+.SqBtnDanger:hover{background-color:#3d1f24;border:1px solid #e05252;}
+.SqBtn Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#dfe5ef;}
+
+.RosterCard{width:100%;height:150px;background-color:#12161e;border:1px solid #252c38;padding:14px;margin-bottom:12px;flow-children:down;}
+.RosterTxt{margin-top:8px;font-size:12px;color:#b4bfd0;width:100%;}
+
+.WalletBar{width:100%;height:42px;background-color:#151a23;border:1px solid #2a3342;padding-left:14px;padding-right:14px;margin-bottom:12px;flow-children:right;}
+.WalletLbl{vertical-align:center;font-size:11px;font-weight:bold;color:#8491a6;width:fill-parent-flow(1.0);letter-spacing:1.2px;}
+.WalletVal{vertical-align:center;font-size:15px;font-weight:bold;color:#E5A93B;}
+
+.ReadyBtn{width:100%;height:54px;background-color:#E5A93B;margin-bottom:8px;}
+.ReadyBtn:hover{background-color:#f4be55;}
+.Root.IsReady .ReadyBtn{background-color:#2eb872;}
+.Root.IsReady .ReadyBtn:hover{background-color:#3cd486;}
+.ReadyBtn Label{horizontal-align:center;vertical-align:center;font-size:15px;font-weight:bold;color:#0e0b05;letter-spacing:1.8px;}
+
+.StartBtn{width:100%;height:36px;background-color:#1c2330;border:1px solid #3c4a62;margin-bottom:8px;}
+.StartBtn:hover{background-color:#29344a;border:1px solid #E5A93B;}
+.StartBtn Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#d6deeb;letter-spacing:1px;}
+
+.FootHint{font-size:11px;color:#7a869b;width:100%;text-align:center;}
+'''
+
+    check_panorama_safe("raid_lobby", xml, css)
+    (WC_C / "panorama/layout/custom_game/raid_lobby.xml").write_text(xml, encoding="utf-8")
+    (WC_C / "panorama/styles/custom_game/raid_lobby.css").write_text(css, encoding="utf-8")
+
+
 if __name__ == "__main__":
     generate_raid_inventory()
     generate_raid_shop()
     generate_operator_select()
+    generate_raid_lobby()
 
     targets = [
         WC_C / "panorama/images/custom_game/p_dwolf.vtex",
@@ -956,6 +1168,8 @@ if __name__ == "__main__":
         WC_C / "panorama/layout/custom_game/raid_shop.xml",
         WC_C / "panorama/styles/custom_game/raid_operator_select.css",
         WC_C / "panorama/layout/custom_game/raid_operator_select.xml",
+        WC_C / "panorama/styles/custom_game/raid_lobby.css",
+        WC_C / "panorama/layout/custom_game/raid_lobby.xml",
     ]
 
     for t in targets:
@@ -975,7 +1189,15 @@ if __name__ == "__main__":
         if p.is_file():
             rel = p.relative_to(WC_G).as_posix().lower()
             pack_map[rel] = str(p)
-            print(f"  STAGED {rel} ({p.stat().st_size:,} bytes)", flush=True)
+            print(f"  STAGED UI {rel} ({p.stat().st_size:,} bytes)", flush=True)
+
+    lever_dir = R / "lever_compiled"
+    if lever_dir.exists():
+        for p in sorted(lever_dir.rglob("*_c")):
+            if p.is_file():
+                rel = p.relative_to(lever_dir).as_posix().lower()
+                pack_map[rel] = str(p)
+                print(f"  STAGED LEVER {rel} ({p.stat().st_size:,} bytes)", flush=True)
 
     srv_vpk = Path(r"F:\dfcs\cs2-spaceport-private\latest-20261104") / f"{MAP_NAME}.vpk"
     out_vpk = R / "out" / f"{MAP_NAME}_obsidian_ui.vpk"

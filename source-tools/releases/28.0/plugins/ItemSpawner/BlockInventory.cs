@@ -390,4 +390,12 @@ public sealed class PlayerBlockInventory
     }
 
     public bool Remove(GridItemInstance item) => GetContainer(item.Container).Items.Remove(item);
+
+    public void Clear()
+    {
+        Pockets.Items.Clear();
+        ChestRig.Items.Clear();
+        SafeBox.Items.Clear();
+        Backpack.Items.Clear();
+    }
 }

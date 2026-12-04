@@ -2,6 +2,7 @@ using System.Drawing;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
+using CounterStrikeSharp.API.Core.Capabilities;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Timers;
@@ -101,7 +102,16 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
     private readonly Dictionary<int, int> _opUiSelected = new(); // slot -> 1..4
 
     public override string ModuleName => "Delta Ops";
-    public override string ModuleVersion => "2.1.0-spaceport-opui";
+    public override string ModuleVersion => "2.2.0-spaceport-raidloop";
+
+    private static readonly PluginCapability<Action<int, int>> CapOpenOpUi = new("deltaops:open_ui");
+    private static readonly PluginCapability<Action<int>> CapCloseOpUi = new("deltaops:close_ui");
+    private static readonly PluginCapability<Action<int, int>> CapSetOpCountdown = new("deltaops:set_countdown");
+    private static readonly PluginCapability<Func<ulong, bool>> CapHasConfirmed = new("deltaops:has_confirmed");
+    private static readonly PluginCapability<Action> CapResetConfirmed = new("deltaops:reset_confirmed");
+    private static readonly PluginCapability<Action<int>> CapApplyOrDefault = new("deltaops:apply_or_default");
+    private static readonly PluginCapability<Func<ulong, ulong, bool>> CapRaidIsTeammate = new("raid:is_teammate");
+    private readonly HashSet<ulong> _confirmedThisRaid = new();
     public override string ModuleAuthor => "Local server";
     public override string ModuleDescription =>
         "Delta Force 4-operator abilities (D-Wolf, Stinger, Luna, Vyron) using official SOL cooldowns, Middle-Mouse trigger, silent chat, no startup alert.";
@@ -187,6 +197,41 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
 
         ApplyGrenadeLimitCvars();
 
+        Capabilities.RegisterPluginCapability(CapOpenOpUi, () => (slot, seconds) =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && IsHumanController(p)) OpenOperatorUi(p, seconds);
+        });
+        Capabilities.RegisterPluginCapability(CapCloseOpUi, () => slot => CloseOperatorUiForSlot(slot));
+        Capabilities.RegisterPluginCapability(CapSetOpCountdown, () => (slot, seconds) =>
+        {
+            if (_opHud == null || !_opHud.IsValid || !_opUiSelected.ContainsKey(slot)) return;
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && p.IsValid)
+            {
+                try { NativeAPI.SetDialogVariableStringForPlayer(_opHud.Handle, p.Handle, OperatorRootId, "op_cd", Math.Max(0, seconds).ToString()); } catch { }
+            }
+        });
+        Capabilities.RegisterPluginCapability(CapHasConfirmed, () => steamId => _confirmedThisRaid.Contains(steamId));
+        Capabilities.RegisterPluginCapability(CapResetConfirmed, () => () => _confirmedThisRaid.Clear());
+        Capabilities.RegisterPluginCapability(CapApplyOrDefault, () => slot =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p == null || !IsHumanController(p)) return;
+            CloseOperatorUi(p);
+            var st = GetOrCreateState(GetPlayerKey(p));
+            if (!st.Operator.HasValue)
+            {
+                st.Operator = OperatorId.DWolf;
+            }
+            _confirmedThisRaid.Add(p.SteamID);
+            if (p.PawnIsAlive)
+            {
+                ResetPlayerTimersForSpawn(st);
+                ApplyOperatorLoadoutAndPassive(p, st, st.Operator.Value);
+            }
+        });
+
         _maintenanceTimer?.Kill();
         _maintenanceTimer = AddTimer(0.25f, OnMaintenanceTick, TimerFlags.REPEAT);
 
@@ -216,6 +261,41 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         CloseAllOperatorUis(destroyHud: true);
         ResetAllPlayersAndState();
         ApplyGrenadeLimitCvars();
+
+        Capabilities.RegisterPluginCapability(CapOpenOpUi, () => (slot, seconds) =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && IsHumanController(p)) OpenOperatorUi(p, seconds);
+        });
+        Capabilities.RegisterPluginCapability(CapCloseOpUi, () => slot => CloseOperatorUiForSlot(slot));
+        Capabilities.RegisterPluginCapability(CapSetOpCountdown, () => (slot, seconds) =>
+        {
+            if (_opHud == null || !_opHud.IsValid || !_opUiSelected.ContainsKey(slot)) return;
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && p.IsValid)
+            {
+                try { NativeAPI.SetDialogVariableStringForPlayer(_opHud.Handle, p.Handle, OperatorRootId, "op_cd", Math.Max(0, seconds).ToString()); } catch { }
+            }
+        });
+        Capabilities.RegisterPluginCapability(CapHasConfirmed, () => steamId => _confirmedThisRaid.Contains(steamId));
+        Capabilities.RegisterPluginCapability(CapResetConfirmed, () => () => _confirmedThisRaid.Clear());
+        Capabilities.RegisterPluginCapability(CapApplyOrDefault, () => slot =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p == null || !IsHumanController(p)) return;
+            CloseOperatorUi(p);
+            var st = GetOrCreateState(GetPlayerKey(p));
+            if (!st.Operator.HasValue)
+            {
+                st.Operator = OperatorId.DWolf;
+            }
+            _confirmedThisRaid.Add(p.SteamID);
+            if (p.PawnIsAlive)
+            {
+                ResetPlayerTimersForSpawn(st);
+                ApplyOperatorLoadoutAndPassive(p, st, st.Operator.Value);
+            }
+        });
         AddTimer(1.5f, () =>
         {
             try
@@ -265,6 +345,41 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
     private HookResult OnRoundStart(EventRoundStart @event, GameEventInfo info)
     {
         ApplyGrenadeLimitCvars();
+
+        Capabilities.RegisterPluginCapability(CapOpenOpUi, () => (slot, seconds) =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && IsHumanController(p)) OpenOperatorUi(p, seconds);
+        });
+        Capabilities.RegisterPluginCapability(CapCloseOpUi, () => slot => CloseOperatorUiForSlot(slot));
+        Capabilities.RegisterPluginCapability(CapSetOpCountdown, () => (slot, seconds) =>
+        {
+            if (_opHud == null || !_opHud.IsValid || !_opUiSelected.ContainsKey(slot)) return;
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && p.IsValid)
+            {
+                try { NativeAPI.SetDialogVariableStringForPlayer(_opHud.Handle, p.Handle, OperatorRootId, "op_cd", Math.Max(0, seconds).ToString()); } catch { }
+            }
+        });
+        Capabilities.RegisterPluginCapability(CapHasConfirmed, () => steamId => _confirmedThisRaid.Contains(steamId));
+        Capabilities.RegisterPluginCapability(CapResetConfirmed, () => () => _confirmedThisRaid.Clear());
+        Capabilities.RegisterPluginCapability(CapApplyOrDefault, () => slot =>
+        {
+            var p = Utilities.GetPlayerFromSlot(slot);
+            if (p == null || !IsHumanController(p)) return;
+            CloseOperatorUi(p);
+            var st = GetOrCreateState(GetPlayerKey(p));
+            if (!st.Operator.HasValue)
+            {
+                st.Operator = OperatorId.DWolf;
+            }
+            _confirmedThisRaid.Add(p.SteamID);
+            if (p.PawnIsAlive)
+            {
+                ResetPlayerTimersForSpawn(st);
+                ApplyOperatorLoadoutAndPassive(p, st, st.Operator.Value);
+            }
+        });
         ClearAllOutlines();
 
         foreach (var player in Utilities.GetPlayers().ToList())
@@ -675,7 +790,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         return hud;
     }
 
-    private void OpenOperatorUi(CCSPlayerController player)
+    private void OpenOperatorUi(CCSPlayerController player, int countdownSeconds = 30)
     {
         try
         {
@@ -685,7 +800,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
             _opUiSelected[player.Slot] = cur;
             NativeAPI.SetHasClassForPlayer(hud.Handle, player.Handle, OperatorRootId, "show", true);
             NativeAPI.SetInputCaptureEnabled(hud.Handle, player.Handle, true);
-            RenderOperatorUi(hud, player, cur);
+            RenderOperatorUi(hud, player, cur, countdownSeconds);
         }
         catch (Exception ex)
         {
@@ -693,14 +808,14 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         }
     }
 
-    private void RenderOperatorUi(CCSCustomHudLayout hud, CCSPlayerController player, int selectedId)
+    private void RenderOperatorUi(CCSCustomHudLayout hud, CCSPlayerController player, int selectedId, int countdownSeconds = 30)
     {
         var def = _operators.FirstOrDefault(o => (int)o.Id == selectedId) ?? _operators[0];
         for (int i = 1; i <= 4; i++)
         {
             NativeAPI.SetHasClassForPlayer(hud.Handle, player.Handle, OperatorRootId, "Sel" + i, i == selectedId);
         }
-        NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_cd", "30");
+        NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_cd", Math.Max(0, countdownSeconds).ToString());
         NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_player", player.PlayerName);
         NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_sub", $"{def.Name}  •  {def.Role}");
     }
@@ -877,6 +992,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         state.DWolfActive = false;
         state.DWolfActiveUntilMs = 0;
         state.Operator = def.Id;
+        _confirmedThisRaid.Add(player.SteamID);
         ResetPlayerTimersForSpawn(state);
 
         if (player.PawnIsAlive)
@@ -1492,6 +1608,13 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
     private static bool IsEnemy(CCSPlayerController attacker, CCSPlayerController target)
     {
         if (attacker.Handle == target.Handle) return false;
+        try
+        {
+            var isMate = CapRaidIsTeammate.Get();
+            if (isMate != null && attacker.SteamID != 0 && target.SteamID != 0 && isMate(attacker.SteamID, target.SteamID))
+                return false;
+        }
+        catch { }
 #pragma warning disable CS0618
         var ffa = ConVar.Find("mp_teammates_are_enemies")?.GetPrimitiveValue<bool>() ?? false;
 #pragma warning restore CS0618

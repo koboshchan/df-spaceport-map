@@ -136,9 +136,8 @@ public sealed partial class ItemSpawner
         public required ArmoryCart Cart;
     }
 
-    // Direct SSG Balance store (no deposit/cash-in step — balance reflects live SSG total directly)
-    private readonly Dictionary<ulong, int> directSsgBalances = new();
     private readonly Dictionary<ulong, ArmoryCart> lastConfirmedCarts = new();
+    private readonly Dictionary<ulong, ArmoryCart> stagedDeployCarts = new();
 
     private CCSCustomHudLayout? shopHud;
     private readonly Dictionary<int, ArmoryUiSession> shopSessions = new();
@@ -147,24 +146,6 @@ public sealed partial class ItemSpawner
 
     // MediShot Pocket/Belt <-> CS2 [X] weapon_healthshot sync tracker
     private readonly Dictionary<int, int> lastSyncedHealthshotCount = new();
-
-    private int GetSsgBalance(ulong steamId)
-    {
-        if (!directSsgBalances.TryGetValue(steamId, out int bal))
-        {
-            bal = DefaultSsgStartBalance;
-            directSsgBalances[steamId] = bal;
-        }
-        return bal;
-    }
-
-    private bool TryDebitSsgBalance(ulong steamId, int amount)
-    {
-        int cur = GetSsgBalance(steamId);
-        if (amount < 0 || cur < amount) return false;
-        directSsgBalances[steamId] = cur - amount;
-        return true;
-    }
 
     // -------------------------------------------------------------------------
     // MEDISHOT POCKETS / TACTICAL BELT <-> CS2 NATIVE [X] KEY SYNC
@@ -590,8 +571,19 @@ public sealed partial class ItemSpawner
     {
         ArmoryCart cart = session.Cart;
         int total = cart.TotalCost();
+
+        // During Spectator Prep phase, allow empty cart ("Deploy Light / Knife Only") or paid cart staged for Deploy
+        bool inSpectatorPrep = !player.PawnIsAlive || raidPhase is RaidPhase.Lobby or RaidPhase.OperatorSelect or RaidPhase.Prep;
         if (total <= 0)
         {
+            if (inSpectatorPrep && raidPhase == RaidPhase.Prep)
+            {
+                stagedDeployCarts.Remove(player.SteamID);
+                player.PrintToChat("\x04[Armory]\x01 Confirmed light deploy (no purchases). Waiting for squadmates...");
+                CloseArmoryUi(player);
+                OnPlayerPrepConfirmed(player);
+                return;
+            }
             cart.Message = "Cart is empty — pick gear or MediShots first.";
             if (shopHud != null && shopHud.IsValid) RenderArmoryUi(shopHud, player, session);
             return;
@@ -605,19 +597,35 @@ public sealed partial class ItemSpawner
             return;
         }
 
-        if (!player.PawnIsAlive || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid)
-        {
-            cart.Message = "You must be alive to equip gear.";
-            if (shopHud != null && shopHud.IsValid) RenderArmoryUi(shopHud, player, session);
-            return;
-        }
-
-        if (!TryDebitSsgBalance(player.SteamID, total))
+        string idempKey = $"armory-{raidMatchId}-{player.SteamID}-{Environment.TickCount64}";
+        if (!TryDebitSsgDirect(player.SteamID, total, $"Spaceport Armory Loadout (${total:N0})", idempKey))
         {
             cart.Message = "SSG debit failed.";
             if (shopHud != null && shopHud.IsValid) RenderArmoryUi(shopHud, player, session);
             return;
         }
+
+        lastConfirmedCarts[player.SteamID] = cart.Clone();
+        int newBal = GetSsgBalance(player.SteamID);
+
+        if (inSpectatorPrep)
+        {
+            stagedDeployCarts[player.SteamID] = cart.Clone();
+            player.PrintToChat($"\x04[Armory]\x01 Loadout staged for Deploy (\x10${total:N0}\x01 charged, SSG Balance: \x04${newBal:N0}\x01).");
+            Log($"SHOP_STAGE_SPECTATOR steam={player.SteamID} total={total} newBal={newBal} p1={cart.Primary1} p2={cart.Primary2} ps={cart.Sidearm} ar={cart.Armor} meds={cart.MediShots}");
+            CloseArmoryUi(player);
+            OnPlayerPrepConfirmed(player);
+            return;
+        }
+
+        DeliverConfirmedCart(player, cart, total, newBal);
+        CloseArmoryUi(player);
+    }
+
+    private void DeliverConfirmedCart(CCSPlayerController player, ArmoryCart cart, int chargedTotal, int newBal)
+    {
+        if (!player.IsValid || !player.PawnIsAlive || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid)
+            return;
 
         CCSPlayerPawn pawn = player.PlayerPawn.Value;
         // Deliver CS2 Armor directly
@@ -640,7 +648,7 @@ public sealed partial class ItemSpawner
             {
                 player.GiveNamedItem(def.DesignerName);
                 int targetReserve = Math.Max(0, spareMags * def.MagSize);
-                AddTimer(0.08f, () =>
+                AddTimer(0.10f, () =>
                 {
                     if (!player.IsValid || !player.PawnIsAlive) return;
                     CPlayer_WeaponServices? ws = player.PlayerPawn.Value?.WeaponServices;
@@ -685,12 +693,12 @@ public sealed partial class ItemSpawner
             SyncPlayerMediShots(player);
         }
 
-        lastConfirmedCarts[player.SteamID] = cart.Clone();
-        int newBal = GetSsgBalance(player.SteamID);
         string medNote = cart.MediShots > 0 ? $" | +{placedQuick} MediShot [X]" + (placedBag > 0 ? $" (+{placedBag} in Bag)" : "") : "";
-        player.PrintToChat($"\x04[Armory]\x01 Deployed loadout for \x10${total:N0}\x01 (SSG Balance: \x04${newBal:N0}\x01){medNote}");
-        Log($"SHOP_CONFIRM steam={player.SteamID} total={total} newBal={newBal} p1={cart.Primary1} p2={cart.Primary2} ps={cart.Sidearm} ar={cart.Armor} meds={cart.MediShots}");
-        CloseArmoryUi(player);
+        if (chargedTotal > 0)
+            player.PrintToChat($"\x04[Armory]\x01 Deployed loadout for \x10${chargedTotal:N0}\x01 (SSG Balance: \x04${newBal:N0}\x01){medNote}");
+        else
+            player.PrintToChat($"\x04[Armory]\x01 Staged loadout delivered{medNote}");
+        Log($"SHOP_DELIVER steam={player.SteamID} total={chargedTotal} newBal={newBal} p1={cart.Primary1} p2={cart.Primary2} ps={cart.Sidearm} ar={cart.Armor} meds={cart.MediShots}");
     }
 
     private void RenderArmoryUi(CCSCustomHudLayout hud, CCSPlayerController player, ArmoryUiSession session)

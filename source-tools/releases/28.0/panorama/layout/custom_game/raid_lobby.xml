@@ -1,0 +1,91 @@
+<root><styles><include src="s2r://panorama/styles/custom_game/raid_lobby.vcss_c" /></styles>
+<Panel class="Screen">
+  <Panel id="RaidLobbyRoot" class="Root">
+    <Button id="lob_dim" class="Dim" />
+    <Panel class="Win">
+      <Panel class="Hd">
+        <Panel class="HdBar" />
+        <Label class="Title" text="SPACEPORT EXTRACTION // SQUAD LOBBY" />
+        <Label class="Sub" text="{s:lob_phase}" />
+        <Panel class="HdRight">
+          <Label class="TimerPill" text="{s:lob_timer}" />
+          <Label class="ReadyPill" text="{s:lob_ready_cnt}" />
+          <Button id="lob_close" class="CloseBtn"><Label text="HIDE" hittest="false" /></Button>
+        </Panel>
+      </Panel>
+
+      <Panel id="lob_inv_banner" class="InvBanner">
+        <Panel class="InvDot" />
+        <Label class="InvMsg" text="{s:lob_inv_msg}" />
+        <Panel class="InvBtns">
+          <Button id="lob_inv_accept" class="InvAcc"><Label text="ACCEPT DUO" hittest="false" /></Button>
+          <Button id="lob_inv_decline" class="InvDec"><Label text="DECLINE" hittest="false" /></Button>
+        </Panel>
+      </Panel>
+
+      <Panel class="FlowStrip">
+        <Label class="StepActive" text="1. SQUADS (SPECTATOR)" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="2. OPERATOR SELECT" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="3. ARMORY LOADOUT" />
+        <Label class="StepSep" text="&gt;" />
+        <Label class="StepIdle" text="4. DEPLOY TO SPACEPORT" />
+      </Panel>
+
+      <Panel class="Body">
+        <Panel class="ColLeft">
+          <Panel class="SecHd">
+            <Label class="SecTitle" text="PLAYERS IN SPECTATOR LOBBY" />
+            <Label class="SecHint" text="DUO MAX 2 PER SQUAD" />
+          </Panel>
+          <Panel class="PList">
+            <Panel id="lob_r_0" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p0_name}" hittest="false" /><Label class="PSq" text="{s:lob_p0_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p0_st}" hittest="false" /><Button id="lob_inv_0" class="PActBtn"><Label text="{s:lob_p0_act}" hittest="false" /></Button></Panel><Panel id="lob_r_1" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p1_name}" hittest="false" /><Label class="PSq" text="{s:lob_p1_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p1_st}" hittest="false" /><Button id="lob_inv_1" class="PActBtn"><Label text="{s:lob_p1_act}" hittest="false" /></Button></Panel><Panel id="lob_r_2" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p2_name}" hittest="false" /><Label class="PSq" text="{s:lob_p2_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p2_st}" hittest="false" /><Button id="lob_inv_2" class="PActBtn"><Label text="{s:lob_p2_act}" hittest="false" /></Button></Panel><Panel id="lob_r_3" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p3_name}" hittest="false" /><Label class="PSq" text="{s:lob_p3_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p3_st}" hittest="false" /><Button id="lob_inv_3" class="PActBtn"><Label text="{s:lob_p3_act}" hittest="false" /></Button></Panel><Panel id="lob_r_4" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p4_name}" hittest="false" /><Label class="PSq" text="{s:lob_p4_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p4_st}" hittest="false" /><Button id="lob_inv_4" class="PActBtn"><Label text="{s:lob_p4_act}" hittest="false" /></Button></Panel><Panel id="lob_r_5" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p5_name}" hittest="false" /><Label class="PSq" text="{s:lob_p5_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p5_st}" hittest="false" /><Button id="lob_inv_5" class="PActBtn"><Label text="{s:lob_p5_act}" hittest="false" /></Button></Panel><Panel id="lob_r_6" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p6_name}" hittest="false" /><Label class="PSq" text="{s:lob_p6_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p6_st}" hittest="false" /><Button id="lob_inv_6" class="PActBtn"><Label text="{s:lob_p6_act}" hittest="false" /></Button></Panel><Panel id="lob_r_7" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p7_name}" hittest="false" /><Label class="PSq" text="{s:lob_p7_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p7_st}" hittest="false" /><Button id="lob_inv_7" class="PActBtn"><Label text="{s:lob_p7_act}" hittest="false" /></Button></Panel><Panel id="lob_r_8" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p8_name}" hittest="false" /><Label class="PSq" text="{s:lob_p8_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p8_st}" hittest="false" /><Button id="lob_inv_8" class="PActBtn"><Label text="{s:lob_p8_act}" hittest="false" /></Button></Panel><Panel id="lob_r_9" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p9_name}" hittest="false" /><Label class="PSq" text="{s:lob_p9_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p9_st}" hittest="false" /><Button id="lob_inv_9" class="PActBtn"><Label text="{s:lob_p9_act}" hittest="false" /></Button></Panel><Panel id="lob_r_10" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p10_name}" hittest="false" /><Label class="PSq" text="{s:lob_p10_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p10_st}" hittest="false" /><Button id="lob_inv_10" class="PActBtn"><Label text="{s:lob_p10_act}" hittest="false" /></Button></Panel><Panel id="lob_r_11" class="PRow"><Panel class="PRowBar" hittest="false" /><Label class="PName" text="{s:lob_p11_name}" hittest="false" /><Label class="PSq" text="{s:lob_p11_sq}" hittest="false" /><Label class="PSt" text="{s:lob_p11_st}" hittest="false" /><Button id="lob_inv_11" class="PActBtn"><Label text="{s:lob_p11_act}" hittest="false" /></Button></Panel>
+          </Panel>
+        </Panel>
+
+        <Panel class="ColRight">
+          <Panel class="SquadCard">
+            <Panel class="SecHd">
+              <Label class="SecTitle" text="{s:lob_my_sq}" />
+              <Label class="SecTag" text="{s:lob_my_mode}" />
+            </Panel>
+            <Panel class="MemSlot">
+              <Label class="MemLbl" text="SLOT 1 (YOU)" />
+              <Label class="MemName" text="{s:lob_m1_name}" />
+              <Label class="MemSt" text="{s:lob_m1_st}" />
+            </Panel>
+            <Panel class="MemSlot MemSlot2">
+              <Label class="MemLbl" text="SLOT 2 (PARTNER)" />
+              <Label class="MemName" text="{s:lob_m2_name}" />
+              <Label class="MemSt" text="{s:lob_m2_st}" />
+            </Panel>
+            <Panel class="SqBtnRow">
+              <Button id="lob_solo" class="SqBtn"><Label text="GO SOLO" hittest="false" /></Button>
+              <Button id="lob_leave" class="SqBtn SqBtnDanger"><Label text="LEAVE DUO" hittest="false" /></Button>
+            </Panel>
+          </Panel>
+
+          <Panel class="RosterCard">
+            <Label class="SecTitle" text="FORMED SQUADS" />
+            <Label class="RosterTxt" text="{s:lob_teams}" />
+          </Panel>
+
+          <Panel class="WalletBar">
+            <Label class="WalletLbl" text="SSG WALLET" />
+            <Label class="WalletVal" text="{s:lob_ssg}" />
+          </Panel>
+
+          <Button id="lob_ready" class="ReadyBtn">
+            <Label text="{s:lob_ready_btn}" hittest="false" />
+          </Button>
+          <Button id="lob_start_now" class="StartBtn">
+            <Label text="ADVANCE TO OPERATOR &amp; LOADOUT NOW" hittest="false" />
+          </Button>
+          <Label class="FootHint" text="{s:lob_hint}" />
+        </Panel>
+      </Panel>
+    </Panel>
+  </Panel>
+</Panel>
+</root>

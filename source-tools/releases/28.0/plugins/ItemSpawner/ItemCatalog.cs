@@ -252,7 +252,10 @@ public sealed class ItemCatalog
     internal static JsonDocument Document(byte[] bytes)
     {
         Require(bytes.Length != 0 && bytes.Length <= 16777216, "Manifest size limit");
-        return JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
+        ReadOnlyMemory<byte> mem = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF
+            ? bytes.AsMemory(3)
+            : bytes.AsMemory();
+        return JsonDocument.Parse(mem, new JsonDocumentOptions { MaxDepth = 32 });
     }
 
     private static string Evidence(JsonElement row, string key)
@@ -457,6 +460,23 @@ public sealed class ItemCatalog
             _ => 3000,
         };
         return entry.Quality >= 6 ? (2, 2, baseVal, 1.8f, "RED") : (1, 2, baseVal, 0.9f, "LOOT");
+    }
+
+    public List<ItemSelection> GetReadySelections(HashSet<string>? precachedModels = null)
+    {
+        List<ItemSelection> list = new();
+        foreach (KeyValuePair<string, AssetEntry> kv in Assets)
+        {
+            if (kv.Value.Status != "ready" || string.IsNullOrEmpty(kv.Value.Model)) continue;
+            if (precachedModels != null && !precachedModels.Contains(kv.Value.Model)) continue;
+            if (!Items.ContainsKey(kv.Key)) continue;
+            try
+            {
+                list.Add(Select(kv.Key));
+            }
+            catch { }
+        }
+        return list;
     }
 
     public static (string Query, int Amount) ParseCommand(string[] args, int defaultAmount)

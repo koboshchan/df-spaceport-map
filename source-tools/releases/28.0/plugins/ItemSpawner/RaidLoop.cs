@@ -1,0 +1,1789 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Capabilities;
+using CounterStrikeSharp.API.Modules.Commands;
+using CounterStrikeSharp.API.Modules.Entities.Constants;
+using CounterStrikeSharp.API.Modules.Memory;
+using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
+using CounterStrikeSharp.API.Modules.Timers;
+using CounterStrikeSharp.API.Modules.Utils;
+
+public sealed partial class ItemSpawner
+{
+    private const string LobbyHudResource = "panorama/layout/custom_game/raid_lobby.vxml_c";
+    private const string LobbyRootId = "RaidLobbyRoot";
+    private const string ExtractLeverModel = "models/props/df_extract_lever.vmdl";
+    private const string LootPointsPath = "/debugtest/itemspawner/spaceport_loot_points.json";
+
+    private const int OperatorSelectDurationSec = 25;
+    private const int PrepArmoryDurationSec = 45;
+    private const int DeployFreezeDurationSec = 5;
+    private const int ActiveRaidDurationSec = 1800; // 30 minutes
+    private const int ExtractionCountdownSec = 300; // 5 minutes
+    private const int RaidEndSummarySec = 12;
+
+    private enum RaidPhase
+    {
+        Lobby,
+        OperatorSelect,
+        Prep,
+        Deploy,
+        Active,
+        RaidEnd,
+    }
+
+    private sealed record SpawnPointDef(float X, float Y, float Z, float Yaw);
+    private sealed record LeverSpotDef(int Id, string Name, float X, float Y, float Z, float Yaw);
+    private sealed record LootPointDef(float X, float Y, float Z, string Label);
+
+    private sealed class LeverEntityState
+    {
+        public required LeverSpotDef Spot;
+        public CDynamicProp? Prop;
+        public uint PropRaw;
+        public bool Pulled;
+        public string PulledBy = "";
+    }
+
+    private sealed class RaidParticipant
+    {
+        public required ulong SteamId;
+        public string Name = "";
+        public int SquadId;
+        public bool LobbyReady;
+        public bool PrepReady;
+        public bool Deployed;
+        public bool Alive;
+        public bool Extracted;
+        public bool Dead;
+        public int ExtractedValue;
+        public int SafeBoxValue;
+    }
+
+    // 7 Verified Spaceport Player Spawns (from spaceport-default-20261105.json)
+    private static readonly SpawnPointDef[] SpaceportSpawns =
+    {
+        new(7114.96f, 8056.47f, -153.35f, -90f),
+        new(10003.61f, 2420.41f, -136.50f, 180f),
+        new(6658.52f, -3788.97f, -153.13f, 135f),
+        new(-9901.14f, -1260.53f, -25.81f, 0f),
+        new(-10078.71f, 5226.15f, 119.10f, 0f),
+        new(3431.54f, 3946.40f, 73.00f, 0f),
+        new(-1797.99f, 7724.34f, 223.61f, 0f),
+    };
+
+    // All 4 Exact Delta Force Spaceport Extraction Lever Locations (SpaceCenter_Level1_GameplayConfig.umap)
+    private static readonly LeverSpotDef[] SpaceportLevers =
+    {
+        new(101, "Blue Room Lever", 2066.8f, -183.9f, 137.4f, 180f),
+        new(102, "Centrifuge Lever", -2815.8f, -3177.1f, 229.8f, 180f),
+        new(103, "Black Chamber Lever", 1349.8f, -1253.4f, 201.9f, 0f),
+        new(104, "Buoyancy Lab Lever", -1237.8f, 192.4f, 183.0f, -90f),
+    };
+
+    // Verified Central Square / Helipad Extraction Zone & Warning Zone polygons (spaceport-default-20261105.json)
+    private static readonly (double X, double Y)[] ExtractionPoly =
+    {
+        (715.278076, -6013.118164),
+        (1039.138794, -6369.889648),
+        (1484.720825, -5940.820312),
+        (1095.046509, -5576.641113),
+    };
+
+    private static readonly (double X, double Y)[] WarningPoly =
+    {
+        (-406.461407, -6132.109927),
+        (888.981465, -7559.195863),
+        (2671.309589, -5842.918519),
+        (1112.612325, -4386.201723),
+    };
+
+    private static readonly double[] ExtractBoundsFlat =
+    {
+        715.278076, -6013.118164, 1039.138794, -6369.889648, 1484.720825, -5940.820312, 1095.046509, -5576.641113,
+        -406.461407, -6132.109927, 888.981465, -7559.195863, 2671.309589, -5842.918519, 1112.612325, -4386.201723,
+    };
+
+    // Capabilities shared with ExtractHud 0.3.2 & DeltaOps 2.2.0
+    private static readonly PluginCapability<Func<int, (int state, int seconds)>> CapExtractState = new("raid:extract_state");
+    private static readonly PluginCapability<Func<double[]>> CapExtractBounds = new("raid:extract_bounds");
+    private static readonly PluginCapability<Func<ulong, ulong, bool>> CapIsTeammate = new("raid:is_teammate");
+
+    private static readonly PluginCapability<Action<int, int>> CapDeltaOpsOpenUi = new("deltaops:open_ui");
+    private static readonly PluginCapability<Action<int>> CapDeltaOpsCloseUi = new("deltaops:close_ui");
+    private static readonly PluginCapability<Action<int, int>> CapDeltaOpsSetCountdown = new("deltaops:set_countdown");
+    private static readonly PluginCapability<Func<ulong, bool>> CapDeltaOpsHasConfirmed = new("deltaops:has_confirmed");
+    private static readonly PluginCapability<Action> CapDeltaOpsResetConfirmed = new("deltaops:reset_confirmed");
+    private static readonly PluginCapability<Action<int>> CapDeltaOpsApplyOrDefault = new("deltaops:apply_or_default");
+
+    // Raid state
+    private RaidPhase raidPhase = RaidPhase.Lobby;
+    private int raidMatchId = 1;
+    private float raidPhaseEndsAt;
+    private float extractionEndsAt;
+    private bool extractionOpen;
+    private int leversPulledCount;
+    private int nextSquadId = 1;
+    private bool raidLoopEnabled = true;
+
+    private readonly Dictionary<ulong, RaidParticipant> raidPlayers = new();
+    private readonly Dictionary<ulong, ulong> pendingDuoInvites = new(); // targetSteamId -> inviterSteamId
+    private readonly Dictionary<int, ulong[]> lobbyRowTargets = new();   // viewerSlot -> 12 row steamIds
+    private readonly List<LeverEntityState> activeLevers = new();
+    private readonly List<LootPointDef> lootHoaPoints = new();
+    private readonly List<LootPointDef> lootRedPoints = new();
+    private readonly List<LootPointDef> lootSafePoints = new();
+    private readonly List<LootPointDef> lootGeneralPoints = new();
+
+    // Spectator Lobby HUD
+    private CCSCustomHudLayout? lobbyHud;
+    private readonly HashSet<int> lobbyOpenSlots = new();
+    private readonly Dictionary<int, HudDiffCache> lobbyCaches = new();
+    private readonly Dictionary<int, Queue<Action>> lobbyRenderQueues = new();
+    private int lastPhaseAnnouncedSec = -1;
+
+    private void InitializeRaidLoop()
+    {
+        LoadSpaceportLootPoints();
+        RegisterSsgWalletCommands();
+
+        Capabilities.RegisterPluginCapability(CapExtractState, () => QueryExtractHudState);
+        Capabilities.RegisterPluginCapability(CapExtractBounds, () => () => ExtractBoundsFlat);
+        Capabilities.RegisterPluginCapability(CapIsTeammate, () => AreDuoTeammates);
+
+        RegisterListener<Listeners.OnEntityTakeDamagePre>(OnRaidTakeDamagePre);
+        Log("RAID_FF_HOOK Listeners.OnEntityTakeDamagePre registered cleanly (Duo friendly fire blocked)");
+
+        RegisterEventHandler<EventPlayerConnectFull>(OnRaidPlayerConnectFull);
+        RegisterEventHandler<EventPlayerTeam>(OnRaidPlayerTeam);
+        RegisterEventHandler<EventPlayerDeath>(OnRaidPlayerDeath);
+
+        // Lobby & Raid commands
+        AddCommand("css_lobby", "Open or close the Spectator Squad Lobby UI", CmdToggleLobby);
+        AddCommand("css_team", "Open or close the Spectator Squad Lobby UI", CmdToggleLobby);
+        AddCommand("css_squad", "Open or close the Spectator Squad Lobby UI", CmdToggleLobby);
+        AddCommand("css_ready", "Toggle ready in Lobby or finish Prep", CmdReady);
+        AddCommand("css_solo", "Switch to a Solo squad in Lobby", CmdGoSolo);
+        AddCommand("css_invite", "Invite a player to your Duo squad: !invite <name>", CmdInviteDuo);
+        AddCommand("css_accept", "Accept a pending Duo squad invite", CmdAcceptDuo);
+        AddCommand("css_raidstart", "Advance raid phase / start raid immediately", CmdRaidStart);
+        AddCommand("css_raidstatus", "Show current raid phase, squads, levers & timer", CmdRaidStatus);
+        AddCommand("css_raidlever", "Pull the next unpulled extraction lever (admin/testing)", CmdRaidPullLever);
+        AddCommand("css_raidtimer", "Set active extraction countdown seconds: !raidtimer <sec>", CmdRaidTimer);
+        AddCommand("css_extractnow", "Complete active extraction countdown immediately", CmdExtractNow);
+        AddCommand("css_raidreset", "Reset raid cleanly back to Spectator Lobby", CmdRaidReset);
+        AddCommand("css_raidloop", "Toggle auto raid loop: !raidloop on|off", CmdToggleRaidLoop);
+
+        AddTimer(1.0f, OnRaidLoopOneSecondTick, TimerFlags.REPEAT);
+    }
+
+    private void ShutdownRaidLoop()
+    {
+        DestroyActiveLevers();
+        CloseAllLobbyUis(destroyHud: true);
+        ssgHttp.Dispose();
+    }
+
+    private void OnRaidMapStart()
+    {
+        DestroyActiveLevers();
+        CloseAllLobbyUis(destroyHud: true);
+        raidPlayers.Clear();
+        pendingDuoInvites.Clear();
+        stagedDeployCarts.Clear();
+        raidPhase = RaidPhase.Lobby;
+        extractionOpen = false;
+        leversPulledCount = 0;
+        nextSquadId = 1;
+        raidMatchId++;
+
+        AddTimer(1.5f, () =>
+        {
+            try
+            {
+                CCSCustomHudLayout lh = EnsureLobbyHud(out bool fresh);
+                Log($"LOBBY_PRESPAWN idx={lh.Index} fresh={fresh} map={Server.MapName}");
+            }
+            catch (Exception ex)
+            {
+                Log("LOBBY_PRESPAWN ERR " + ex.Message);
+            }
+        });
+    }
+
+    private void OnRaidMapEnd()
+    {
+        DestroyActiveLevers();
+        CloseAllLobbyUis(destroyHud: true);
+        raidPlayers.Clear();
+        pendingDuoInvites.Clear();
+        stagedDeployCarts.Clear();
+        raidPhase = RaidPhase.Lobby;
+        extractionOpen = false;
+        leversPulledCount = 0;
+    }
+
+    private void OnRaidClientDisconnect(int slot)
+    {
+        CloseLobbyForSlot(slot);
+        lobbyCaches.Remove(slot);
+        lobbyRenderQueues.Remove(slot);
+        lobbyRowTargets.Remove(slot);
+
+        CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
+        if (p != null && p.IsValid && !p.IsBot && p.SteamID != 0)
+        {
+            ulong sid = p.SteamID;
+            pendingDuoInvites.Remove(sid);
+            if (raidPlayers.TryGetValue(sid, out RaidParticipant? rp))
+            {
+                if (raidPhase == RaidPhase.Active && rp.Alive && !rp.Extracted)
+                {
+                    rp.Alive = false;
+                    rp.Dead = true;
+                }
+                else if (raidPhase == RaidPhase.Lobby)
+                {
+                    raidPlayers.Remove(sid);
+                }
+            }
+            RefreshAllOpenLobbyUis();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SPACEPORT LOOT POINTS LOADER
+    // -------------------------------------------------------------------------
+
+    private void LoadSpaceportLootPoints()
+    {
+        lootHoaPoints.Clear();
+        lootRedPoints.Clear();
+        lootSafePoints.Clear();
+        lootGeneralPoints.Clear();
+
+        if (!File.Exists(LootPointsPath))
+        {
+            Log("LOOT_POINTS missing " + LootPointsPath);
+            return;
+        }
+        try
+        {
+            byte[] bytes = ReadBounded(LootPointsPath);
+            using JsonDocument doc = ItemCatalog.Document(bytes);
+            void ReadArr(string prop, List<LootPointDef> dst)
+            {
+                if (!doc.RootElement.TryGetProperty(prop, out JsonElement arr) || arr.ValueKind != JsonValueKind.Array) return;
+                foreach (JsonElement el in arr.EnumerateArray())
+                {
+                    float x = (float)el.GetProperty("x").GetDouble();
+                    float y = (float)el.GetProperty("y").GetDouble();
+                    float z = (float)el.GetProperty("z").GetDouble();
+                    string lbl = el.TryGetProperty("label", out var l) ? (l.GetString() ?? "") : "";
+                    dst.Add(new LootPointDef(x, y, z, lbl));
+                }
+            }
+            ReadArr("hoa", lootHoaPoints);
+            ReadArr("red", lootRedPoints);
+            ReadArr("safe", lootSafePoints);
+            ReadArr("general", lootGeneralPoints);
+            Log($"LOOT_POINTS loaded hoa={lootHoaPoints.Count} red={lootRedPoints.Count} safe={lootSafePoints.Count} general={lootGeneralPoints.Count}");
+        }
+        catch (Exception ex)
+        {
+            Log("LOOT_POINTS ERR " + ex.Message);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // DUO SQUAD HELPERS & ZERO FRIENDLY FIRE
+    // -------------------------------------------------------------------------
+
+    private bool AreDuoTeammates(ulong a, ulong b)
+    {
+        if (a == 0 || b == 0 || a == b) return false;
+        return raidPlayers.TryGetValue(a, out RaidParticipant? pa) &&
+               raidPlayers.TryGetValue(b, out RaidParticipant? pb) &&
+               pa.SquadId > 0 && pa.SquadId == pb.SquadId;
+    }
+
+    private HookResult OnRaidTakeDamagePre(CEntityInstance victimEnt, CTakeDamageInfo dmgInfo)
+    {
+        if (raidPhase != RaidPhase.Active && raidPhase != RaidPhase.Deploy) return HookResult.Continue;
+        try
+        {
+            if (!victimEnt.IsValid || !string.Equals(victimEnt.DesignerName, "player", StringComparison.Ordinal))
+                return HookResult.Continue;
+
+            CCSPlayerPawn? victimPawn = victimEnt.As<CCSPlayerPawn>();
+            CCSPlayerController? victim = victimPawn?.OriginalController.Value;
+            if (victim == null || !victim.IsValid || victim.IsBot) return HookResult.Continue;
+
+            // Block ALL damage during Deploy freeze
+            if (raidPhase == RaidPhase.Deploy)
+            {
+                dmgInfo.Damage = 0f;
+                return HookResult.Handled;
+            }
+
+            CBaseEntity? atkEnt = dmgInfo.Attacker.Value;
+            if (atkEnt == null || !atkEnt.IsValid) return HookResult.Continue;
+
+            CCSPlayerController? attacker = null;
+            if (string.Equals(atkEnt.DesignerName, "player", StringComparison.Ordinal))
+                attacker = atkEnt.As<CCSPlayerPawn>()?.OriginalController.Value;
+            else if (atkEnt is CCSPlayerController ctrl)
+                attacker = ctrl;
+
+            if (attacker != null && attacker.IsValid && !attacker.IsBot && AreDuoTeammates(attacker.SteamID, victim.SteamID))
+            {
+                dmgInfo.Damage = 0f;
+                return HookResult.Handled;
+            }
+        }
+        catch { }
+        return HookResult.Continue;
+    }
+
+    private RaidParticipant EnsureParticipant(CCSPlayerController player)
+    {
+        if (!raidPlayers.TryGetValue(player.SteamID, out RaidParticipant? rp))
+        {
+            rp = new RaidParticipant
+            {
+                SteamId = player.SteamID,
+                Name = player.PlayerName,
+                SquadId = nextSquadId++,
+            };
+            raidPlayers[player.SteamID] = rp;
+        }
+        else
+        {
+            rp.Name = player.PlayerName;
+        }
+        return rp;
+    }
+
+    private List<RaidParticipant> GetSquadMembers(int squadId) =>
+        raidPlayers.Values.Where(r => r.SquadId == squadId).ToList();
+
+    private void MoveToSpectatorSafe(CCSPlayerController player)
+    {
+        if (!player.IsValid || player.IsBot || player.IsHLTV) return;
+        if (player.Team == CsTeam.Spectator) return;
+        try
+        {
+            player.ChangeTeam(CsTeam.Spectator);
+        }
+        catch { }
+    }
+
+    // -------------------------------------------------------------------------
+    // JOIN / TEAM / DEATH EVENTS
+    // -------------------------------------------------------------------------
+
+    private HookResult OnRaidPlayerConnectFull(EventPlayerConnectFull ev, GameEventInfo info)
+    {
+        CCSPlayerController? p = ev.Userid;
+        if (p == null || !p.IsValid || p.IsBot || p.IsHLTV) return HookResult.Continue;
+
+        RefreshSsgBalanceForPlayer(p);
+        EnsureParticipant(p);
+
+        if (!raidLoopEnabled) return HookResult.Continue;
+
+        uint pRaw = p.EntityHandle.Raw;
+        AddTimer(0.6f, () =>
+        {
+            if (!p.IsValid || p.EntityHandle.Raw != pRaw) return;
+            if (raidPhase is RaidPhase.Lobby or RaidPhase.OperatorSelect or RaidPhase.Prep)
+            {
+                MoveToSpectatorSafe(p);
+                if (raidPhase == RaidPhase.Lobby)
+                {
+                    OpenLobbyUi(p);
+                    RefreshAllOpenLobbyUis();
+                }
+                else if (raidPhase == RaidPhase.OperatorSelect)
+                {
+                    int rem = Math.Max(1, (int)Math.Ceiling(raidPhaseEndsAt - Server.CurrentTime));
+                    TryCallDeltaOpsOpenUi(p.Slot, rem);
+                }
+                else if (raidPhase == RaidPhase.Prep)
+                {
+                    OpenArmoryUi(p);
+                }
+            }
+            else if (raidPhase == RaidPhase.Active)
+            {
+                MoveToSpectatorSafe(p);
+                p.PrintToChat("\x04[Spaceport Raid]\x01 A raid is currently in progress. You are spectating until the next Lobby.");
+            }
+        });
+
+        return HookResult.Continue;
+    }
+
+    private HookResult OnRaidPlayerTeam(EventPlayerTeam ev, GameEventInfo info)
+    {
+        if (!raidLoopEnabled) return HookResult.Continue;
+        CCSPlayerController? p = ev.Userid;
+        if (p == null || !p.IsValid || p.IsBot || p.IsHLTV) return HookResult.Continue;
+
+        // Keep everyone in Spectator during pre-raid planning & post-raid summary
+        if (raidPhase is RaidPhase.Lobby or RaidPhase.OperatorSelect or RaidPhase.Prep or RaidPhase.RaidEnd)
+        {
+            if (ev.Team != (int)CsTeam.Spectator)
+            {
+                uint pRaw = p.EntityHandle.Raw;
+                Server.NextFrame(() =>
+                {
+                    if (!p.IsValid || p.EntityHandle.Raw != pRaw) return;
+                    if (raidPhase is RaidPhase.Lobby or RaidPhase.OperatorSelect or RaidPhase.Prep or RaidPhase.RaidEnd)
+                    {
+                        MoveToSpectatorSafe(p);
+                        if (raidPhase == RaidPhase.Lobby && !lobbyOpenSlots.Contains(p.Slot))
+                            OpenLobbyUi(p);
+                    }
+                });
+            }
+        }
+        return HookResult.Continue;
+    }
+
+    private HookResult OnRaidPlayerDeath(EventPlayerDeath ev, GameEventInfo info)
+    {
+        CCSPlayerController? victim = ev.Userid;
+        if (victim == null || !victim.IsValid || victim.IsBot || victim.IsHLTV) return HookResult.Continue;
+
+        CloseInventoryUi(victim);
+        CloseArmoryUi(victim);
+
+        if (raidPhase != RaidPhase.Active) return HookResult.Continue;
+        if (!raidPlayers.TryGetValue(victim.SteamID, out RaidParticipant? rp) || !rp.Alive || rp.Extracted)
+            return HookResult.Continue;
+
+        rp.Alive = false;
+        rp.Dead = true;
+
+        Vector deathPos = victim.PlayerPawn.Value?.AbsOrigin is { } o
+            ? new Vector(o.X, o.Y, o.Z + 18f)
+            : new Vector(0, 0, 128f);
+
+        PlayerBlockInventory inv = GetInventory(victim);
+
+        // 1. Collect all non-Safe-Box items (Backpack + Pockets + Tactical Belt) and drop into world
+        List<GridItemInstance> toDrop = new();
+        toDrop.AddRange(inv.Backpack.Items);
+        toDrop.AddRange(inv.Pockets.Items);
+        toDrop.AddRange(inv.ChestRig.Items);
+
+        int droppedCount = 0;
+        int droppedValue = 0;
+        foreach (GridItemInstance item in toDrop.OrderByDescending(i => i.Spec.Value * Math.Max(1, i.Quantity)).Take(16))
+        {
+            droppedValue += item.Spec.Value * Math.Max(1, item.Quantity);
+            if (!PlayerBlockInventory.IsMediShot(item))
+            {
+                float ang = droppedCount * 0.85f;
+                float r = 18f + (droppedCount % 4) * 8f;
+                Vector pos = new(deathPos.X + MathF.Cos(ang) * r, deathPos.Y + MathF.Sin(ang) * r, deathPos.Z + 12f);
+                Vector vel = new(MathF.Cos(ang) * 65f, MathF.Sin(ang) * 65f, 85f);
+                if (TrySpawnWorldItem(item.Spec, pos, new QAngle(0, (ang * 57.3f) % 360f, 0), vel, out _))
+                    droppedCount++;
+            }
+        }
+
+        // 2. SAFE BOX (2x2) STAYS PROTECTED -> credit value directly to SSG Balance!
+        int safeVal = inv.SafeBox.TotalValue;
+        rp.SafeBoxValue = safeVal;
+        if (safeVal > 0)
+        {
+            CreditSsgDirect(victim.SteamID, safeVal, $"Spaceport KIA Safe Box Payout (${safeVal:N0})", $"safebox-{raidMatchId}-{victim.SteamID}");
+        }
+
+        // Clear dead player's inventory & zero [X] healthshots
+        inv.Clear();
+        lastSyncedHealthshotCount[victim.Slot] = 0;
+
+        int newBal = GetSsgBalance(victim.SteamID);
+        victim.PrintToChat($"\x02[KIA]\x01 Dropped {droppedCount} loot items (\x07${droppedValue:N0}\x01) from Backpack/Belt/Pockets.");
+        if (safeVal > 0)
+            victim.PrintToChat($"\x04[SAFE BOX PROTECTED]\x01 \x10+${safeVal:N0}\x01 credited straight to SSG Balance (\x04${newBal:N0}\x01)!");
+        else
+            victim.PrintToChat("\x08[SAFE BOX]\x01 Your 2x2 Safe Box was empty.");
+
+        Log($"RAID_DEATH steam={victim.SteamID} name={victim.PlayerName} dropped={droppedCount} dropVal={droppedValue} safeVal={safeVal}");
+
+        // Move dead player to Spectator (so they can spectate living duo partner!)
+        uint vRaw = victim.EntityHandle.Raw;
+        AddTimer(1.5f, () =>
+        {
+            if (!victim.IsValid || victim.EntityHandle.Raw != vRaw) return;
+            if (raidPhase == RaidPhase.Active)
+                MoveToSpectatorSafe(victim);
+        });
+
+        CheckRaidCompletionCondition();
+        return HookResult.Continue;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6-PHASE RAID LOOP TICK & TRANSITIONS
+    // -------------------------------------------------------------------------
+
+    private void OnRaidLoopOneSecondTick()
+    {
+        if (!raidLoopEnabled) return;
+        float now = Server.CurrentTime;
+        List<CCSPlayerController> humans = GetHumanPlayers();
+
+        if (raidPhase == RaidPhase.Lobby)
+        {
+            // Keep everyone in Spectator and ensure participant entries exist
+            foreach (CCSPlayerController p in humans)
+            {
+                EnsureParticipant(p);
+                if (p.Team != CsTeam.Spectator)
+                    MoveToSpectatorSafe(p);
+            }
+            if (humans.Count > 0 && humans.All(h => raidPlayers.TryGetValue(h.SteamID, out var rp) && rp.LobbyReady))
+            {
+                BeginOperatorSelectPhase();
+            }
+            else if (lobbyOpenSlots.Count > 0)
+            {
+                RefreshAllOpenLobbyUis();
+            }
+            return;
+        }
+
+        if (raidPhase == RaidPhase.OperatorSelect)
+        {
+            foreach (CCSPlayerController p in humans)
+            {
+                if (p.Team != CsTeam.Spectator) MoveToSpectatorSafe(p);
+            }
+
+            int rem = Math.Max(0, (int)Math.Ceiling(raidPhaseEndsAt - now));
+            foreach (CCSPlayerController p in humans)
+                TryCallDeltaOpsSetCountdown(p.Slot, rem);
+
+            bool allConfirmed = humans.Count > 0 && humans.All(h => TryCallDeltaOpsHasConfirmed(h.SteamID));
+            if (allConfirmed || now >= raidPhaseEndsAt)
+            {
+                foreach (CCSPlayerController p in humans)
+                    TryCallDeltaOpsApplyOrDefault(p.Slot);
+                BeginPrepArmoryPhase();
+            }
+            return;
+        }
+
+        if (raidPhase == RaidPhase.Prep)
+        {
+            foreach (CCSPlayerController p in humans)
+            {
+                if (p.Team != CsTeam.Spectator) MoveToSpectatorSafe(p);
+            }
+
+            int rem = Math.Max(0, (int)Math.Ceiling(raidPhaseEndsAt - now));
+            if (rem != lastPhaseAnnouncedSec && (rem == 30 || rem == 15 || rem <= 5))
+            {
+                lastPhaseAnnouncedSec = rem;
+                Server.PrintToChatAll($"\x04[Spaceport Raid]\x01 Armory Prep ends in \x10{rem}s\x01 — confirm your loadout in \x04!buy\x01!");
+            }
+
+            bool allReady = humans.Count > 0 && humans.All(h => raidPlayers.TryGetValue(h.SteamID, out var rp) && rp.PrepReady);
+            if (allReady || now >= raidPhaseEndsAt)
+            {
+                BeginDeployPhase();
+            }
+            return;
+        }
+
+        if (raidPhase == RaidPhase.Deploy)
+        {
+            int rem = Math.Max(0, (int)Math.Ceiling(raidPhaseEndsAt - now));
+            if (rem != lastPhaseAnnouncedSec && rem > 0)
+            {
+                lastPhaseAnnouncedSec = rem;
+                foreach (CCSPlayerController p in humans)
+                    p.PrintToCenter($"DEPLOYING TO SPACEPORT IN {rem}...");
+            }
+            if (now >= raidPhaseEndsAt)
+            {
+                BeginActiveRaidPhase();
+            }
+            return;
+        }
+
+        if (raidPhase == RaidPhase.Active)
+        {
+            // Extraction countdown handling
+            if (extractionOpen)
+            {
+                int extRem = Math.Max(0, (int)Math.Ceiling(extractionEndsAt - now));
+                if (extRem == 0)
+                {
+                    CompleteExtractionWindow();
+                }
+                else if (extRem == 60 || extRem == 30 || extRem == 10)
+                {
+                    Server.PrintToChatAll($"\x04[EXTRACTION]\x01 Central Square Helipad departs in \x10{extRem}s\x01!");
+                }
+            }
+
+            // 30-minute raid clock
+            int raidRem = Math.Max(0, (int)Math.Ceiling(raidPhaseEndsAt - now));
+            if (raidRem == 300 || raidRem == 60)
+            {
+                Server.PrintToChatAll($"\x02[RAID TIMER]\x01 \x10{raidRem / 60} minute(s)\x01 remaining! Pull 2 levers and reach Central Square Helipad!");
+            }
+            if (now >= raidPhaseEndsAt)
+            {
+                EndRaid(timedOut: true);
+                return;
+            }
+
+            CheckRaidCompletionCondition();
+            return;
+        }
+
+        if (raidPhase == RaidPhase.RaidEnd)
+        {
+            if (now >= raidPhaseEndsAt)
+            {
+                ReturnToLobbyPhase();
+            }
+        }
+    }
+
+    private void BeginOperatorSelectPhase()
+    {
+        List<CCSPlayerController> humans = GetHumanPlayers();
+        if (humans.Count == 0) return;
+
+        CloseAllLobbyUis(destroyHud: false);
+        raidPhase = RaidPhase.OperatorSelect;
+        raidPhaseEndsAt = Server.CurrentTime + OperatorSelectDurationSec;
+        lastPhaseAnnouncedSec = -1;
+
+        TryCallDeltaOpsResetConfirmed();
+
+        Server.PrintToChatAll($"\x04[Spaceport Raid]\x01 \x10PHASE 2/3 — OPERATOR SELECT\x01 ({OperatorSelectDurationSec}s, still in Spectator). Pick your Operator & click CONFIRM!");
+        foreach (CCSPlayerController p in humans)
+        {
+            RaidParticipant rp = EnsureParticipant(p);
+            rp.PrepReady = false;
+            rp.Deployed = false;
+            rp.Alive = false;
+            rp.Extracted = false;
+            rp.Dead = false;
+            rp.ExtractedValue = 0;
+            rp.SafeBoxValue = 0;
+            MoveToSpectatorSafe(p);
+            TryCallDeltaOpsOpenUi(p.Slot, OperatorSelectDurationSec);
+        }
+        Log($"RAID_PHASE OperatorSelect match={raidMatchId} players={humans.Count}");
+    }
+
+    private void BeginPrepArmoryPhase()
+    {
+        List<CCSPlayerController> humans = GetHumanPlayers();
+        if (humans.Count == 0) { ReturnToLobbyPhase(); return; }
+
+        raidPhase = RaidPhase.Prep;
+        raidPhaseEndsAt = Server.CurrentTime + PrepArmoryDurationSec;
+        lastPhaseAnnouncedSec = -1;
+
+        Server.PrintToChatAll($"\x04[Spaceport Raid]\x01 \x10PHASE 3/3 — ARMORY LOADOUT PREP\x01 ({PrepArmoryDurationSec}s, Spectator). Buy gear & click CONFIRM LOADOUT (or type !ready)!");
+        foreach (CCSPlayerController p in humans)
+        {
+            TryCallDeltaOpsCloseUi(p.Slot);
+            MoveToSpectatorSafe(p);
+            RefreshSsgBalanceForPlayer(p);
+            OpenArmoryUi(p);
+        }
+        Log($"RAID_PHASE Prep match={raidMatchId} players={humans.Count}");
+    }
+
+    private void OnPlayerPrepConfirmed(CCSPlayerController player)
+    {
+        if (raidPhase != RaidPhase.Prep) return;
+        RaidParticipant rp = EnsureParticipant(player);
+        rp.PrepReady = true;
+        List<CCSPlayerController> humans = GetHumanPlayers();
+        int readyCnt = humans.Count(h => raidPlayers.TryGetValue(h.SteamID, out var r) && r.PrepReady);
+        Server.PrintToChatAll($"\x04[Armory]\x01 {player.PlayerName} is ready to deploy (\x10{readyCnt}/{humans.Count}\x01).");
+        if (humans.Count > 0 && readyCnt >= humans.Count)
+        {
+            BeginDeployPhase();
+        }
+    }
+
+    private void BeginDeployPhase()
+    {
+        List<CCSPlayerController> humans = GetHumanPlayers();
+        if (humans.Count == 0) { ReturnToLobbyPhase(); return; }
+
+        CloseAllLobbyUis(destroyHud: false);
+        CloseAllArmoryUis(destroyHud: false);
+        CloseAllInventoryUis(destroyHud: false);
+        foreach (CCSPlayerController p in humans) TryCallDeltaOpsCloseUi(p.Slot);
+
+        ResetWorldState();
+        DestroyActiveLevers();
+
+        raidPhase = RaidPhase.Deploy;
+        raidPhaseEndsAt = Server.CurrentTime + DeployFreezeDurationSec;
+        lastPhaseAnnouncedSec = -1;
+        extractionOpen = false;
+        leversPulledCount = 0;
+
+        // Configure Spaceport Extraction FFA + Duo rules
+        Server.ExecuteCommand(
+            "mp_teammates_are_enemies 1; mp_respawn_on_death_t 0; mp_respawn_on_death_ct 0; " +
+            "mp_free_armor 0; mp_buytime 0; mp_autoteambalance 0; mp_limitteams 0; " +
+            "mp_roundtime 35; mp_roundtime_defuse 35; ammo_item_limit_healthshot 12;");
+
+        // Assign distinct verified Spaceport spawns per Squad (duos share spawn!)
+        Random rng = new();
+        SpawnPointDef[] shuffledSpawns = SpaceportSpawns.OrderBy(_ => rng.Next()).ToArray();
+        Dictionary<int, SpawnPointDef> squadSpawns = new();
+        int spawnIdx = 0;
+
+        foreach (CCSPlayerController p in humans)
+        {
+            RaidParticipant rp = EnsureParticipant(p);
+            if (!squadSpawns.TryGetValue(rp.SquadId, out SpawnPointDef? sp))
+            {
+                sp = shuffledSpawns[spawnIdx % shuffledSpawns.Length];
+                squadSpawns[rp.SquadId] = sp;
+                spawnIdx++;
+            }
+        }
+
+        Dictionary<int, int> squadSlotOffset = new();
+        foreach (CCSPlayerController p in humans)
+        {
+            RaidParticipant rp = EnsureParticipant(p);
+            rp.Deployed = true;
+            rp.Alive = true;
+            rp.Extracted = false;
+            rp.Dead = false;
+            rp.ExtractedValue = 0;
+            rp.SafeBoxValue = 0;
+
+            PlayerBlockInventory inv = GetInventory(p);
+            inv.Clear();
+            lastSyncedHealthshotCount[p.Slot] = 0;
+
+            SpawnPointDef baseSp = squadSpawns[rp.SquadId];
+            int memberIdx = squadSlotOffset.TryGetValue(rp.SquadId, out int c) ? c : 0;
+            squadSlotOffset[rp.SquadId] = memberIdx + 1;
+
+            float offsetRad = (baseSp.Yaw + 90f) * MathF.PI / 180f;
+            float dx = memberIdx == 0 ? 0f : MathF.Cos(offsetRad) * 52f;
+            float dy = memberIdx == 0 ? 0f : MathF.Sin(offsetRad) * 52f;
+            Vector targetPos = new(baseSp.X + dx, baseSp.Y + dy, baseSp.Z + 8f);
+            QAngle targetAng = new(0f, baseSp.Yaw, 0f);
+
+            p.ChangeTeam(CsTeam.CounterTerrorist);
+            uint pRaw = p.EntityHandle.Raw;
+            ulong sid = p.SteamID;
+
+            AddTimer(0.15f, () =>
+            {
+                if (!p.IsValid || p.EntityHandle.Raw != pRaw) return;
+                p.Respawn();
+                AddTimer(0.20f, () =>
+                {
+                    if (!p.IsValid || p.EntityHandle.Raw != pRaw || !p.PawnIsAlive) return;
+                    CCSPlayerPawn? pawn = p.PlayerPawn.Value;
+                    if (pawn == null || !pawn.IsValid) return;
+
+                    // Strip default starting pistol so only confirmed Armory loadout + knife are carried
+                    StripNonKnifeWeapons(p);
+
+                    pawn.Teleport(targetPos, targetAng, new Vector(0, 0, 0));
+                    SetPawnFrozen(pawn, frozen: true);
+
+                    if (stagedDeployCarts.Remove(sid, out ArmoryCart? staged))
+                    {
+                        DeliverConfirmedCart(p, staged, 0, GetSsgBalance(sid));
+                    }
+                    TryCallDeltaOpsApplyOrDefault(p.Slot);
+                    SyncPlayerMediShots(p);
+                });
+            });
+        }
+
+        // Spawn all 4 animated Delta Force Extraction Levers + Spaceport Raid Loot!
+        SpawnAllExtractionLevers();
+        SpawnSpaceportRaidLoot();
+
+        Server.PrintToChatAll($"\x04[Spaceport Raid]\x01 Deploying squads to Spaceport! \x10{DeployFreezeDurationSec}s\x01 tactical freeze...");
+        Log($"RAID_PHASE Deploy match={raidMatchId} squads={squadSpawns.Count} players={humans.Count}");
+    }
+
+    private void BeginActiveRaidPhase()
+    {
+        raidPhase = RaidPhase.Active;
+        raidPhaseEndsAt = Server.CurrentTime + ActiveRaidDurationSec;
+        lastPhaseAnnouncedSec = -1;
+
+        foreach (CCSPlayerController p in GetHumanPlayers())
+        {
+            if (p.PawnIsAlive && p.PlayerPawn.Value is { IsValid: true } pawn)
+                SetPawnFrozen(pawn, frozen: false);
+            p.PrintToCenter("RAID LIVE — LOOT SPACEPORT & PULL 2 LEVERS TO EXTRACT!");
+        }
+
+        Server.PrintToChatAll("\x04==========================================");
+        Server.PrintToChatAll("\x04[SPACEPORT RAID LIVE]\x01 30:00 on the clock!");
+        Server.PrintToChatAll("\x10• Objective:\x01 Loot Spaceport, pull any \x042 of 4 Extraction Levers [E]\x01 (Blue Room, Centrifuge, Black Chamber, Buoyancy Lab) -> Extract at Central Square Helipad!");
+        Server.PrintToChatAll("\x10• Controls:\x01 \x04!inv\x01 Bag (6x9 + 2x2 Safe Box) | \x04[X]\x01 MediShot | \x04[Middle Mouse]\x01 Operator Ability | \x04[E]\x01 Pick up / Pull Lever");
+        Server.PrintToChatAll("\x04==========================================");
+        Log($"RAID_PHASE Active match={raidMatchId} levers={activeLevers.Count} worldLoot={worldItems.Count}");
+    }
+
+    private void CheckRaidCompletionCondition()
+    {
+        if (raidPhase != RaidPhase.Active) return;
+        int aliveCount = raidPlayers.Values.Count(r => r.Deployed && r.Alive && !r.Extracted && !r.Dead);
+        if (aliveCount <= 0 && raidPlayers.Values.Any(r => r.Deployed))
+        {
+            EndRaid(timedOut: false);
+        }
+    }
+
+    private void EndRaid(bool timedOut)
+    {
+        if (raidPhase == RaidPhase.RaidEnd) return;
+        raidPhase = RaidPhase.RaidEnd;
+        raidPhaseEndsAt = Server.CurrentTime + RaidEndSummarySec;
+        extractionOpen = false;
+
+        // Handle any MIA players on timeout: Safe Box stays protected, unextracted bag lost
+        if (timedOut)
+        {
+            foreach (CCSPlayerController p in GetHumanPlayers())
+            {
+                if (!raidPlayers.TryGetValue(p.SteamID, out RaidParticipant? rp) || !rp.Alive || rp.Extracted) continue;
+                rp.Alive = false;
+                PlayerBlockInventory inv = GetInventory(p);
+                int safeVal = inv.SafeBox.TotalValue;
+                rp.SafeBoxValue = safeVal;
+                if (safeVal > 0)
+                    CreditSsgDirect(p.SteamID, safeVal, $"Spaceport MIA Safe Box Payout (${safeVal:N0})", $"mia-{raidMatchId}-{p.SteamID}");
+                inv.Clear();
+                MoveToSpectatorSafe(p);
+                p.PrintToChat($"\x02[MIA — RAID EXPIRED]\x01 Safe Box protected: \x10+${safeVal:N0}\x01 credited to SSG Balance.");
+            }
+        }
+
+        List<RaidParticipant> deployed = raidPlayers.Values.Where(r => r.Deployed).ToList();
+        RaidParticipant? mvp = deployed.OrderByDescending(r => r.ExtractedValue).FirstOrDefault(r => r.ExtractedValue > 0);
+
+        Server.PrintToChatAll("\x04==========================================");
+        Server.PrintToChatAll(timedOut ? "\x02[RAID ENDED — TIME EXPIRED]" : "\x04[SPACEPORT RAID COMPLETE]");
+        if (mvp != null)
+            Server.PrintToChatAll($"\x10★ GLOBAL MVP:\x01 \x04{mvp.Name}\x01 — Extracted \x10${mvp.ExtractedValue:N0}\x01!");
+        foreach (RaidParticipant rp in deployed.OrderByDescending(r => r.ExtractedValue))
+        {
+            string tag = rp.Extracted ? $"\x04EXTRACTED ${rp.ExtractedValue:N0}\x01"
+                : rp.Dead ? $"\x02KIA\x01 (Safe Box: \x10${rp.SafeBoxValue:N0}\x01)"
+                : $"\x08MIA\x01 (Safe Box: \x10${rp.SafeBoxValue:N0}\x01)";
+            Server.PrintToChatAll($"  • {rp.Name} [Squad #{rp.SquadId}]: {tag}");
+        }
+        Server.PrintToChatAll($"\x08Returning to Spectator Squad Lobby in {RaidEndSummarySec}s...");
+        Server.PrintToChatAll("\x04==========================================");
+        Log($"RAID_PHASE RaidEnd match={raidMatchId} timedOut={timedOut} mvp={mvp?.Name ?? "none"} mvpVal={mvp?.ExtractedValue ?? 0}");
+    }
+
+    private void ReturnToLobbyPhase()
+    {
+        ResetWorldState();
+        DestroyActiveLevers();
+        CloseAllInventoryUis(destroyHud: false);
+        CloseAllArmoryUis(destroyHud: false);
+        stagedDeployCarts.Clear();
+        pendingDuoInvites.Clear();
+
+        raidMatchId++;
+        raidPhase = RaidPhase.Lobby;
+        extractionOpen = false;
+        leversPulledCount = 0;
+
+        foreach (RaidParticipant rp in raidPlayers.Values)
+        {
+            rp.LobbyReady = false;
+            rp.PrepReady = false;
+            rp.Deployed = false;
+            rp.Alive = false;
+            rp.Extracted = false;
+            rp.Dead = false;
+            rp.ExtractedValue = 0;
+            rp.SafeBoxValue = 0;
+        }
+
+        foreach (CCSPlayerController p in GetHumanPlayers())
+        {
+            TryCallDeltaOpsCloseUi(p.Slot);
+            GetInventory(p).Clear();
+            MoveToSpectatorSafe(p);
+            RefreshSsgBalanceForPlayer(p);
+            OpenLobbyUi(p);
+        }
+        RefreshAllOpenLobbyUis();
+        Log($"RAID_PHASE Lobby match={raidMatchId}");
+    }
+
+    // -------------------------------------------------------------------------
+    // 4 ANIMATED DELTA FORCE EXTRACTION LEVERS & CENTRAL SQUARE EXTRACTION
+    // -------------------------------------------------------------------------
+
+    private void SpawnAllExtractionLevers()
+    {
+        DestroyActiveLevers();
+        foreach (LeverSpotDef spot in SpaceportLevers)
+        {
+            LeverEntityState st = new() { Spot = spot };
+            try
+            {
+                CDynamicProp? prop = Utilities.CreateEntityByName<CDynamicProp>("prop_dynamic");
+                if (prop != null && prop.IsValid)
+                {
+                    prop.SetModel(ExtractLeverModel);
+                    prop.DispatchSpawn();
+                    prop.Teleport(new Vector(spot.X, spot.Y, spot.Z), new QAngle(0f, spot.Yaw, 0f), new Vector(0f, 0f, 0f));
+                    prop.AcceptInput("SetAnimation", value: "idle_up");
+                    st.Prop = prop;
+                    st.PropRaw = prop.EntityHandle.Raw;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"LEVER_SPAWN_ERR id={spot.Id} {ex.Message}");
+            }
+            activeLevers.Add(st);
+        }
+        Log($"LEVERS_SPAWNED count={activeLevers.Count(l => l.Prop != null && l.Prop.IsValid)}");
+    }
+
+    private void DestroyActiveLevers()
+    {
+        foreach (LeverEntityState l in activeLevers)
+        {
+            try
+            {
+                if (l.Prop != null && l.Prop.IsValid && l.Prop.EntityHandle.Raw == l.PropRaw)
+                    l.Prop.Remove();
+            }
+            catch { }
+        }
+        activeLevers.Clear();
+    }
+
+    /// <summary>
+    /// Called on fresh [E] press in OnTick BEFORE world loot pickup.
+    /// Returns true if player pulled an extraction lever.
+    /// </summary>
+    private bool TryHandleLeverInteract(CCSPlayerController player, CCSPlayerPawn pawn)
+    {
+        if (raidPhase != RaidPhase.Active || activeLevers.Count == 0 || pawn.AbsOrigin == null)
+            return false;
+
+        Vector pPos = pawn.AbsOrigin;
+        LeverEntityState? nearest = null;
+        float bestDistSq = 118f * 118f;
+
+        foreach (LeverEntityState l in activeLevers)
+        {
+            if (l.Pulled) continue;
+            float dx = l.Spot.X - pPos.X;
+            float dy = l.Spot.Y - pPos.Y;
+            float dz = (l.Spot.Z + 18f) - (pPos.Z + 36f);
+            float dSq = dx * dx + dy * dy + dz * dz;
+            if (dSq < bestDistSq)
+            {
+                bestDistSq = dSq;
+                nearest = l;
+            }
+        }
+
+        if (nearest == null) return false;
+        PullLever(nearest, player.PlayerName);
+        return true;
+    }
+
+    private void PullLever(LeverEntityState lever, string actorName)
+    {
+        if (lever.Pulled) return;
+        lever.Pulled = true;
+        lever.PulledBy = actorName;
+        leversPulledCount++;
+
+        if (lever.Prop != null && lever.Prop.IsValid && lever.Prop.EntityHandle.Raw == lever.PropRaw)
+        {
+            CDynamicProp p = lever.Prop;
+            uint raw = lever.PropRaw;
+            try
+            {
+                p.AcceptInput("SetAnimation", value: "pull_down");
+                AddTimer(3.18f, () =>
+                {
+                    if (p.IsValid && p.EntityHandle.Raw == raw)
+                        p.AcceptInput("SetAnimation", value: "idle_down");
+                });
+            }
+            catch { }
+        }
+
+        Log($"LEVER_PULLED id={lever.Spot.Id} name={lever.Spot.Name} by={actorName} count={leversPulledCount}");
+
+        if (!extractionOpen && leversPulledCount < 2)
+        {
+            Server.PrintToChatAll($"\x10⚡ [EXTRACTION LEVER 1/2]\x01 \x04{actorName}\x01 pulled \x10{lever.Spot.Name}\x01! Pull 1 more lever to unlock Central Square Extraction!");
+        }
+        else if (!extractionOpen && leversPulledCount >= 2)
+        {
+            extractionOpen = true;
+            extractionEndsAt = Server.CurrentTime + ExtractionCountdownSec;
+            Server.PrintToChatAll($"\x04🚨 [EXTRACTION OPEN — 5:00]\x01 \x04{actorName}\x01 pulled \x10{lever.Spot.Name}\x01 (2/2)!");
+            Server.PrintToChatAll("\x04[EXTRACTION]\x01 Head to \x10Central Square Helipad\x01! Stay inside the green extraction zone when the countdown hits 0:00 to extract!");
+        }
+        else
+        {
+            Server.PrintToChatAll($"\x10⚡ [LEVER]\x01 {actorName} pulled {lever.Spot.Name} ({leversPulledCount}/4 pulled).");
+        }
+    }
+
+    private (int state, int seconds) QueryExtractHudState(int slot)
+    {
+        if (raidPhase != RaidPhase.Active || !extractionOpen) return (-1, 0);
+        int rem = Math.Max(0, (int)Math.Ceiling(extractionEndsAt - Server.CurrentTime));
+        if (rem <= 0) return (-1, 0);
+
+        CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
+        if (p == null || !p.IsValid || !p.PawnIsAlive || p.PlayerPawn.Value?.AbsOrigin is not { } pos)
+            return (-1, 0);
+
+        bool insideExtract = PointInPolygon(pos.X, pos.Y, ExtractionPoly);
+        return (insideExtract ? 1 : 0, rem);
+    }
+
+    private void CompleteExtractionWindow()
+    {
+        if (!extractionOpen) return;
+        extractionOpen = false;
+
+        int extractedNow = 0;
+        foreach (CCSPlayerController p in GetHumanPlayers())
+        {
+            if (!p.PawnIsAlive || p.PlayerPawn.Value?.AbsOrigin is not { } pos) continue;
+            if (!raidPlayers.TryGetValue(p.SteamID, out RaidParticipant? rp) || !rp.Alive || rp.Extracted) continue;
+
+            if (PointInPolygon(pos.X, pos.Y, ExtractionPoly))
+            {
+                ExtractPlayerNow(p, rp);
+                extractedNow++;
+            }
+            else
+            {
+                p.PrintToChat("\x02[EXTRACTION MISSED]\x01 Central Square Helipad departed without you! Pull 2 levers again to call another extraction.");
+            }
+        }
+
+        if (extractedNow == 0)
+            Server.PrintToChatAll("\x08[EXTRACTION]\x01 Helipad departed with 0 operators.");
+
+        CheckRaidCompletionCondition();
+
+        // If raid is still active with players left, reset levers after 15s (bCanReset=true in DF Spaceport!)
+        if (raidPhase == RaidPhase.Active)
+        {
+            AddTimer(15.0f, () =>
+            {
+                if (raidPhase != RaidPhase.Active || extractionOpen) return;
+                leversPulledCount = 0;
+                foreach (LeverEntityState l in activeLevers)
+                {
+                    l.Pulled = false;
+                    l.PulledBy = "";
+                    if (l.Prop != null && l.Prop.IsValid && l.Prop.EntityHandle.Raw == l.PropRaw)
+                        try { l.Prop.AcceptInput("SetAnimation", value: "idle_up"); } catch { }
+                }
+                Server.PrintToChatAll("\x10⚡ [EXTRACTION RESET]\x01 All 4 Spaceport Extraction Levers have reset and can be pulled again!");
+            });
+        }
+    }
+
+    private void ExtractPlayerNow(CCSPlayerController player, RaidParticipant rp)
+    {
+        CloseInventoryUi(player);
+        CloseArmoryUi(player);
+
+        PlayerBlockInventory inv = GetInventory(player);
+        int lootValue = inv.TotalValue;
+        int itemCount = inv.AllContainers.Sum(c => c.Items.Count);
+
+        rp.Alive = false;
+        rp.Extracted = true;
+        rp.ExtractedValue = lootValue;
+
+        if (lootValue > 0)
+        {
+            CreditSsgDirect(player.SteamID, lootValue, $"Spaceport Extraction Payout (${lootValue:N0})", $"extract-{raidMatchId}-{player.SteamID}");
+        }
+
+        inv.Clear();
+        lastSyncedHealthshotCount[player.Slot] = 0;
+
+        int newBal = GetSsgBalance(player.SteamID);
+        player.PrintToCenter($"EXTRACTED! +${lootValue:N0} CREDITED TO SSG BALANCE");
+        player.PrintToChat($"\x04★ [EXTRACTION SUCCESSFUL]\x01 Extracted {itemCount} items worth \x10+${lootValue:N0}\x01 straight to SSG Balance (\x04${newBal:N0}\x01)!");
+        Server.PrintToChatAll($"\x04[EXTRACTED]\x01 \x10{player.PlayerName}\x01 successfully extracted with \x04${lootValue:N0}\x01!");
+        Log($"RAID_EXTRACT steam={player.SteamID} name={player.PlayerName} items={itemCount} value={lootValue} newBal={newBal}");
+
+        MoveToSpectatorSafe(player);
+    }
+
+    private static bool PointInPolygon(double px, double py, (double X, double Y)[] poly)
+    {
+        bool inside = false;
+        for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+        {
+            double xi = poly[i].X, yi = poly[i].Y;
+            double xj = poly[j].X, yj = poly[j].Y;
+            bool intersect = ((yi > py) != (yj > py)) &&
+                             (px < (xj - xi) * (py - yi) / ((yj - yi) + 1e-12) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTO-SPAWNED SPACEPORT RAID LOOT
+    // -------------------------------------------------------------------------
+
+    private void SpawnSpaceportRaidLoot()
+    {
+        if (catalog == null || !resourcesRegistered)
+        {
+            Log("RAID_LOOT_SKIP catalog or precache unavailable");
+            return;
+        }
+
+        List<ItemSelection> allReady = catalog.GetReadySelections(registeredModels);
+        if (allReady.Count == 0)
+        {
+            Log("RAID_LOOT_SKIP 0 ready precached items");
+            return;
+        }
+
+        List<ItemSelection> reds = allReady.Where(x => x.Quality >= 6).ToList();
+        List<ItemSelection> golds = allReady.Where(x => x.Quality == 5).ToList();
+        List<ItemSelection> mid = allReady.Where(x => x.Quality is 3 or 4).ToList();
+        List<ItemSelection> common = allReady.Where(x => x.Quality <= 2).ToList();
+        if (reds.Count == 0) reds = allReady;
+        if (golds.Count == 0) golds = allReady;
+        if (mid.Count == 0) mid = allReady;
+        if (common.Count == 0) common = allReady;
+
+        Random rng = new();
+        int spawned = 0;
+
+        void SpawnBatch(List<LootPointDef> spots, int count, Func<ItemSelection> pickItem)
+        {
+            foreach (LootPointDef pt in spots.OrderBy(_ => rng.Next()).Take(count))
+            {
+                if (worldItems.Count >= 46) return; // keep headroom under MaxWorldItems=64 for death drops
+                ItemSelection spec = pickItem();
+                if (TrySpawnWorldItem(spec, new Vector(pt.X, pt.Y, pt.Z + 12f), new QAngle(0f, (float)(rng.NextDouble() * 360.0), 0f), new Vector(0, 0, 0), out _))
+                    spawned++;
+            }
+        }
+
+        // 1. Confirmed Heart of Africa spot (try exact Heart of Africa item first!)
+        ItemSelection? hoaSpec = null;
+        try { hoaSpec = catalog.Select("Heart of Africa"); } catch { }
+        SpawnBatch(lootHoaPoints, 1, () => hoaSpec ?? reds[rng.Next(reds.Count)]);
+
+        // 2. Confirmed Red-tier spots (3 mythic/red valuables)
+        SpawnBatch(lootRedPoints, 3, () => reds[rng.Next(reds.Count)]);
+
+        // 3. Big Safe spots (6 gold/red items)
+        SpawnBatch(lootSafePoints, 6, () => rng.NextDouble() < 0.35 ? reds[rng.Next(reds.Count)] : golds[rng.Next(golds.Count)]);
+
+        // 4. General Spaceport loot spots (30 weighted loot items)
+        SpawnBatch(lootGeneralPoints, 30, () =>
+        {
+            double r = rng.NextDouble();
+            if (r < 0.08) return golds[rng.Next(golds.Count)];
+            if (r < 0.55) return mid[rng.Next(mid.Count)];
+            return common[rng.Next(common.Count)];
+        });
+
+        Log($"RAID_LOOT_SPAWNED total={spawned} hoa={lootHoaPoints.Count} red={lootRedPoints.Count} safe={lootSafePoints.Count} gen={lootGeneralPoints.Count}");
+    }
+
+    // -------------------------------------------------------------------------
+    // SPECTATOR SQUAD / DUO LOBBY HUD (raid_lobby.vxml_c)
+    // -------------------------------------------------------------------------
+
+    private CCSCustomHudLayout EnsureLobbyHud(out bool newlyCreated)
+    {
+        if (lobbyHud != null && lobbyHud.IsValid)
+        {
+            newlyCreated = false;
+            return lobbyHud;
+        }
+        CCSCustomHudLayout hud = Utilities.CreateEntityByName<CCSCustomHudLayout>("custom_hud_layout")
+            ?? throw new InvalidOperationException("Unable to create raid_lobby custom_hud_layout");
+        hud.StrLayout = LobbyHudResource;
+        hud.Observable = false;
+        hud.DispatchSpawn();
+        lobbyHud = hud;
+        lobbyOpenSlots.Clear();
+        lobbyCaches.Clear();
+        lobbyRenderQueues.Clear();
+        newlyCreated = true;
+        return hud;
+    }
+
+    private HudDiffCache GetLobbyCache(int slot)
+    {
+        if (!lobbyCaches.TryGetValue(slot, out HudDiffCache? c))
+        {
+            c = lobbyCaches[slot] = new HudDiffCache();
+        }
+        return c;
+    }
+
+    private void OpenLobbyUi(CCSPlayerController player)
+    {
+        if (!player.IsValid || player.IsBot || player.IsHLTV) return;
+        CloseInventoryUi(player);
+        CloseArmoryUi(player);
+        EnsureParticipant(player);
+        try
+        {
+            CCSCustomHudLayout hud = EnsureLobbyHud(out bool fresh);
+            lobbyOpenSlots.Add(player.Slot);
+            lobbyCaches.Remove(player.Slot);
+            lobbyRenderQueues.Remove(player.Slot);
+
+            uint pRaw = player.EntityHandle.Raw;
+            uint hRaw = hud.EntityHandle.Raw;
+            void ShowNow()
+            {
+                if (!player.IsValid || player.EntityHandle.Raw != pRaw || !lobbyOpenSlots.Contains(player.Slot)) return;
+                if (lobbyHud == null || !lobbyHud.IsValid || lobbyHud.EntityHandle.Raw != hRaw) return;
+                NativeAPI.SetHasClassForPlayer(lobbyHud.Handle, player.Handle, LobbyRootId, "Open", true);
+                NativeAPI.SetInputCaptureEnabled(lobbyHud.Handle, player.Handle, true);
+                RenderLobbyForPlayer(player);
+            }
+            if (fresh) AddTimer(0.15f, ShowNow);
+            else ShowNow();
+        }
+        catch (Exception ex)
+        {
+            Log("LOBBY_OPEN_ERR " + ex.Message);
+        }
+    }
+
+    private void CloseLobbyUi(CCSPlayerController player)
+    {
+        if (!player.IsValid) return;
+        lobbyOpenSlots.Remove(player.Slot);
+        lobbyRenderQueues.Remove(player.Slot);
+        if (lobbyHud != null && lobbyHud.IsValid)
+        {
+            try { NativeAPI.SetInputCaptureEnabled(lobbyHud.Handle, player.Handle, false); } catch { }
+            try { NativeAPI.SetHasClassForPlayer(lobbyHud.Handle, player.Handle, LobbyRootId, "Open", false); } catch { }
+        }
+    }
+
+    private void CloseLobbyForSlot(int slot)
+    {
+        lobbyOpenSlots.Remove(slot);
+        lobbyRenderQueues.Remove(slot);
+        CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
+        if (p != null && p.IsValid && lobbyHud != null && lobbyHud.IsValid)
+        {
+            try { NativeAPI.SetInputCaptureEnabled(lobbyHud.Handle, p.Handle, false); } catch { }
+            try { NativeAPI.SetHasClassForPlayer(lobbyHud.Handle, p.Handle, LobbyRootId, "Open", false); } catch { }
+        }
+    }
+
+    private void CloseAllLobbyUis(bool destroyHud)
+    {
+        foreach (int s in lobbyOpenSlots.ToArray()) CloseLobbyForSlot(s);
+        lobbyOpenSlots.Clear();
+        lobbyRenderQueues.Clear();
+        lobbyCaches.Clear();
+        if (destroyHud && lobbyHud != null)
+        {
+            try { if (lobbyHud.IsValid) lobbyHud.Remove(); } catch { }
+            lobbyHud = null;
+        }
+    }
+
+    private void RefreshAllOpenLobbyUis()
+    {
+        if (lobbyHud == null || !lobbyHud.IsValid) return;
+        foreach (int slot in lobbyOpenSlots.ToArray())
+        {
+            CCSPlayerController? p = Utilities.GetPlayerFromSlot(slot);
+            if (p != null && p.IsValid) RenderLobbyForPlayer(p);
+        }
+    }
+
+    private void DrainLobbyRenderQueues()
+    {
+        foreach (int slot in lobbyRenderQueues.Keys.ToArray())
+        {
+            if (!lobbyRenderQueues.TryGetValue(slot, out Queue<Action>? q) || q.Count == 0)
+            {
+                lobbyRenderQueues.Remove(slot);
+                continue;
+            }
+            int sent = 0;
+            while (sent < MaxInvCallsPerTick && q.Count > 0)
+            {
+                Action act = q.Dequeue();
+                try { act(); } catch { }
+                sent++;
+            }
+            if (q.Count == 0) lobbyRenderQueues.Remove(slot);
+        }
+    }
+
+    private void RenderLobbyForPlayer(CCSPlayerController viewer)
+    {
+        if (lobbyHud == null || !lobbyHud.IsValid || !viewer.IsValid) return;
+        HudDiffCache cache = GetLobbyCache(viewer.Slot);
+        if (!lobbyRenderQueues.TryGetValue(viewer.Slot, out Queue<Action>? queue))
+            queue = lobbyRenderQueues[viewer.Slot] = new Queue<Action>();
+        else
+            queue.Clear();
+
+        nint hudH = lobbyHud.Handle;
+        nint plH = viewer.Handle;
+        uint hudRaw = lobbyHud.EntityHandle.Raw;
+        uint plRaw = viewer.EntityHandle.Raw;
+
+        void SetText(string k, string v)
+        {
+            if (cache.LastTexts.TryGetValue(k, out string? prev) && string.Equals(prev, v, StringComparison.Ordinal)) return;
+            cache.LastTexts[k] = v;
+            string ck = k, cv = v;
+            queue.Enqueue(() =>
+            {
+                if (lobbyHud != null && lobbyHud.IsValid && lobbyHud.EntityHandle.Raw == hudRaw &&
+                    viewer.IsValid && viewer.EntityHandle.Raw == plRaw)
+                    NativeAPI.SetDialogVariableStringForPlayer(hudH, plH, LobbyRootId, ck, cv);
+            });
+        }
+        void SetCls(string panel, string cls, bool val)
+        {
+            var key = (panel, cls);
+            if (cache.LastClasses.TryGetValue(key, out bool prev)) { if (prev == val) return; }
+            else if (!val) { cache.LastClasses[key] = false; return; }
+            cache.LastClasses[key] = val;
+            string cp = panel, cc = cls;
+            bool cv = val;
+            queue.Enqueue(() =>
+            {
+                if (lobbyHud != null && lobbyHud.IsValid && lobbyHud.EntityHandle.Raw == hudRaw &&
+                    viewer.IsValid && viewer.EntityHandle.Raw == plRaw)
+                    NativeAPI.SetHasClassForPlayer(hudH, plH, cp, cc, cv);
+            });
+        }
+
+        List<CCSPlayerController> humans = GetHumanPlayers();
+        RaidParticipant me = EnsureParticipant(viewer);
+        List<RaidParticipant> mySquad = GetSquadMembers(me.SquadId);
+        RaidParticipant? partner = mySquad.FirstOrDefault(m => m.SteamId != me.SteamId);
+        int readyCnt = humans.Count(h => raidPlayers.TryGetValue(h.SteamID, out var r) && r.LobbyReady);
+
+        SetText("lob_phase", "SPECTATOR LOBBY — PLAN YOUR SQUAD");
+        SetText("lob_timer", $"RAID #{raidMatchId}");
+        SetText("lob_ready_cnt", $"{readyCnt} / {humans.Count} READY");
+
+        // Incoming invite banner
+        RaidParticipant? inviter = null;
+        bool hasInv = pendingDuoInvites.TryGetValue(viewer.SteamID, out ulong inviterSteam) &&
+                      raidPlayers.TryGetValue(inviterSteam, out inviter);
+        SetCls(LobbyRootId, "HasInv", hasInv);
+        if (hasInv && inviter != null)
+            SetText("lob_inv_msg", $"DUO INVITE FROM {inviter.Name} — JOIN SQUAD #{inviter.SquadId}?");
+        else
+            SetText("lob_inv_msg", "");
+
+        // 12 player rows
+        ulong[] rowSteamIds = new ulong[12];
+        for (int i = 0; i < 12; i++)
+        {
+            string rowId = $"lob_r_{i}";
+            if (i < humans.Count)
+            {
+                CCSPlayerController hp = humans[i];
+                RaidParticipant rp = EnsureParticipant(hp);
+                rowSteamIds[i] = hp.SteamID;
+                int sqSize = GetSquadMembers(rp.SquadId).Count;
+                bool isMe = hp.SteamID == viewer.SteamID;
+                bool isMate = !isMe && rp.SquadId == me.SquadId;
+                bool canInvite = !isMe && !isMate && mySquad.Count < 2 && sqSize < 2;
+                bool alreadySent = pendingDuoInvites.TryGetValue(hp.SteamID, out ulong pendFrom) && pendFrom == viewer.SteamID;
+
+                SetCls(rowId, "Show", true);
+                SetCls(rowId, "Me", isMe);
+                SetCls(rowId, "Mate", isMate);
+                SetCls(rowId, "Ready", rp.LobbyReady);
+                SetCls(rowId, "CanInv", canInvite);
+
+                SetText($"lob_p{i}_name", isMe ? $"{hp.PlayerName} (YOU)" : hp.PlayerName);
+                SetText($"lob_p{i}_sq", sqSize >= 2 ? $"DUO #{rp.SquadId}" : $"SOLO #{rp.SquadId}");
+                SetText($"lob_p{i}_st", rp.LobbyReady ? "READY" : "PLANNING");
+                SetText($"lob_p{i}_act", alreadySent ? "INVITE SENT" : "INVITE TO DUO");
+            }
+            else
+            {
+                SetCls(rowId, "Show", false);
+                SetCls(rowId, "Me", false);
+                SetCls(rowId, "Mate", false);
+                SetCls(rowId, "Ready", false);
+                SetCls(rowId, "CanInv", false);
+            }
+        }
+        lobbyRowTargets[viewer.Slot] = rowSteamIds;
+
+        // Right panel: Your squad
+        SetText("lob_my_sq", $"SQUAD #{me.SquadId}");
+        SetText("lob_my_mode", partner != null ? "DUO (2/2)" : "SOLO (1/2)");
+        SetText("lob_m1_name", viewer.PlayerName);
+        SetText("lob_m1_st", me.LobbyReady ? "READY" : "PLANNING");
+        SetText("lob_m2_name", partner != null ? partner.Name : "OPEN — INVITE A PLAYER");
+        SetText("lob_m2_st", partner != null ? (partner.LobbyReady ? "READY" : "PLANNING") : "OPTIONAL");
+
+        // Roster summary
+        var groups = humans
+            .Select(h => EnsureParticipant(h))
+            .GroupBy(r => r.SquadId)
+            .OrderBy(g => g.Key)
+            .Select(g =>
+            {
+                var names = g.Select(x => x.Name).ToArray();
+                string kind = names.Length >= 2 ? "DUO" : "SOLO";
+                return $"SQUAD #{g.Key} ({kind}): {string.Join(" + ", names)}";
+            });
+        SetText("lob_teams", string.Join("\n", groups));
+
+        // Direct SSG Wallet
+        SetText("lob_ssg", $"${GetSsgBalance(viewer.SteamID):N0}");
+
+        // Ready button
+        SetCls(LobbyRootId, "IsReady", me.LobbyReady);
+        SetText("lob_ready_btn", me.LobbyReady ? "READY — CLICK TO UNREADY" : "LOCK SQUAD & READY UP");
+        SetText("lob_hint", "All ready -> Operator Select (Spectator) -> Armory Loadout -> Deploy");
+    }
+
+    private bool HandleLobbyHudClick(CCSPlayerController player, CCSCustomHudLayout layout, string id)
+    {
+        if (lobbyHud == null || !lobbyHud.IsValid || layout.EntityHandle.Raw != lobbyHud.EntityHandle.Raw)
+            return false;
+
+        RaidParticipant me = EnsureParticipant(player);
+
+        if (id is "lob_close" or "lob_dim")
+        {
+            CloseLobbyUi(player);
+            player.PrintToChat("\x04[Lobby]\x01 Hidden. Type \x10!lobby\x01 anytime to reopen.");
+            return true;
+        }
+
+        if (id == "lob_ready")
+        {
+            me.LobbyReady = !me.LobbyReady;
+            player.PrintToChat(me.LobbyReady
+                ? "\x04[Lobby]\x01 You are \x04READY\x01!"
+                : "\x08[Lobby]\x01 Ready cancelled.");
+            RefreshAllOpenLobbyUis();
+            return true;
+        }
+
+        if (id == "lob_start_now")
+        {
+            if (raidPhase == RaidPhase.Lobby)
+                BeginOperatorSelectPhase();
+            return true;
+        }
+
+        if (id is "lob_solo" or "lob_leave")
+        {
+            if (GetSquadMembers(me.SquadId).Count > 1)
+            {
+                me.SquadId = nextSquadId++;
+                me.LobbyReady = false;
+                player.PrintToChat($"\x04[Lobby]\x01 Left duo — now Solo in Squad #{me.SquadId}.");
+            }
+            else
+            {
+                player.PrintToChat($"\x04[Lobby]\x01 Already Solo in Squad #{me.SquadId}.");
+            }
+            RefreshAllOpenLobbyUis();
+            return true;
+        }
+
+        if (id == "lob_inv_accept")
+        {
+            AcceptPendingDuoInvite(player);
+            return true;
+        }
+
+        if (id == "lob_inv_decline")
+        {
+            if (pendingDuoInvites.Remove(player.SteamID))
+                player.PrintToChat("\x08[Lobby]\x01 Declined duo invite.");
+            RefreshAllOpenLobbyUis();
+            return true;
+        }
+
+        if (id.StartsWith("lob_inv_", StringComparison.Ordinal) &&
+            int.TryParse(id.AsSpan("lob_inv_".Length), out int rowIdx) &&
+            rowIdx >= 0 && rowIdx < 12 &&
+            lobbyRowTargets.TryGetValue(player.Slot, out ulong[]? targets))
+        {
+            ulong targetSteam = targets[rowIdx];
+            if (targetSteam != 0 && targetSteam != player.SteamID)
+            {
+                SendDuoInvite(player, targetSteam);
+            }
+            return true;
+        }
+
+        return true;
+    }
+
+    private void SendDuoInvite(CCSPlayerController inviter, ulong targetSteamId)
+    {
+        RaidParticipant invRp = EnsureParticipant(inviter);
+        if (GetSquadMembers(invRp.SquadId).Count >= 2)
+        {
+            inviter.PrintToChat("\x02[Lobby]\x01 Your Duo squad is already full (2/2). Click LEAVE DUO first.");
+            return;
+        }
+        CCSPlayerController? target = GetHumanPlayers().FirstOrDefault(p => p.SteamID == targetSteamId);
+        if (target == null) return;
+
+        RaidParticipant tarRp = EnsureParticipant(target);
+        if (GetSquadMembers(tarRp.SquadId).Count >= 2)
+        {
+            inviter.PrintToChat($"\x02[Lobby]\x01 {target.PlayerName} is already in a full Duo squad.");
+            return;
+        }
+
+        pendingDuoInvites[targetSteamId] = inviter.SteamID;
+        inviter.PrintToChat($"\x04[Lobby]\x01 Sent Duo invite to \x10{target.PlayerName}\x01.");
+        target.PrintToChat($"\x04[Lobby]\x01 \x10{inviter.PlayerName}\x01 invited you to Duo Squad #{invRp.SquadId}! Click \x04ACCEPT DUO\x01 in !lobby or type \x04!accept\x01.");
+        RefreshAllOpenLobbyUis();
+    }
+
+    private void AcceptPendingDuoInvite(CCSPlayerController accepter)
+    {
+        if (!pendingDuoInvites.Remove(accepter.SteamID, out ulong inviterSteam))
+        {
+            accepter.PrintToChat("\x08[Lobby]\x01 No pending duo invite.");
+            return;
+        }
+        if (!raidPlayers.TryGetValue(inviterSteam, out RaidParticipant? invRp))
+        {
+            accepter.PrintToChat("\x08[Lobby]\x01 Inviter is no longer in lobby.");
+            RefreshAllOpenLobbyUis();
+            return;
+        }
+        if (GetSquadMembers(invRp.SquadId).Count >= 2)
+        {
+            accepter.PrintToChat("\x02[Lobby]\x01 That duo squad is already full.");
+            RefreshAllOpenLobbyUis();
+            return;
+        }
+
+        RaidParticipant accRp = EnsureParticipant(accepter);
+        accRp.SquadId = invRp.SquadId;
+        accRp.LobbyReady = false;
+        Server.PrintToChatAll($"\x04[Lobby]\x01 \x10{invRp.Name}\x01 + \x10{accepter.PlayerName}\x01 formed \x04DUO SQUAD #{invRp.SquadId}\x01!");
+        RefreshAllOpenLobbyUis();
+    }
+
+    // -------------------------------------------------------------------------
+    // CHAT / RCON COMMANDS
+    // -------------------------------------------------------------------------
+
+    private void CmdToggleLobby(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.IsBot) { cmd.ReplyToCommand("Human player required."); return; }
+        if (raidPhase != RaidPhase.Lobby)
+        {
+            player.PrintToChat($"\x04[Raid]\x01 Current phase is \x10{raidPhase}\x01 (Lobby UI is for pre-raid squad planning).");
+            return;
+        }
+        if (lobbyOpenSlots.Contains(player.Slot)) CloseLobbyUi(player);
+        else OpenLobbyUi(player);
+    }
+
+    private void CmdReady(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.IsBot) { cmd.ReplyToCommand("Human player required."); return; }
+        if (raidPhase == RaidPhase.Lobby)
+        {
+            RaidParticipant rp = EnsureParticipant(player);
+            rp.LobbyReady = !rp.LobbyReady;
+            player.PrintToChat(rp.LobbyReady ? "\x04[Lobby]\x01 Marked READY!" : "\x08[Lobby]\x01 Unreadied.");
+            RefreshAllOpenLobbyUis();
+        }
+        else if (raidPhase == RaidPhase.Prep)
+        {
+            CloseArmoryUi(player);
+            OnPlayerPrepConfirmed(player);
+        }
+    }
+
+    private void CmdGoSolo(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.IsBot) return;
+        RaidParticipant rp = EnsureParticipant(player);
+        rp.SquadId = nextSquadId++;
+        player.PrintToChat($"\x04[Lobby]\x01 Switched to Solo Squad #{rp.SquadId}.");
+        RefreshAllOpenLobbyUis();
+    }
+
+    private void CmdInviteDuo(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.IsBot) return;
+        if (cmd.ArgCount < 2) { player.PrintToChat("Usage: !invite <player name>"); return; }
+        string q = cmd.GetArg(1).Trim();
+        CCSPlayerController? target = GetHumanPlayers()
+            .FirstOrDefault(p => p.SteamID != player.SteamID && p.PlayerName.Contains(q, StringComparison.OrdinalIgnoreCase));
+        if (target == null) { player.PrintToChat($"No player matching '{q}'."); return; }
+        SendDuoInvite(player, target.SteamID);
+    }
+
+    private void CmdAcceptDuo(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.IsBot) return;
+        AcceptPendingDuoInvite(player);
+    }
+
+    private void CmdRaidStart(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (raidPhase == RaidPhase.Lobby) BeginOperatorSelectPhase();
+        else if (raidPhase == RaidPhase.OperatorSelect) BeginPrepArmoryPhase();
+        else if (raidPhase == RaidPhase.Prep) BeginDeployPhase();
+        else if (raidPhase == RaidPhase.Deploy) BeginActiveRaidPhase();
+        else cmd.ReplyToCommand($"Raid already in phase {raidPhase}. Use !raidreset to restart.");
+    }
+
+    private void CmdRaidStatus(CCSPlayerController? player, CommandInfo cmd)
+    {
+        int rem = Math.Max(0, (int)Math.Ceiling(raidPhaseEndsAt - Server.CurrentTime));
+        int extRem = extractionOpen ? Math.Max(0, (int)Math.Ceiling(extractionEndsAt - Server.CurrentTime)) : 0;
+        string summary = $"Raid #{raidMatchId} | Phase={raidPhase} | PhaseRem={rem}s | Levers={leversPulledCount}/4 | ExtractOpen={extractionOpen} ({extRem}s) | WorldLoot={worldItems.Count} | Players={raidPlayers.Count}";
+        cmd.ReplyToCommand(summary);
+    }
+
+    private void CmdRaidPullLever(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (raidPhase != RaidPhase.Active)
+        {
+            cmd.ReplyToCommand($"Levers can only be pulled during Active phase (current={raidPhase}).");
+            return;
+        }
+        LeverEntityState? next = activeLevers.FirstOrDefault(l => !l.Pulled);
+        if (next == null) { cmd.ReplyToCommand("All 4 levers are already pulled."); return; }
+        PullLever(next, player?.PlayerName ?? "Console");
+        cmd.ReplyToCommand($"Pulled {next.Spot.Name} ({leversPulledCount}/4).");
+    }
+
+    private void CmdRaidTimer(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (!extractionOpen) { cmd.ReplyToCommand("Extraction is not open yet (pull 2 levers first)."); return; }
+        if (cmd.ArgCount < 2 || !int.TryParse(cmd.GetArg(1), out int sec) || sec < 1 || sec > 600)
+        {
+            cmd.ReplyToCommand("Usage: !raidtimer <1..600>");
+            return;
+        }
+        extractionEndsAt = Server.CurrentTime + sec;
+        Server.PrintToChatAll($"\x10[EXTRACTION]\x01 Countdown adjusted to \x04{sec}s\x01.");
+    }
+
+    private void CmdExtractNow(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (raidPhase != RaidPhase.Active || !extractionOpen)
+        {
+            cmd.ReplyToCommand("Extraction is not open yet.");
+            return;
+        }
+        CompleteExtractionWindow();
+    }
+
+    private void CmdRaidReset(CCSPlayerController? player, CommandInfo cmd)
+    {
+        ReturnToLobbyPhase();
+        cmd.ReplyToCommand("Raid reset to Spectator Lobby.");
+    }
+
+    private void CmdToggleRaidLoop(CCSPlayerController? player, CommandInfo cmd)
+    {
+        string arg = cmd.ArgCount > 1 ? cmd.GetArg(1).Trim().ToLowerInvariant() : "";
+        if (arg == "off") { raidLoopEnabled = false; CloseAllLobbyUis(false); cmd.ReplyToCommand("Auto raid loop paused (sandbox mode)."); }
+        else if (arg == "on") { raidLoopEnabled = true; ReturnToLobbyPhase(); cmd.ReplyToCommand("Auto raid loop enabled (returned to Spectator Lobby)."); }
+        else cmd.ReplyToCommand($"Raid loop enabled={raidLoopEnabled} phase={raidPhase}. Use !raidloop on|off");
+    }
+
+    // -------------------------------------------------------------------------
+    // HELPERS & DELTAOPS CAPABILITY WRAPPERS
+    // -------------------------------------------------------------------------
+
+    private static List<CCSPlayerController> GetHumanPlayers() =>
+        Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsBot && !p.IsHLTV && p.SteamID != 0).ToList();
+
+    private static void SetPawnFrozen(CCSPlayerPawn pawn, bool frozen)
+    {
+        try
+        {
+            pawn.MoveType = frozen ? MoveType_t.MOVETYPE_NONE : MoveType_t.MOVETYPE_WALK;
+            pawn.ActualMoveType = pawn.MoveType;
+            Utilities.SetStateChanged(pawn, "CBaseEntity", "m_MoveType");
+        }
+        catch { }
+    }
+
+    private static void StripNonKnifeWeapons(CCSPlayerController player)
+    {
+        CPlayer_WeaponServices? ws = player.PlayerPawn.Value?.WeaponServices;
+        if (ws == null) return;
+        foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons.ToArray())
+        {
+            if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
+            string dn = h.Value.DesignerName ?? "";
+            if (dn.Contains("knife", StringComparison.OrdinalIgnoreCase) || dn.Contains("bayonet", StringComparison.OrdinalIgnoreCase))
+                continue;
+            try { h.Value.Remove(); } catch { }
+        }
+    }
+
+    private static void TryCallDeltaOpsOpenUi(int slot, int sec) { try { CapDeltaOpsOpenUi.Get()?.Invoke(slot, sec); } catch { } }
+    private static void TryCallDeltaOpsCloseUi(int slot) { try { CapDeltaOpsCloseUi.Get()?.Invoke(slot); } catch { } }
+    private static void TryCallDeltaOpsSetCountdown(int slot, int sec) { try { CapDeltaOpsSetCountdown.Get()?.Invoke(slot, sec); } catch { } }
+    private static bool TryCallDeltaOpsHasConfirmed(ulong sid) { try { return CapDeltaOpsHasConfirmed.Get()?.Invoke(sid) ?? false; } catch { return false; } }
+    private static void TryCallDeltaOpsResetConfirmed() { try { CapDeltaOpsResetConfirmed.Get()?.Invoke(); } catch { } }
+    private static void TryCallDeltaOpsApplyOrDefault(int slot) { try { CapDeltaOpsApplyOrDefault.Get()?.Invoke(slot); } catch { } }
+}
