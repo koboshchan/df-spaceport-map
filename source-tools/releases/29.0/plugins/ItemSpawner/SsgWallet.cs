@@ -96,17 +96,21 @@ public sealed partial class ItemSpawner
 
     private void SaveKnownSsgPlayers()
     {
-        try
+        // Non-blocking async write so clicking ENTER LOBBY never stalls CS2 main thread!
+        string json = JsonSerializer.Serialize(knownLocalPlayers.Select(x => x.ToString()).OrderBy(x => x).ToArray());
+        _ = Task.Run(() =>
         {
-            string? dir = Path.GetDirectoryName(SsgKnownPlayersPath);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            string json = JsonSerializer.Serialize(knownLocalPlayers.Select(x => x.ToString()).OrderBy(x => x).ToArray());
-            File.WriteAllText(SsgKnownPlayersPath, json);
-        }
-        catch (Exception ex)
-        {
-            Log("SSG_KNOWN_PLAYERS save err: " + ex.Message);
-        }
+            try
+            {
+                string? dir = Path.GetDirectoryName(SsgKnownPlayersPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(SsgKnownPlayersPath, json);
+            }
+            catch (Exception ex)
+            {
+                Log("SSG_KNOWN_PLAYERS save err: " + ex.Message);
+            }
+        });
     }
 
     private void InitSsgForConnectingPlayer(CCSPlayerController player)

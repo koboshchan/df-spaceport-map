@@ -950,12 +950,16 @@ public sealed partial class ItemSpawner
             });
         }
 
-        // Spawn all 4 animated Delta Force Extraction Levers; stagger world loot after deploy to avoid netchannel overflow!
-        SpawnAllExtractionLevers();
-        int lootMatch = raidMatchId;
-        AddTimer(1.5f, () =>
+        // Stagger extraction levers (+0.6s) and world loot (+2.5s) after Deploy so no single tick ever spikes netchan!
+        int deployMatch = raidMatchId;
+        AddTimer(0.6f, () =>
         {
-            if (raidMatchId == lootMatch && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
+            if (raidMatchId == deployMatch && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
+                SpawnAllExtractionLevers();
+        });
+        AddTimer(2.5f, () =>
+        {
+            if (raidMatchId == deployMatch && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
                 SpawnSpaceportRaidLoot();
         });
 
@@ -1396,7 +1400,7 @@ public sealed partial class ItemSpawner
             return common[rng.Next(common.Count)];
         });
 
-        // Stagger spawns (4 props every 0.15s) to prevent client netchannel overflow on Deploy!
+        // Stagger spawns (2 props every 0.20s) to keep every netframe tiny (<4 KB) and prevent overflow!
         lootSpawnInProgress = true;
         int curMatch = raidMatchId;
         int spawnedTotal = 0;
@@ -1409,7 +1413,7 @@ public sealed partial class ItemSpawner
                 return;
             }
             int batch = 0;
-            while (batch < 4 && pending.Count > 0 && worldItems.Count < 46)
+            while (batch < 2 && pending.Count > 0 && worldItems.Count < 46)
             {
                 var next = pending.Dequeue();
                 if (TrySpawnWorldItem(next.Spec, next.Pos, next.Ang, new Vector(0, 0, 0), out _))
@@ -1418,7 +1422,7 @@ public sealed partial class ItemSpawner
             }
             if (pending.Count > 0 && worldItems.Count < 46)
             {
-                AddTimer(0.15f, SpawnNextSlice);
+                AddTimer(0.20f, SpawnNextSlice);
             }
             else
             {

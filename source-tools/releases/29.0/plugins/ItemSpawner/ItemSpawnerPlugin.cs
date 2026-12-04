@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Commands;
@@ -15,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.1.3-spaceport-raidloop";
+    public override string ModuleVersion => "1.1.4-spaceport-raidloop";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
@@ -26,7 +29,7 @@ public sealed partial class ItemSpawner : BasePlugin
     private const string InvLiteHudResource = "panorama/layout/custom_game/raid_inv_lite.vxml_c";
     private const string InvLiteRootId = "InvLiteRoot";
     private const int MaxWorldItems = 64;
-    private const int MaxInvCallsPerTick = 6;
+    private const int MaxInvCallsPerTick = 4;
 
     private sealed class WorldLootItem
     {
@@ -1532,16 +1535,46 @@ public sealed partial class ItemSpawner : BasePlugin
         var other => other.Replace("weapon_", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant(),
     };
 
+    private static readonly ConcurrentQueue<string> logQueue = new();
+    private static int logDrainRunning;
+
     private static void Log(string msg)
+    {
+        // Strictly non-blocking async log queue (ZERO fsync / disk stalls on CS2 main thread!)
+        logQueue.Enqueue(DateTime.UtcNow.ToString("O") + " " + msg + "\n");
+        if (Interlocked.CompareExchange(ref logDrainRunning, 1, 0) == 0)
+        {
+            _ = Task.Run(DrainLogQueueAsync);
+        }
+    }
+
+    private static void DrainLogQueueAsync()
     {
         try
         {
-            string logDir = "/debugtest/reports";
-            if (!Directory.Exists(logDir)) return;
-            using FileStream fs = new(Path.Combine(logDir, "itemspawner.jsonl"), FileMode.Append, FileAccess.Write, FileShare.ReadWrite, 4096, FileOptions.WriteThrough);
-            fs.Write(Encoding.UTF8.GetBytes(DateTime.UtcNow.ToString("O") + " " + msg + "\n"));
-            fs.Flush(true);
+            const string logPath = "/debugtest/reports/itemspawner.jsonl";
+            while (true)
+            {
+                StringBuilder sb = new();
+                while (sb.Length < 16384 && logQueue.TryDequeue(out string? line))
+                {
+                    sb.Append(line);
+                }
+                if (sb.Length > 0)
+                {
+                    try { File.AppendAllText(logPath, sb.ToString(), Encoding.UTF8); } catch { }
+                }
+                if (logQueue.IsEmpty)
+                {
+                    Interlocked.Exchange(ref logDrainRunning, 0);
+                    if (logQueue.IsEmpty || Interlocked.CompareExchange(ref logDrainRunning, 1, 0) != 0)
+                        break;
+                }
+            }
         }
-        catch { }
+        catch
+        {
+            Interlocked.Exchange(ref logDrainRunning, 0);
+        }
     }
 }
