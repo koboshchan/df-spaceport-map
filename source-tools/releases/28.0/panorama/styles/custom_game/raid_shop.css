@@ -1,0 +1,189 @@
+
+.Screen{width:100%;height:100%;z-index:99999;}
+.Root{width:100%;height:100%;visibility:collapse;}
+.Root.show{visibility:visible;}
+.Dim{width:100%;height:100%;background-color:#050608cc;}
+.Win{width:1600px;height:900px;horizontal-align:center;vertical-align:center;background-color:#0e1013fa;border:1px solid #282c33;flow-children:down;}
+
+.Hd{width:100%;height:58px;background-color:#141619;border-bottom:1px solid #282c33;padding:0px 28px;flow-children:right;}
+.HdBar{width:4px;height:24px;background-color:#E5A93B;vertical-align:center;margin-right:14px;}
+.Title{font-size:20px;font-weight:bold;color:#f3f4f6;letter-spacing:2px;vertical-align:center;}
+.Sub{font-size:11px;font-weight:bold;color:#7e8591;letter-spacing:1.4px;vertical-align:center;margin-left:14px;}
+.HdRight{horizontal-align:right;vertical-align:center;flow-children:right;}
+.StatBox{height:36px;background-color:#111316;border:1px solid #282c33;padding:0px 14px;margin-right:8px;vertical-align:center;flow-children:right;}
+.StatK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1.2px;vertical-align:center;margin-right:8px;}
+.StatV{font-size:15px;font-weight:bold;color:#eceef0;vertical-align:center;}
+.ValAmb{color:#E5A93B;}
+.ValGrn{color:#76C893;}
+.CloseBtn{height:36px;width:118px;vertical-align:center;background-color:#1c1f24;border:1px solid #353a43;margin-left:6px;}
+.CloseBtn:hover{background-color:#2c181a;border:1px solid #E05252;}
+.CloseBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#d6dae2;letter-spacing:1.2px;}
+
+.Main{width:100%;height:842px;flow-children:right;}
+.Left{width:1124px;height:842px;padding:18px 26px 20px 26px;background-color:#0e1013;flow-children:down;}
+.Right{width:476px;height:842px;padding:18px 22px 20px 22px;background-color:#13161a;border-left:1px solid #262b33;flow-children:down;}
+
+.Tabs{width:100%;height:38px;margin-bottom:14px;flow-children:right;}
+.Tab{height:38px;padding:0px 20px;margin-right:8px;background-color:#16191e;border:1px solid #282d36;}
+.Tab:hover{background-color:#1e2229;border:1px solid #4a5260;}
+.Tab Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#828996;letter-spacing:1.4px;}
+.Root.TabRif .TabBtnRif,.Root.TabMid .TabBtnMid,.Root.TabPis .TabBtnPis{background-color:#242016;border:1px solid #E5A93B;}
+.Root.TabRif .TabBtnRif Label,.Root.TabMid .TabBtnMid Label,.Root.TabPis .TabBtnPis Label{color:#E5A93B;}
+
+.SecHead{width:100%;height:26px;border-bottom:1px solid #22262e;margin-bottom:10px;flow-children:right;}
+.SecGap{margin-top:14px;}
+.SecT{font-size:11px;font-weight:bold;color:#a0a7b4;letter-spacing:1.6px;vertical-align:center;}
+.SecSub{font-size:11px;font-weight:bold;color:#6c7380;vertical-align:center;horizontal-align:right;}
+
+.CatPane{width:100%;height:500px;flow-children:down;visibility:collapse;}
+.Root.TabRif .PaneRif,.Root.TabMid .PaneMid,.Root.TabPis .PanePis{visibility:visible;}
+
+.WRow4{width:100%;height:106px;margin-bottom:9px;flow-children:right;}
+.WTile{width:261px;height:106px;margin-right:9px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.WTileLast{margin-right:0px;}
+.WTile:hover,.QTile:hover,.EqTile:hover{background-color:#1e222a;border:1px solid #555e6e;}
+.WTile.Sel,.QTile.Sel,.EqTile.Sel{background-color:#1f1c14;border:1px solid #E5A93B;}
+.WTAccent{width:3px;height:100%;background-color:#E5A93B;visibility:collapse;}
+.Sel .WTAccent{visibility:visible;}
+
+.WTTop{width:100%;height:24px;padding:7px 11px 0px 11px;flow-children:right;}
+.WTNm{font-size:13px;font-weight:bold;color:#eceef0;}
+.WTChk{horizontal-align:right;font-size:10px;font-weight:bold;color:#E5A93B;letter-spacing:1px;visibility:collapse;}
+.Sel .WTChk{visibility:visible;}
+
+.WTImgBox{width:100%;height:56px;y:24px;}
+.WTImg{horizontal-align:center;vertical-align:center;wash-color:#cfd3da;}
+.Sel .WTImg{wash-color:#E5A93B;}
+
+.WTBot{width:100%;height:24px;vertical-align:bottom;padding:0px 11px 6px 11px;flow-children:right;}
+.WTPr{font-size:12px;font-weight:bold;color:#828996;}
+.Sel .WTPr{color:#E5A93B;}
+.WTCat{horizontal-align:right;font-size:10px;font-weight:bold;color:#5a606b;letter-spacing:1px;}
+
+/* Bottom Left: CS2 Armor + Quick Sidearms */
+.SubRow{width:100%;height:246px;margin-top:8px;flow-children:right;}
+.SubEq{width:348px;height:246px;margin-right:16px;flow-children:down;}
+.SubPis{width:708px;height:246px;flow-children:down;}
+.EqTile{width:348px;height:98px;margin-bottom:10px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.QRow3{width:708px;height:98px;margin-bottom:10px;flow-children:right;}
+.QTile{width:229px;height:98px;margin-right:10px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.QTileLast{margin-right:0px;}
+.QTile .WTImgBox,.EqTile .WTImgBox{height:50px;y:22px;}
+
+/* Right Panel: Staged Loadout + Live Supply Steppers */
+.SlotGrid{width:432px;height:112px;flow-children:down;}
+.SlotRow{width:432px;height:52px;margin-bottom:8px;flow-children:right;}
+.SlotRowB{margin-bottom:0px;}
+.RSlot{width:212px;height:52px;margin-right:8px;background-color:#181b20;border:1px solid #282d36;border-left:3px solid #E5A93B;padding:7px 10px;flow-children:down;}
+.RSlotR{margin-right:0px;}
+.RSlotK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1.1px;}
+.RSlotV{font-size:13px;font-weight:bold;color:#eceef0;margin-top:2px;}
+
+.SupList{width:432px;height:316px;flow-children:down;}
+.SRow{width:432px;height:68px;margin-bottom:9px;background-color:#181b20;border:1px solid #282d36;padding:0px 12px;flow-children:right;visibility:collapse;}
+.SRow.show{visibility:visible;}
+.SIcBox{width:56px;height:40px;vertical-align:center;background-color:#111317;border:1px solid #232830;margin-right:12px;}
+.SIc{horizontal-align:center;vertical-align:center;wash-color:#d4d8df;visibility:collapse;}
+.SRow .Z_healthshot{visibility:visible;height:68%;width:height-percentage(137.50%);}
+.SMid{width:162px;vertical-align:center;flow-children:down;}
+.SNm{font-size:13px;font-weight:bold;color:#eceef0;}
+.SSub{font-size:10px;color:#7a818c;margin-top:2px;}
+.Stepper{width:128px;height:32px;vertical-align:center;flow-children:right;}
+.StBtn{width:30px;height:30px;background-color:#22262e;border:1px solid #383e48;vertical-align:center;}
+.StBtn:hover{background-color:#2e3440;border:1px solid #E5A93B;}
+.StBtn Label{horizontal-align:center;vertical-align:center;font-size:16px;font-weight:bold;color:#eceef0;}
+.StQty{width:68px;text-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#E5A93B;}
+.STot{horizontal-align:right;vertical-align:center;font-size:12px;font-weight:bold;color:#76C893;}
+
+.PresetRow{width:432px;height:36px;margin-top:8px;flow-children:right;}
+.PreBtn{width:138px;height:36px;margin-right:9px;background-color:#181b20;border:1px solid #2d323c;}
+.PreBtnR{margin-right:0px;}
+.PreBtn:hover{background-color:#222730;border:1px solid #E5A93B;}
+.PreBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#a0a7b4;letter-spacing:1.1px;}
+
+.ShopMsg{width:432px;height:24px;margin-top:12px;font-size:12px;font-weight:bold;color:#E5A93B;}
+
+.Summary{width:432px;margin-top:78px;border-top:1px solid #282d36;padding-top:14px;flow-children:down;}
+.SumLine{width:100%;height:22px;margin-bottom:4px;flow-children:right;}
+.SumLK{font-size:12px;color:#828996;}
+.SumLV{font-size:12px;font-weight:bold;color:#cfd3da;horizontal-align:right;}
+.SumTot{height:28px;margin-top:6px;margin-bottom:12px;}
+.SumTotK{font-size:15px;font-weight:bold;color:#eceef0;vertical-align:center;}
+.SumTotV{font-size:18px;font-weight:bold;color:#E5A93B;horizontal-align:right;vertical-align:center;}
+.ConfirmBtn{width:432px;height:50px;background-color:#E5A93B;}
+.ConfirmBtn:hover{background-color:#f2be54;}
+.ConfirmBtn Label{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#111214;letter-spacing:1.8px;}
+.Z_ak47{height:62%;width:height-percentage(276.56%);}
+.SRow.W_ak47 .S_ak47{visibility:visible;}
+.Z_armor_helmet{height:58%;width:height-percentage(152.34%);}
+.SRow.W_armor_helmet .S_armor_helmet{visibility:visible;}
+.Z_aug{height:62%;width:height-percentage(236.98%);}
+.SRow.W_aug .S_aug{visibility:visible;}
+.Z_awp{height:62%;width:height-percentage(342.19%);}
+.SRow.W_awp .S_awp{visibility:visible;}
+.Z_bizon{height:62%;width:height-percentage(281.25%);}
+.SRow.W_bizon .S_bizon{visibility:visible;}
+.Z_cz75a{height:58%;width:height-percentage(149.61%);}
+.SRow.W_cz75a .S_cz75a{visibility:visible;}
+.Z_deagle{height:58%;width:height-percentage(158.59%);}
+.SRow.W_deagle .S_deagle{visibility:visible;}
+.Z_elite{height:58%;width:height-percentage(213.28%);}
+.SRow.W_elite .S_elite{visibility:visible;}
+.Z_famas{height:62%;width:height-percentage(243.23%);}
+.SRow.W_famas .S_famas{visibility:visible;}
+.Z_fiveseven{height:58%;width:height-percentage(121.88%);}
+.SRow.W_fiveseven .S_fiveseven{visibility:visible;}
+.Z_g3sg1{height:62%;width:height-percentage(291.41%);}
+.SRow.W_g3sg1 .S_g3sg1{visibility:visible;}
+.Z_galilar{height:62%;width:height-percentage(282.03%);}
+.SRow.W_galilar .S_galilar{visibility:visible;}
+.Z_glock{height:58%;width:height-percentage(140.23%);}
+.SRow.W_glock .S_glock{visibility:visible;}
+.Z_healthshot{height:58%;width:height-percentage(137.50%);}
+.SRow.W_healthshot .S_healthshot{visibility:visible;}
+.Z_hkp2000{height:58%;width:height-percentage(100.52%);}
+.SRow.W_hkp2000 .S_hkp2000{visibility:visible;}
+.Z_kevlar{height:58%;width:height-percentage(81.25%);}
+.SRow.W_kevlar .S_kevlar{visibility:visible;}
+.Z_m249{height:62%;width:height-percentage(301.82%);}
+.SRow.W_m249 .S_m249{visibility:visible;}
+.Z_m4a1{height:62%;width:height-percentage(245.64%);}
+.SRow.W_m4a1 .S_m4a1{visibility:visible;}
+.Z_m4a1_silencer{height:62%;width:height-percentage(301.56%);}
+.SRow.W_m4a1_silencer .S_m4a1_silencer{visibility:visible;}
+.Z_mac10{height:62%;width:height-percentage(139.45%);}
+.SRow.W_mac10 .S_mac10{visibility:visible;}
+.Z_mag7{height:62%;width:height-percentage(210.94%);}
+.SRow.W_mag7 .S_mag7{visibility:visible;}
+.Z_mp5sd{height:62%;width:height-percentage(236.60%);}
+.SRow.W_mp5sd .S_mp5sd{visibility:visible;}
+.Z_mp7{height:62%;width:height-percentage(153.52%);}
+.SRow.W_mp7 .S_mp7{visibility:visible;}
+.Z_mp9{height:62%;width:height-percentage(230.08%);}
+.SRow.W_mp9 .S_mp9{visibility:visible;}
+.Z_negev{height:62%;width:height-percentage(254.58%);}
+.SRow.W_negev .S_negev{visibility:visible;}
+.Z_nova{height:62%;width:height-percentage(313.28%);}
+.SRow.W_nova .S_nova{visibility:visible;}
+.Z_p250{height:58%;width:height-percentage(117.97%);}
+.SRow.W_p250 .S_p250{visibility:visible;}
+.Z_p90{height:62%;width:height-percentage(213.67%);}
+.SRow.W_p90 .S_p90{visibility:visible;}
+.Z_revolver{height:58%;width:height-percentage(164.06%);}
+.SRow.W_revolver .S_revolver{visibility:visible;}
+.Z_sawedoff{height:62%;width:height-percentage(264.84%);}
+.SRow.W_sawedoff .S_sawedoff{visibility:visible;}
+.Z_scar20{height:62%;width:height-percentage(306.25%);}
+.SRow.W_scar20 .S_scar20{visibility:visible;}
+.Z_sg556{height:62%;width:height-percentage(280.21%);}
+.SRow.W_sg556 .S_sg556{visibility:visible;}
+.Z_ssg08{height:62%;width:height-percentage(311.72%);}
+.SRow.W_ssg08 .S_ssg08{visibility:visible;}
+.Z_tec9{height:58%;width:height-percentage(163.67%);}
+.SRow.W_tec9 .S_tec9{visibility:visible;}
+.Z_ump45{height:62%;width:height-percentage(260.94%);}
+.SRow.W_ump45 .S_ump45{visibility:visible;}
+.Z_usp_silencer{height:58%;width:height-percentage(216.41%);}
+.SRow.W_usp_silencer .S_usp_silencer{visibility:visible;}
+.Z_xm1014{height:62%;width:height-percentage(305.86%);}
+.SRow.W_xm1014 .S_xm1014{visibility:visible;}

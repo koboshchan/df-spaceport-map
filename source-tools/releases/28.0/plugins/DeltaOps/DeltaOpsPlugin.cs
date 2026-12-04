@@ -95,8 +95,13 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
 
     public DeltaOpsConfig Config { get; set; } = new();
 
+    private const string OperatorHudResource = "panorama/layout/custom_game/raid_operator_select.vxml_c";
+    private const string OperatorRootId = "OpSelRoot";
+    private CCSCustomHudLayout? _opHud;
+    private readonly Dictionary<int, int> _opUiSelected = new(); // slot -> 1..4
+
     public override string ModuleName => "Delta Ops";
-    public override string ModuleVersion => "2.0.0-spaceport-en";
+    public override string ModuleVersion => "2.1.0-spaceport-opui";
     public override string ModuleAuthor => "Local server";
     public override string ModuleDescription =>
         "Delta Force 4-operator abilities (D-Wolf, Stinger, Luna, Vyron) using official SOL cooldowns, Middle-Mouse trigger, silent chat, no startup alert.";
@@ -155,10 +160,25 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         RegisterEventHandler<EventCsWinPanelMatch>(OnMatchEnded);
         RegisterEventHandler<EventCsMatchEndRestart>(OnMatchEnded);
 
+        RegisterListener<Listeners.OnServerPrecacheResources>(manifest =>
+        {
+            try { manifest.AddResource(OperatorHudResource); } catch { }
+        });
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
         RegisterListener<Listeners.OnClientDisconnect>(OnClientDisconnect);
         RegisterListener<Listeners.OnTick>(OnTick);
+        RegisterListener<Listeners.OnCustomHudClicked>(OnOperatorHudClicked);
+
+        AddCommandListener("cancelselect", (player, _) =>
+        {
+            if (player != null && player.IsValid && _opUiSelected.ContainsKey(player.Slot))
+            {
+                CloseOperatorUi(player);
+                return HookResult.Handled;
+            }
+            return HookResult.Continue;
+        });
 
         // Single active ability per operator -> Middle Mouse (player_ping) trigger!
         AddCommandListener("player_ping", OnPingAbilityCommand, HookMode.Pre);
@@ -179,6 +199,7 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
     {
         _maintenanceTimer?.Kill();
         _maintenanceTimer = null;
+        CloseAllOperatorUis(destroyHud: true);
         ResetAllPlayersAndState();
     }
 
@@ -192,17 +213,32 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
 
     private void OnMapStart(string mapName)
     {
+        CloseAllOperatorUis(destroyHud: true);
         ResetAllPlayersAndState();
         ApplyGrenadeLimitCvars();
+        AddTimer(1.5f, () =>
+        {
+            try
+            {
+                var h = EnsureOperatorHud();
+                Logger.LogInformation("DeltaOps OP_PRESPAWN idx={Idx} map={Map}", h.Index, Server.MapName);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning("DeltaOps OP_PRESPAWN ERR: {Msg}", ex.Message);
+            }
+        });
     }
 
     private void OnMapEnd()
     {
+        CloseAllOperatorUis(destroyHud: true);
         ResetAllPlayersAndState();
     }
 
     private void OnClientDisconnect(int slot)
     {
+        CloseOperatorUiForSlot(slot);
         var player = Utilities.GetPlayerFromSlot(slot);
         if (player == null || !IsHumanController(player)) return;
         ClearOutline(GetPlayerKey(player));
@@ -596,13 +632,23 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
         TryActivateAbility(player, state);
     }
 
-    [ConsoleCommand("css_op", "Select operator (1=D-Wolf, 2=Stinger, 3=Luna, 4=Vyron)")]
-    [ConsoleCommand("css_switch", "Switch operator (1=D-Wolf, 2=Stinger, 3=Luna, 4=Vyron)")]
-    [ConsoleCommand("css_switchop", "Switch operator (1=D-Wolf, 2=Stinger, 3=Luna, 4=Vyron)")]
+    [ConsoleCommand("css_op", "Open Operator Select UI or quick-pick (1=D-Wolf, 2=Stinger, 3=Luna, 4=Vyron)")]
+    [ConsoleCommand("css_ops", "Open Operator Select UI")]
+    [ConsoleCommand("css_switch", "Open Operator Select UI or quick-pick (1-4)")]
+    [ConsoleCommand("css_switchop", "Open Operator Select UI or quick-pick (1-4)")]
     public void OnSelectOperatorCommand(CCSPlayerController? player, CommandInfo command)
     {
-        if (player == null || !IsHumanController(player) || command.ArgCount < 2)
+        if (player == null || !IsHumanController(player))
         {
+            return;
+        }
+
+        if (command.ArgCount < 2)
+        {
+            if (_opUiSelected.ContainsKey(player.Slot))
+                CloseOperatorUi(player);
+            else
+                OpenOperatorUi(player);
             return;
         }
 
@@ -613,7 +659,106 @@ public sealed class DeltaOpsPlugin : BasePlugin, IPluginConfig<DeltaOpsConfig>
             return;
         }
 
+        CloseOperatorUi(player);
         SelectOperator(player, def);
+    }
+
+    private CCSCustomHudLayout EnsureOperatorHud()
+    {
+        if (_opHud != null && _opHud.IsValid) return _opHud;
+        var hud = Utilities.CreateEntityByName<CCSCustomHudLayout>("custom_hud_layout")
+            ?? throw new InvalidOperationException("Unable to create raid_operator_select custom_hud_layout");
+        hud.StrLayout = OperatorHudResource;
+        hud.Observable = false;
+        hud.DispatchSpawn();
+        _opHud = hud;
+        return hud;
+    }
+
+    private void OpenOperatorUi(CCSPlayerController player)
+    {
+        try
+        {
+            var hud = EnsureOperatorHud();
+            var state = GetOrCreateState(GetPlayerKey(player));
+            int cur = state.Operator.HasValue ? (int)state.Operator.Value : 1;
+            _opUiSelected[player.Slot] = cur;
+            NativeAPI.SetHasClassForPlayer(hud.Handle, player.Handle, OperatorRootId, "show", true);
+            NativeAPI.SetInputCaptureEnabled(hud.Handle, player.Handle, true);
+            RenderOperatorUi(hud, player, cur);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("OP_UI_OPEN ERR: {Msg}", ex.Message);
+        }
+    }
+
+    private void RenderOperatorUi(CCSCustomHudLayout hud, CCSPlayerController player, int selectedId)
+    {
+        var def = _operators.FirstOrDefault(o => (int)o.Id == selectedId) ?? _operators[0];
+        for (int i = 1; i <= 4; i++)
+        {
+            NativeAPI.SetHasClassForPlayer(hud.Handle, player.Handle, OperatorRootId, "Sel" + i, i == selectedId);
+        }
+        NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_cd", "30");
+        NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_player", player.PlayerName);
+        NativeAPI.SetDialogVariableStringForPlayer(hud.Handle, player.Handle, OperatorRootId, "op_sub", $"{def.Name}  •  {def.Role}");
+    }
+
+    private void CloseOperatorUi(CCSPlayerController player)
+    {
+        if (!player.IsValid) return;
+        _opUiSelected.Remove(player.Slot);
+        if (_opHud != null && _opHud.IsValid)
+        {
+            try { NativeAPI.SetInputCaptureEnabled(_opHud.Handle, player.Handle, false); } catch { }
+            try { NativeAPI.SetHasClassForPlayer(_opHud.Handle, player.Handle, OperatorRootId, "show", false); } catch { }
+        }
+    }
+
+    private void CloseOperatorUiForSlot(int slot)
+    {
+        if (!_opUiSelected.Remove(slot)) return;
+        var player = Utilities.GetPlayerFromSlot(slot);
+        if (player != null && player.IsValid && _opHud != null && _opHud.IsValid)
+        {
+            try { NativeAPI.SetInputCaptureEnabled(_opHud.Handle, player.Handle, false); } catch { }
+            try { NativeAPI.SetHasClassForPlayer(_opHud.Handle, player.Handle, OperatorRootId, "show", false); } catch { }
+        }
+    }
+
+    private void CloseAllOperatorUis(bool destroyHud)
+    {
+        foreach (int slot in _opUiSelected.Keys.ToArray()) CloseOperatorUiForSlot(slot);
+        _opUiSelected.Clear();
+        if (destroyHud && _opHud != null)
+        {
+            try { _opHud.Remove(); } catch { }
+            _opHud = null;
+        }
+    }
+
+    private void OnOperatorHudClicked(CCSPlayerController player, CCSCustomHudLayout layout, string id)
+    {
+        if (_opHud == null || !_opHud.IsValid || !layout.IsValid || layout.EntityHandle.Raw != _opHud.EntityHandle.Raw)
+            return;
+        if (!player.IsValid || !_opUiSelected.TryGetValue(player.Slot, out int current))
+            return;
+
+        if (id is "op_1" or "op_2" or "op_3" or "op_4")
+        {
+            int chosen = id[3] - '0';
+            _opUiSelected[player.Slot] = chosen;
+            RenderOperatorUi(_opHud, player, chosen);
+            return;
+        }
+
+        if (id == "op_confirm")
+        {
+            var def = _operators.FirstOrDefault(o => (int)o.Id == current) ?? _operators[0];
+            CloseOperatorUi(player);
+            SelectOperator(player, def);
+        }
     }
 
     [ConsoleCommand("css_ops_assign", "Server console: css_ops_assign <slot> <1-4|name>")]

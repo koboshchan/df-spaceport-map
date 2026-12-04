@@ -12,33 +12,21 @@ using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
 
-public sealed class ItemSpawner : BasePlugin
+public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "0.9.12-inv-prespawn-no-overflow";
+    public override string ModuleVersion => "1.0.0-obsidian-6x9-armory";
     public override string ModuleAuthor => "koboshchan";
 
     private const string CatalogDirectory = "/debugtest/itemspawner";
     private const string InventoryHudResource = "panorama/layout/custom_game/raid_inventory.vxml_c";
     private const string InventoryRootId = "RaidInvRoot";
+    private const string ShopHudResource = "panorama/layout/custom_game/raid_shop.vxml_c";
+    private const string ShopRootId = "RaidShopRoot";
     private const string InvLiteHudResource = "panorama/layout/custom_game/raid_inv_lite.vxml_c";
     private const string InvLiteRootId = "InvLiteRoot";
     private const int MaxWorldItems = 64;
-    private const int MaxInvCallsPerTick = 4;
-
-    private static readonly string[] PrimaryWeaponIds =
-    {
-        "ak47", "m4a1", "m4a1_silencer", "galilar", "famas", "aug", "sg556",
-        "awp", "ssg08", "g3sg1", "scar20",
-        "mp9", "mac10", "mp7", "mp5sd", "ump45", "p90", "bizon",
-        "nova", "xm1014", "mag7", "sawedoff", "m249", "negev",
-    };
-
-    private static readonly string[] PistolWeaponIds =
-    {
-        "glock", "hkp2000", "usp_silencer", "p250", "fiveseven",
-        "tec9", "cz75a", "elite", "deagle", "revolver",
-    };
+    private const int MaxInvCallsPerTick = 6;
 
     private sealed class WorldLootItem
     {
@@ -64,7 +52,6 @@ public sealed class ItemSpawner : BasePlugin
         public required uint PlayerRaw;
         public float OpenedAt;
         public int? SelectedItemInstanceId;
-        public string? SelectedWeaponSlot; // "pri1", "pri2", "pistol", "melee"
         public string StatusMessage = "Click any item to select, then click any empty cell to move.";
     }
 
@@ -135,9 +122,11 @@ public sealed class ItemSpawner : BasePlugin
         {
             ResetWorldState();
             CloseAllInventoryUis(destroyHud: true);
+            CloseAllArmoryUis(destroyHud: true);
             DestroyInvLiteHud();
-            // Pre-spawn invHud right after map start (before players join) so clients receive
-            // raid_inventory.vxml_c + its 377 icon string-table entries during connect -> zero Overflow error!
+            lastSyncedHealthshotCount.Clear();
+            Server.ExecuteCommand("ammo_item_limit_healthshot 12;");
+            // Pre-spawn invHud + shopHud right after map start (before players join) -> zero Overflow error!
             AddTimer(1.5f, () =>
             {
                 try
@@ -149,13 +138,24 @@ public sealed class ItemSpawner : BasePlugin
                 {
                     Log("INV_PRESPAWN ERR " + ex.Message);
                 }
+                try
+                {
+                    CCSCustomHudLayout sh = EnsureArmoryHud(out bool freshShop);
+                    Log($"SHOP_PRESPAWN idx={sh.Index} fresh={freshShop} map={Server.MapName}");
+                }
+                catch (Exception ex)
+                {
+                    Log("SHOP_PRESPAWN ERR " + ex.Message);
+                }
             });
         });
         RegisterListener<Listeners.OnMapEnd>(() =>
         {
             ResetWorldState();
             CloseAllInventoryUis(destroyHud: true);
+            CloseAllArmoryUis(destroyHud: true);
             DestroyInvLiteHud();
+            lastSyncedHealthshotCount.Clear();
             resourcesRegistered = false;
             registeredModels.Clear();
         });
@@ -164,13 +164,29 @@ public sealed class ItemSpawner : BasePlugin
             useTracker.Remove(slot);
             invLiteOpenSlots.Remove(slot);
             CloseInventoryForSlot(slot);
+            CloseArmoryForSlot(slot);
             hudCaches.Remove(slot);
             invRenderQueues.Remove(slot);
+            shopCaches.Remove(slot);
+            shopRenderQueues.Remove(slot);
+            lastSyncedHealthshotCount.Remove(slot);
         });
         RegisterListener<Listeners.OnTick>(OnTick);
         RegisterListener<Listeners.OnCustomHudClicked>(OnInventoryHudClicked);
 
         RegisterEventHandler<EventBulletImpact>(OnBulletImpact);
+        RegisterEventHandler<EventPlayerSpawn>((ev, _) =>
+        {
+            CCSPlayerController? p = ev.Userid;
+            if (p != null && p.IsValid && !p.IsBot && !p.IsHLTV)
+            {
+                AddTimer(0.35f, () =>
+                {
+                    if (p.IsValid && p.PawnIsAlive) SyncPlayerMediShots(p);
+                });
+            }
+            return HookResult.Continue;
+        });
 
         AddCommandListener("cancelselect", (player, _) =>
         {
@@ -180,6 +196,11 @@ public sealed class ItemSpawner : BasePlugin
                 if (invSessions.ContainsKey(player.Slot))
                 {
                     CloseInventoryUi(player);
+                    handled = true;
+                }
+                if (shopSessions.ContainsKey(player.Slot))
+                {
+                    CloseArmoryUi(player);
                     handled = true;
                 }
                 if (invLiteOpenSlots.Contains(player.Slot))
@@ -214,15 +235,20 @@ public sealed class ItemSpawner : BasePlugin
         AddCommand("css_iteminventory", "Print your current block backpack inventory in chat", CmdPrintInventory);
         AddCommand("css_itemprecache_status", "Show catalog and precache status", CmdPrecacheStatus);
 
-        AddCommand("css_inv", "Open or close the Delta Force block backpack & loadout inventory", CmdToggleInventory);
-        AddCommand("css_bag", "Open or close the Delta Force block backpack & loadout inventory", CmdToggleInventory);
-        AddCommand("css_inventory", "Open or close the Delta Force block backpack & loadout inventory", CmdToggleInventory);
+        AddCommand("css_inv", "Open or close the Obsidian 6x9 tactical inventory", CmdToggleInventory);
+        AddCommand("css_bag", "Open or close the Obsidian 6x9 tactical inventory", CmdToggleInventory);
+        AddCommand("css_inventory", "Open or close the Obsidian 6x9 tactical inventory", CmdToggleInventory);
+        AddCommand("css_buy", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
+        AddCommand("css_armory", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
+        AddCommand("css_shop", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
+        AddCommand("css_med", "Add a MediShot to Pockets/Belt (synced to CS2 [X] key)", CmdGiveMediShot);
         AddCommand("css_invtest", "Toggle minimal A/B diagnostic Panorama HUD (zero icons, zero dialog vars)", CmdToggleInvLite);
-        AddCommand("css_close", "Close the Delta Force block backpack & loadout inventory", (p, _) =>
+        AddCommand("css_close", "Close all open Raid HUDs", (p, _) =>
         {
             if (p != null && p.IsValid)
             {
                 CloseInventoryUi(p);
+                CloseArmoryUi(p);
                 CloseInvLiteUi(p);
             }
         });
@@ -232,7 +258,9 @@ public sealed class ItemSpawner : BasePlugin
     {
         ResetWorldState();
         CloseAllInventoryUis(destroyHud: true);
+        CloseAllArmoryUis(destroyHud: true);
         DestroyInvLiteHud();
+        lastSyncedHealthshotCount.Clear();
         resourcesRegistered = false;
         registeredModels.Clear();
     }
@@ -286,6 +314,7 @@ public sealed class ItemSpawner : BasePlugin
         try
         {
             manifest.AddResource(InventoryHudResource);
+            manifest.AddResource(ShopHudResource);
             manifest.AddResource(InvLiteHudResource);
         }
         catch (Exception ex)
@@ -751,8 +780,8 @@ public sealed class ItemSpawner : BasePlugin
             }
         }
 
-        // Drain throttled Inventory HUD updates gently (4 calls every 2 ticks -> zero netchannel overflow!)
-        if (invRenderQueues.Count > 0 && (Server.TickCount % 2) == 0)
+        // Drain throttled Inventory & Armory HUD updates gently -> zero netchannel overflow!
+        if ((invRenderQueues.Count > 0 || shopRenderQueues.Count > 0) && (Server.TickCount % 2) == 0)
         {
             foreach (int slot in invRenderQueues.Keys.ToArray())
             {
@@ -774,6 +803,13 @@ public sealed class ItemSpawner : BasePlugin
                     Log($"INV_DRAIN_DONE slot={slot}");
                 }
             }
+            DrainArmoryRenderQueues();
+        }
+
+        // Poll CS2 native [X] MediShot consumption every 16 ticks (~0.25s)
+        if ((Server.TickCount % 16) == 0)
+        {
+            PollAllPlayerMediShotUsage();
         }
 
         foreach (CCSPlayerController player in Utilities.GetPlayers())
@@ -920,6 +956,8 @@ public sealed class ItemSpawner : BasePlugin
         }
 
         RemoveWorldItem(loot);
+        if (PlayerBlockInventory.IsMediShot(placed))
+            SyncPlayerMediShots(player);
 
         string contName = inv.GetContainer(placed.Container).DisplayName;
         player.PrintToChat(
@@ -938,6 +976,10 @@ public sealed class ItemSpawner : BasePlugin
         {
             cmd.ReplyToCommand("Human player required.");
             return;
+        }
+        if (shopSessions.ContainsKey(player.Slot))
+        {
+            CloseArmoryUi(player);
         }
         if (invSessions.ContainsKey(player.Slot))
         {
@@ -1074,6 +1116,9 @@ public sealed class ItemSpawner : BasePlugin
             }
             return;
         }
+        if (TryHandleArmoryHudClick(player, layout, id))
+            return;
+
         if (invHud == null || !invHud.IsValid || !layout.IsValid || layout.EntityHandle.Raw != invHud.EntityHandle.Raw)
             return;
         if (!player.IsValid || !invSessions.TryGetValue(player.Slot, out InventoryUiSession? session))
@@ -1088,18 +1133,7 @@ public sealed class ItemSpawner : BasePlugin
 
         PlayerBlockInventory inv = GetInventory(player);
 
-        // 1. Weapon slot clicks
-        if (id is "slot_pri1" or "slot_pri2" or "slot_pistol" or "slot_melee")
-        {
-            string slotKey = id.Substring(5);
-            session.SelectedItemInstanceId = null;
-            session.SelectedWeaponSlot = slotKey;
-            session.StatusMessage = "Weapon slot selected. Click EQUIP / USE to draw or DROP to drop.";
-            RenderInventoryUi(invHud, player, session);
-            return;
-        }
-
-        // 2. Grid item clicks (pkt_i_0, rig_i_0, saf_i_0, bag_i_0)
+        // 1. Grid item clicks (pkt_i_0, rig_i_0, saf_i_0, bag_i_0)
         string[] parts = id.Split('_');
         if (parts.Length == 3 && parts[1] == "i" && int.TryParse(parts[2], out int idx))
         {
@@ -1107,15 +1141,14 @@ public sealed class ItemSpawner : BasePlugin
             if (cont != null && idx >= 0 && idx < cont.Items.Count)
             {
                 GridItemInstance clicked = cont.Items[idx];
-                session.SelectedWeaponSlot = null;
                 session.SelectedItemInstanceId = clicked.InstanceId;
-                session.StatusMessage = $"Selected {clicked.Spec.DisplayName} ({clicked.W}x{clicked.H}). Click any empty cell to move, or use an action.";
+                session.StatusMessage = $"Selected {clicked.Spec.DisplayName} ({clicked.W}x{clicked.H}). Click any empty cell to move.";
                 RenderInventoryUi(invHud, player, session);
                 return;
             }
         }
 
-        // 3. Grid cell clicks (pkt_c_x_y, rig_c_x_y, saf_c_x_y, bag_c_x_y) -> move selected item!
+        // 2. Grid cell clicks (pkt_c_x_y, rig_c_x_y, saf_c_x_y, bag_c_x_y) -> move selected item!
         if (parts.Length == 4 && parts[1] == "c" &&
             int.TryParse(parts[2], out int cx) && int.TryParse(parts[3], out int cy))
         {
@@ -1125,19 +1158,21 @@ public sealed class ItemSpawner : BasePlugin
                 GridItemInstance? sel = inv.FindByInstanceId(session.SelectedItemInstanceId.Value);
                 if (sel != null)
                 {
-                    inv.TryMove(sel, dst.Kind, cx, cy, out string msg);
+                    bool moved = inv.TryMove(sel, dst.Kind, cx, cy, out string msg);
                     session.StatusMessage = msg;
+                    if (moved && PlayerBlockInventory.IsMediShot(sel))
+                        SyncPlayerMediShots(player);
                     RenderInventoryUi(invHud, player, session);
                 }
             }
             return;
         }
 
-        // 4. Action buttons
+        // 3. Action buttons (AUTO-PACK, ROTATE [R], SAFE / BAG, DROP ITEM)
         if (id == "act_sort")
         {
             inv.AutoPack(GridContainerKind.Backpack);
-            session.StatusMessage = "Auto-packed Field Backpack.";
+            session.StatusMessage = "Auto-packed 6x9 Field Backpack.";
             RenderInventoryUi(invHud, player, session);
             return;
         }
@@ -1154,26 +1189,20 @@ public sealed class ItemSpawner : BasePlugin
                 }
                 else if (id == "act_safe")
                 {
-                    inv.TryToggleSafeBox(sel, out string msg);
+                    bool moved = inv.TryToggleSafeBox(sel, out string msg);
                     session.StatusMessage = msg;
+                    if (moved && PlayerBlockInventory.IsMediShot(sel))
+                        SyncPlayerMediShots(player);
                 }
                 else if (id == "act_drop")
                 {
+                    bool wasMed = PlayerBlockInventory.IsMediShot(sel);
                     DropInventoryItemToWorld(player, inv, sel, session);
-                }
-                else if (id == "act_equip")
-                {
-                    session.StatusMessage = $"{sel.Spec.DisplayName} is a raid loot item — extract with it to cash out {RarityStyle.FormatCompactValue(sel.Spec.Value)}.";
+                    if (wasMed) SyncPlayerMediShots(player);
                 }
                 RenderInventoryUi(invHud, player, session);
                 return;
             }
-        }
-
-        if (session.SelectedWeaponSlot != null)
-        {
-            HandleWeaponSlotAction(player, session.SelectedWeaponSlot, id, session);
-            RenderInventoryUi(invHud, player, session);
         }
     }
 
@@ -1209,77 +1238,9 @@ public sealed class ItemSpawner : BasePlugin
         }
     }
 
-    private (CCSWeaponBase? Pri1, CCSWeaponBase? Pri2, CCSWeaponBase? Pistol, CCSWeaponBase? Melee, uint ActiveRaw) ReadPlayerWeapons(CCSPlayerController player)
-    {
-        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
-        if (pawn == null || !pawn.IsValid || pawn.WeaponServices == null)
-            return (null, null, null, null, 0);
-
-        uint activeRaw = pawn.WeaponServices.ActiveWeapon.Raw;
-        List<CCSWeaponBase> primaries = new();
-        CCSWeaponBase? pistol = null;
-        CCSWeaponBase? melee = null;
-
-        foreach (CHandle<CBasePlayerWeapon> h in pawn.WeaponServices.MyWeapons)
-        {
-            if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
-            CCSWeaponBase w = h.Value.As<CCSWeaponBase>();
-            gear_slot_t? gs = w.VData?.GearSlot;
-            if (gs == gear_slot_t.GEAR_SLOT_RIFLE) primaries.Add(w);
-            else if (gs == gear_slot_t.GEAR_SLOT_PISTOL && pistol == null) pistol = w;
-            else if (gs == gear_slot_t.GEAR_SLOT_KNIFE && melee == null) melee = w;
-        }
-
-        return (
-            primaries.Count > 0 ? primaries[0] : null,
-            primaries.Count > 1 ? primaries[1] : null,
-            pistol,
-            melee,
-            activeRaw);
-    }
-
-    private void HandleWeaponSlotAction(CCSPlayerController player, string slotKey, string actionId, InventoryUiSession session)
-    {
-        var (pri1, pri2, pistol, melee, _) = ReadPlayerWeapons(player);
-        CCSWeaponBase? w = slotKey switch
-        {
-            "pri1" => pri1,
-            "pri2" => pri2,
-            "pistol" => pistol,
-            "melee" => melee,
-            _ => null,
-        };
-        if (w == null || !w.IsValid)
-        {
-            session.StatusMessage = "Selected weapon slot is empty.";
-            return;
-        }
-
-        if (actionId == "act_equip")
-        {
-            player.ExecuteClientCommand("use " + w.DesignerName);
-            session.StatusMessage = $"Switched to {PrettyWeaponName(w.DesignerName)}.";
-        }
-        else if (actionId == "act_drop")
-        {
-            if (slotKey == "melee")
-            {
-                session.StatusMessage = "Melee weapon cannot be dropped.";
-                return;
-            }
-            CCSPlayer_ItemServices? itemSvc = player.PlayerPawn.Value?.ItemServices?.As<CCSPlayer_ItemServices>();
-            if (itemSvc != null)
-            {
-                itemSvc.DropActivePlayerWeapon(w);
-                session.StatusMessage = $"Dropped {PrettyWeaponName(w.DesignerName)}.";
-            }
-        }
-    }
-
     private void RenderInventoryUi(CCSCustomHudLayout hud, CCSPlayerController player, InventoryUiSession session)
     {
         PlayerBlockInventory inv = GetInventory(player);
-        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
         HudDiffCache cache = GetHudCache(player.Slot);
         if (!invRenderQueues.TryGetValue(player.Slot, out Queue<Action>? queue))
         {
@@ -1335,38 +1296,23 @@ public sealed class ItemSpawner : BasePlugin
             });
         }
 
-        // Header telemetry
+        // Header & storage capacity telemetry (70 total cells: 4 + 8 + 4 + 54)
         SetText("inv_value", inv.TotalValue.ToString("N0"));
-        SetText("inv_weight", $"{inv.TotalWeight:0.0} / 45.0 kg");
+        SetText("inv_weight", $"{inv.TotalWeight:0.0} / 55.0 kg");
         SetText("inv_slots", $"{inv.UsedCells} / {inv.TotalCells}");
-        SetText("pkt_usage", $"{inv.Pockets.UsedCells} / {inv.Pockets.TotalCells} CELLS");
-        SetText("rig_usage", $"{inv.ChestRig.UsedCells} / {inv.ChestRig.TotalCells} CELLS");
-        SetText("saf_usage", $"{inv.SafeBox.UsedCells} / {inv.SafeBox.TotalCells} CELLS");
+        SetText("pkt_usage", $"{inv.Pockets.UsedCells} / {inv.Pockets.TotalCells}");
+        SetText("rig_usage", $"{inv.ChestRig.UsedCells} / {inv.ChestRig.TotalCells}");
+        SetText("saf_usage", $"{inv.SafeBox.UsedCells} / {inv.SafeBox.TotalCells}");
         SetText("saf_value", inv.SafeBox.TotalValue.ToString("N0"));
         SetText("bag_usage", $"{inv.Backpack.UsedCells} / {inv.Backpack.TotalCells} CELLS");
+        SetText("pkt_short", $"{inv.Pockets.UsedCells} / {inv.Pockets.TotalCells}");
+        SetText("rig_short", $"{inv.ChestRig.UsedCells} / {inv.ChestRig.TotalCells}");
+        SetText("saf_short", $"{inv.SafeBox.UsedCells} / {inv.SafeBox.TotalCells}");
+        SetText("bag_short", $"{inv.Backpack.UsedCells} / {inv.Backpack.TotalCells}");
 
-        // Armor / Helmet strip
-        int armor = pawn != null && pawn.IsValid ? pawn.ArmorValue : 0;
-        bool hasHelmet = pawn?.ItemServices?.As<CCSPlayer_ItemServices>()?.HasHelmet ?? false;
-        SetText("eq_helmet_val", hasHelmet ? "HELMET  •  ACTIVE" : "NONE");
-        SetText("eq_armor_val", armor > 0 ? $"KEVLAR  •  {armor}%" : "NONE");
-        SetCls("eq_helmet", "Active", hasHelmet);
-        SetCls("eq_armor", "Active", armor > 0);
-        SetCls("eq_rig", "Active", true);
-        SetCls("eq_bag", "Active", true);
-
-        // Weapons (2 Primaries, 1 Pistol, 1 Melee)
-        var (pri1, pri2, pistol, melee, activeRaw) = ReadPlayerWeapons(player);
-        RenderWeaponCard("slot_pri1", "pri1", pri1, PrimaryWeaponIds, activeRaw, session.SelectedWeaponSlot == "pri1", SetText, SetCls);
-        RenderWeaponCard("slot_pri2", "pri2", pri2, PrimaryWeaponIds, activeRaw, session.SelectedWeaponSlot == "pri2", SetText, SetCls);
-        RenderWeaponCard("slot_pistol", "pistol", pistol, PistolWeaponIds, activeRaw, session.SelectedWeaponSlot == "pistol", SetText, SetCls);
-
-        bool meleeActive = melee != null && melee.EntityHandle.Raw == activeRaw;
-        SetText("melee_name", melee != null ? PrettyWeaponName(melee.DesignerName) : "Combat Knife");
-        SetText("melee_state", meleeActive ? "EQUIPPED" : "READY");
-        SetCls("slot_melee", "Active", meleeActive);
-        SetCls("slot_melee", "Sel", session.SelectedWeaponSlot == "melee");
-        SetCls("slot_melee", "W_knife", true);
+        int quickMeds = inv.CountQuickUseMediShots();
+        SetText("med_ready", quickMeds > 0 ? $"{quickMeds} READY (POCKETS + BELT)" : "NONE IN POCKETS / BELT");
+        SetText("ssg_balance", GetSsgBalance(player.SteamID).ToString("N0"));
 
         void SetIconCls(string panel, string? iconClass)
         {
@@ -1387,7 +1333,7 @@ public sealed class ItemSpawner : BasePlugin
             }
         }
 
-        // Block containers
+        // Block containers (Pockets 4x 1x1, Belt 4x2, Safe 2x2, Backpack 6x9)
         foreach (GridContainer cont in inv.AllContainers)
         {
             for (int i = 0; i < cont.MaxUiSlots; i++)
@@ -1401,8 +1347,8 @@ public sealed class ItemSpawner : BasePlugin
                     SetCls(pid, "Sel", session.SelectedItemInstanceId == it.InstanceId);
                     SetCls(pid, "Rot", it.W != it.Spec.GridW && it.H != it.Spec.GridH);
                     SetIconCls(pid, it.Spec.IconClass);
-                    for (int x = 0; x < 5; x++) SetCls(pid, "X" + x, it.X == x);
-                    for (int y = 0; y < 6; y++) SetCls(pid, "Y" + y, it.Y == y);
+                    for (int x = 0; x < cont.Cols; x++) SetCls(pid, "X" + x, it.X == x);
+                    for (int y = 0; y < cont.Rows; y++) SetCls(pid, "Y" + y, it.Y == y);
                     for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, it.W == w);
                     for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, it.H == h);
                     for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, qCls == q);
@@ -1423,7 +1369,7 @@ public sealed class ItemSpawner : BasePlugin
             }
         }
 
-        // Inspector
+        // Showcase Item Inspector (3 actions: ROTATE [R], SAFE / BAG, DROP ITEM)
         GridItemInstance? selItem = session.SelectedItemInstanceId.HasValue
             ? inv.FindByInstanceId(session.SelectedItemInstanceId.Value)
             : null;
@@ -1433,73 +1379,31 @@ public sealed class ItemSpawner : BasePlugin
             int qCls = RarityStyle.ClampQualityClass(selItem.Spec.Quality);
             for (int q = 1; q <= 6; q++) SetCls("InvInspector", "Q" + q, qCls == q);
             SetIconCls("InvInspector", selItem.Spec.IconClass);
-            SetText("sel_rarity", $"{RarityStyle.TierLabel(selItem.Spec.Quality)}  (TIER {selItem.Spec.Quality})");
+            SetText("sel_rarity", RarityStyle.TierLabel(selItem.Spec.Quality));
+            SetText("sel_loc", "IN " + inv.GetContainer(selItem.Container).DisplayName);
             SetText("sel_name", selItem.Spec.DisplayName);
-            SetText("sel_meta", $"{selItem.W}x{selItem.H} BLOCK  •  {inv.GetContainer(selItem.Container).DisplayName}  •  ${selItem.Spec.Value:N0}  •  {selItem.Spec.WeightKg:0.0} kg");
+            SetText("sel_val", "$" + selItem.Spec.Value.ToString("N0"));
+            SetText("sel_weight", $"{selItem.Spec.WeightKg:0.0} kg");
+            SetText("sel_size", $"{selItem.W} x {selItem.H}");
             SetCls("act_rotate", "Dis", selItem.W == selItem.H);
             SetCls("act_safe", "Dis", false);
-            SetCls("act_equip", "Dis", true);
             SetCls("act_drop", "Dis", false);
-        }
-        else if (session.SelectedWeaponSlot != null)
-        {
-            for (int q = 1; q <= 6; q++) SetCls("InvInspector", "Q" + q, q == 2);
-            SetIconCls("InvInspector", null);
-            CCSWeaponBase? w = session.SelectedWeaponSlot switch
-            {
-                "pri1" => pri1,
-                "pri2" => pri2,
-                "pistol" => pistol,
-                "melee" => melee,
-                _ => null,
-            };
-            SetText("sel_rarity", "WEAPON SLOT");
-            SetText("sel_name", w != null ? PrettyWeaponName(w.DesignerName) : "EMPTY SLOT");
-            SetText("sel_meta", w != null ? $"AMMO {w.Clip1} / {w.ReserveAmmo[0]}  •  {w.DesignerName}" : "No weapon equipped in this slot");
-            SetCls("act_rotate", "Dis", true);
-            SetCls("act_safe", "Dis", true);
-            SetCls("act_equip", "Dis", w == null);
-            SetCls("act_drop", "Dis", w == null || session.SelectedWeaponSlot == "melee");
         }
         else
         {
             for (int q = 1; q <= 6; q++) SetCls("InvInspector", "Q" + q, false);
             SetIconCls("InvInspector", null);
             SetText("sel_rarity", "READY");
-            SetText("sel_name", "SELECT AN ITEM OR WEAPON");
-            SetText("sel_meta", $"{inv.UsedCells}/{inv.TotalCells} CELLS USED  •  ${inv.TotalValue:N0} TOTAL LOOT VALUE");
+            SetText("sel_loc", "NO SELECTION");
+            SetText("sel_name", "SELECT AN ITEM");
+            SetText("sel_val", "—");
+            SetText("sel_weight", "—");
+            SetText("sel_size", "—");
             SetCls("act_rotate", "Dis", true);
             SetCls("act_safe", "Dis", true);
-            SetCls("act_equip", "Dis", true);
             SetCls("act_drop", "Dis", true);
         }
         SetText("inv_status", session.StatusMessage);
-    }
-
-    private static void RenderWeaponCard(
-        string panelId,
-        string varPrefix,
-        CCSWeaponBase? weapon,
-        string[] candidateIds,
-        uint activeRaw,
-        bool selected,
-        Action<string, string> setText,
-        Action<string, string, bool> setCls)
-    {
-        bool empty = weapon == null || !weapon.IsValid;
-        bool active = !empty && weapon!.EntityHandle.Raw == activeRaw;
-        string shortId = empty ? "" : weapon!.DesignerName.Replace("weapon_", "", StringComparison.OrdinalIgnoreCase);
-
-        setCls(panelId, "Empty", empty);
-        setCls(panelId, "Active", active);
-        setCls(panelId, "Sel", selected);
-
-        foreach (string cid in candidateIds)
-            setCls(panelId, "W_" + cid, !empty && string.Equals(cid, shortId, StringComparison.OrdinalIgnoreCase));
-
-        setText(varPrefix + "_name", empty ? "—" : PrettyWeaponName(weapon!.DesignerName));
-        setText(varPrefix + "_ammo", empty ? "—" : $"{weapon!.Clip1} / {weapon.ReserveAmmo[0]}");
-        setText(varPrefix + "_state", empty ? "EMPTY" : (active ? "EQUIPPED" : "STOWED"));
     }
 
     private static string PrettyWeaponName(string designerName) => designerName.ToLowerInvariant() switch

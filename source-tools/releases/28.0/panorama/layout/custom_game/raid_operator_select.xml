@@ -1,0 +1,91 @@
+<root><styles><include src="s2r://panorama/styles/custom_game/raid_operator_select.vcss_c" /></styles>
+<Panel class="Screen">
+  <Panel id="OpSelRoot" class="Root Sel1">
+    <Panel class="Bg" />
+    <Panel class="Stage">
+      <Panel class="WallScreen" hittest="false" />
+      <Panel class="TopLeft" hittest="false">
+        <Panel class="CdBox">
+          <Panel class="Cb TL" /><Panel class="Cb TR" /><Panel class="Cb BL" /><Panel class="Cb BR" />
+          <Label class="CdNum" text="{s:op_cd}" />
+        </Panel>
+        <Label class="TopTitle" text="Select Operator" />
+      </Panel>
+
+      <Panel class="HeroWrap" hittest="false">
+        <Panel class="HeroImg Hero1" />
+        <Panel class="HeroImg Hero2" />
+        <Panel class="HeroImg Hero3" />
+        <Panel class="HeroImg Hero4" />
+        <Panel class="HeroShade" />
+        <Panel class="NameTag">
+          <Panel class="NtRow">
+            <Image class="NtIc IcAssault" src="s2r://panorama/images/custom_game/cls_2.vtex" />
+            <Image class="NtIc IcSupport" src="s2r://panorama/images/custom_game/cls_3.vtex" />
+            <Image class="NtIc IcRecon" src="s2r://panorama/images/custom_game/cls_1.vtex" />
+            <Label class="NtPlayer" text="{s:op_player}" />
+          </Panel>
+          <Label class="NtSub" text="{s:op_sub}" />
+        </Panel>
+      </Panel>
+
+      <Panel class="Dock">
+        <Panel class="Groups">
+          <Panel class="Grp">
+            <Panel class="GrpHead">
+              <Image class="GrpIc" src="s2r://panorama/images/custom_game/cls_2.vtex" />
+              <Label class="GrpLbl" text="Assault" />
+            </Panel>
+            <Panel class="GrpTiles">
+              <Button id="op_1" class="OpTile OpTile1">
+                <Panel class="TilePor Por1" hittest="false" />
+                <Panel class="TileShade" hittest="false" />
+                <Label class="DepBadge" text="Deployed" hittest="false" />
+                <Label class="TileNm" text="D-Wolf" hittest="false" />
+              </Button>
+              <Button id="op_4" class="OpTile OpTile4 OpTileLast">
+                <Panel class="TilePor Por4" hittest="false" />
+                <Panel class="TileShade" hittest="false" />
+                <Label class="DepBadge" text="Deployed" hittest="false" />
+                <Label class="TileNm" text="Vyron" hittest="false" />
+              </Button>
+            </Panel>
+          </Panel>
+
+          <Panel class="Grp">
+            <Panel class="GrpHead">
+              <Image class="GrpIc" src="s2r://panorama/images/custom_game/cls_3.vtex" />
+              <Label class="GrpLbl" text="Support" />
+            </Panel>
+            <Panel class="GrpTiles">
+              <Button id="op_2" class="OpTile OpTile2 OpTileLast">
+                <Panel class="TilePor Por2" hittest="false" />
+                <Panel class="TileShade" hittest="false" />
+                <Label class="DepBadge" text="Deployed" hittest="false" />
+                <Label class="TileNm" text="Stinger" hittest="false" />
+              </Button>
+            </Panel>
+          </Panel>
+
+          <Panel class="Grp GrpLast">
+            <Panel class="GrpHead">
+              <Image class="GrpIc" src="s2r://panorama/images/custom_game/cls_1.vtex" />
+              <Label class="GrpLbl" text="Recon" />
+            </Panel>
+            <Panel class="GrpTiles">
+              <Button id="op_3" class="OpTile OpTile3 OpTileLast">
+                <Panel class="TilePor Por3" hittest="false" />
+                <Panel class="TileShade" hittest="false" />
+                <Label class="DepBadge" text="Deployed" hittest="false" />
+                <Label class="TileNm" text="Luna" hittest="false" />
+              </Button>
+            </Panel>
+          </Panel>
+        </Panel>
+
+        <Button id="op_confirm" class="ConfirmBtn"><Label text="CONFIRM" /></Button>
+      </Panel>
+    </Panel>
+  </Panel>
+</Panel>
+</root>

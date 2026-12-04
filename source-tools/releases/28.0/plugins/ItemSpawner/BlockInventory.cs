@@ -30,9 +30,17 @@ public sealed class GridContainer
     public int Cols { get; }
     public int Rows { get; }
     public int MaxUiSlots { get; }
+    public bool SingleCellOnly { get; }
     public List<GridItemInstance> Items { get; } = new();
 
-    public GridContainer(GridContainerKind kind, string prefix, string displayName, int cols, int rows, int maxUiSlots)
+    public GridContainer(
+        GridContainerKind kind,
+        string prefix,
+        string displayName,
+        int cols,
+        int rows,
+        int maxUiSlots,
+        bool singleCellOnly = false)
     {
         Kind = kind;
         Prefix = prefix;
@@ -40,6 +48,7 @@ public sealed class GridContainer
         Cols = cols;
         Rows = rows;
         MaxUiSlots = maxUiSlots;
+        SingleCellOnly = singleCellOnly;
     }
 
     public int TotalCells => Cols * Rows;
@@ -49,6 +58,7 @@ public sealed class GridContainer
 
     public bool CanPlace(int x, int y, int w, int h, int ignoreInstanceId = -1)
     {
+        if (SingleCellOnly && (w != 1 || h != 1)) return false;
         if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > Cols || y + h > Rows) return false;
         if (ignoreInstanceId < 0 && Items.Count >= MaxUiSlots) return false;
 
@@ -64,7 +74,12 @@ public sealed class GridContainer
 
     public bool TryFindSpot(int w, int h, out int outX, out int outY, out int outW, out int outH, int ignoreInstanceId = -1)
     {
-        // Try normal orientation first, then rotated
+        if (SingleCellOnly && (w != 1 || h != 1))
+        {
+            outX = outY = outW = outH = 0;
+            return false;
+        }
+
         (int cw, int ch)[] orientations = w == h ? new[] { (w, h) } : new[] { (w, h), (h, w) };
         foreach (var (tw, th) in orientations)
         {
@@ -87,12 +102,32 @@ public sealed class GridContainer
 
 public sealed class PlayerBlockInventory
 {
+    public const string MediShotItemId = "cs2_medishot";
+
+    public static readonly ItemSelection MediShotSpec = new(
+        Id: MediShotItemId,
+        Name: "MediShot",
+        DisplayName: "MediShot",
+        Model: "models/props/df_items/default.vmdl",
+        Quality: 2,
+        Section: "consumables",
+        GridW: 1,
+        GridH: 1,
+        Value: 400,
+        WeightKg: 0.2f,
+        CategoryTag: "MED",
+        IconClass: "IC_med_injector");
+
     private int nextInstanceId = 1;
 
-    public GridContainer Pockets { get; } = new(GridContainerKind.Pockets, "pkt", "POCKETS", 4, 1, 4);
-    public GridContainer ChestRig { get; } = new(GridContainerKind.ChestRig, "rig", "CHEST RIG", 4, 2, 8);
+    // Pockets: 4 independent 1x1 slots (only 1x1 items fit)
+    public GridContainer Pockets { get; } = new(GridContainerKind.Pockets, "pkt", "POCKETS", 4, 1, 4, singleCellOnly: true);
+    // Tactical Belt / Chest Rig: 4x2 (8 cells) — quick-use MediShots enabled
+    public GridContainer ChestRig { get; } = new(GridContainerKind.ChestRig, "rig", "TACTICAL BELT", 4, 2, 8);
+    // Safe Box: 2x2 (4 cells) — protected storage only
     public GridContainer SafeBox { get; } = new(GridContainerKind.SafeBox, "saf", "SAFE BOX", 2, 2, 4);
-    public GridContainer Backpack { get; } = new(GridContainerKind.Backpack, "bag", "FIELD BACKPACK", 5, 6, 24);
+    // Field Backpack: 6x9 (54 cells, up to 36 items) — storage only
+    public GridContainer Backpack { get; } = new(GridContainerKind.Backpack, "bag", "FIELD BACKPACK", 6, 9, 36);
 
     public IEnumerable<GridContainer> AllContainers
     {
@@ -127,6 +162,71 @@ public sealed class PlayerBlockInventory
     public int UsedCells => AllContainers.Sum(c => c.UsedCells);
     public int TotalCells => AllContainers.Sum(c => c.TotalCells);
 
+    public static bool IsMediShot(GridItemInstance item) =>
+        string.Equals(item.Spec.Id, MediShotItemId, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Counts MediShots in Pockets + Tactical Belt ONLY (Backpack &amp; Safe Box are storage-only).
+    /// Syncs directly to CS2 native weapon_healthshot ([X] key).
+    /// </summary>
+    public int CountQuickUseMediShots()
+    {
+        int total = 0;
+        foreach (GridItemInstance it in Pockets.Items)
+            if (IsMediShot(it)) total += Math.Max(1, it.Quantity);
+        foreach (GridItemInstance it in ChestRig.Items)
+            if (IsMediShot(it)) total += Math.Max(1, it.Quantity);
+        return total;
+    }
+
+    public bool TryConsumeQuickUseMediShot()
+    {
+        foreach (GridContainer c in new[] { Pockets, ChestRig })
+        {
+            for (int i = c.Items.Count - 1; i >= 0; i--)
+            {
+                GridItemInstance it = c.Items[i];
+                if (!IsMediShot(it)) continue;
+                if (it.Quantity > 1)
+                {
+                    it.Quantity--;
+                }
+                else
+                {
+                    c.Items.RemoveAt(i);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public GridItemInstance? TryAddMediShot(out GridContainerKind placedIn)
+    {
+        foreach (GridContainer c in new[] { Pockets, ChestRig, Backpack })
+        {
+            if (c.TryFindSpot(1, 1, out int x, out int y, out int w, out int h))
+            {
+                GridItemInstance inst = new()
+                {
+                    InstanceId = nextInstanceId++,
+                    Spec = MediShotSpec,
+                    Container = c.Kind,
+                    X = x,
+                    Y = y,
+                    W = w,
+                    H = h,
+                    Quantity = 1,
+                };
+                c.Items.Add(inst);
+                placedIn = c.Kind;
+                return inst;
+            }
+        }
+        placedIn = GridContainerKind.Backpack;
+        return null;
+    }
+
     public GridItemInstance? FindByInstanceId(int id)
     {
         foreach (GridContainer c in AllContainers)
@@ -139,7 +239,6 @@ public sealed class PlayerBlockInventory
 
     public GridItemInstance? TryAutoAdd(ItemSelection spec)
     {
-        // High-value small Red items (1x1) try SafeBox first if empty, otherwise Pockets -> ChestRig -> Backpack -> SafeBox
         GridContainer[] order = (spec.Quality >= 6 && spec.GridW == 1 && spec.GridH == 1)
             ? new[] { SafeBox, Pockets, ChestRig, Backpack }
             : new[] { Pockets, ChestRig, Backpack, SafeBox };
@@ -170,6 +269,12 @@ public sealed class PlayerBlockInventory
     {
         GridContainer src = GetContainer(item.Container);
         GridContainer dst = GetContainer(targetKind);
+        if (dst.SingleCellOnly && (item.W != 1 || item.H != 1))
+        {
+            message = $"Pockets hold 1x1 items only ({item.Spec.DisplayName} is {item.W}x{item.H}).";
+            return false;
+        }
+
         int ignore = src == dst ? item.InstanceId : -1;
 
         if (dst.CanPlace(x, y, item.W, item.H, ignore))
@@ -185,8 +290,7 @@ public sealed class PlayerBlockInventory
             message = $"Moved {item.Spec.DisplayName} to {dst.DisplayName} [{x},{y}].";
             return true;
         }
-        // Try rotated at that exact coordinate if non-square
-        if (item.W != item.H && dst.CanPlace(x, y, item.H, item.W, ignore))
+        if (!dst.SingleCellOnly && item.W != item.H && dst.CanPlace(x, y, item.H, item.W, ignore))
         {
             if (src != dst)
             {
@@ -221,7 +325,6 @@ public sealed class PlayerBlockInventory
             message = $"Rotated {item.Spec.DisplayName} to {nw}x{nh}.";
             return true;
         }
-        // Find nearest free spot with rotated orientation
         for (int y = 0; y <= c.Rows - nh; y++)
         {
             for (int x = 0; x <= c.Cols - nw; x++)
@@ -281,7 +384,6 @@ public sealed class PlayerBlockInventory
             }
             else
             {
-                // Restore original if packing ever couldn't re-place (rare edge case)
                 c.Items.Add(item);
             }
         }
