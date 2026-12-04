@@ -208,15 +208,41 @@ public sealed partial class ItemSpawner
 
         if (current != desired)
         {
-            // Remove existing weapon_healthshot cleanly when decreasing or clearing
-            if (desired == 0 || current > desired)
+            // Adjust or remove existing weapon_healthshot WITHOUT leaving stale handles in MyWeapons
+            if (desired > 0 && current > desired)
             {
                 foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons)
                 {
                     if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
                     if (string.Equals(h.Value.DesignerName, "weapon_healthshot", StringComparison.OrdinalIgnoreCase))
                     {
-                        try { h.Value.Remove(); } catch { }
+                        CCSWeaponBase hs = h.Value.As<CCSWeaponBase>();
+                        int ammoType = (int)(hs.VData?.PrimaryAmmoType ?? 20);
+                        if (ammoType >= 0 && ammoType < ws.Ammo.Length)
+                        {
+                            ws.Ammo[ammoType] = (ushort)desired;
+                            Utilities.SetStateChanged(pawn, "CBasePlayerPawn", "m_pWeaponServices");
+                            current = desired;
+                        }
+                        break;
+                    }
+                }
+            }
+            else if (desired == 0 && current > 0)
+            {
+                CCSPlayer_ItemServices? itemSvc = pawn.ItemServices?.As<CCSPlayer_ItemServices>();
+                foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons.ToArray())
+                {
+                    if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
+                    if (string.Equals(h.Value.DesignerName, "weapon_healthshot", StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            // Detach cleanly from MyWeapons first so no stale weapon handle remains!
+                            itemSvc?.DropActivePlayerWeapon(h.Value);
+                            if (h.Value.IsValid) h.Value.Remove();
+                        }
+                        catch { }
                     }
                 }
                 current = 0;

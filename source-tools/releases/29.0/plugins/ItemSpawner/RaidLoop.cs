@@ -78,12 +78,13 @@ public sealed partial class ItemSpawner
     };
 
     // All 4 Exact Delta Force Spaceport Extraction Lever Locations (SpaceCenter_Level1_GameplayConfig.umap)
+    // df_extract_lever.vmdl faces +X while UE4 BP_Interact_ExitTrigger faces +Y -> cs2_yaw = (-ue4_yaw - 90) mod 360
     private static readonly LeverSpotDef[] SpaceportLevers =
     {
-        new(101, "Blue Room Lever", 2066.8f, -183.9f, 137.4f, 180f),
-        new(102, "Centrifuge Lever", -2815.8f, -3177.1f, 229.8f, 180f),
-        new(103, "Black Chamber Lever", 1349.8f, -1253.4f, 201.9f, 0f),
-        new(104, "Buoyancy Lab Lever", -1237.8f, 192.4f, 183.0f, -90f),
+        new(101, "Blue Room Lever", 2066.8f, -183.9f, 137.4f, 90f),
+        new(102, "Centrifuge Lever", -2815.8f, -3177.1f, 229.8f, 90f),
+        new(103, "Black Chamber Lever", 1349.8f, -1253.4f, 201.9f, -90f),
+        new(104, "Buoyancy Lab Lever", -1237.8f, 192.4f, 183.0f, 180f),
     };
 
     // Verified Central Square / Helipad Extraction Zone & Warning Zone polygons (spaceport-default-20261105.json)
@@ -270,7 +271,11 @@ public sealed partial class ItemSpawner
             "mp_startmoney 0; mp_maxmoney 0; ff_damage_reduction_grenade_self 1; " +
             "mp_autoteambalance 0; mp_limitteams 0; mp_roundtime 35; mp_roundtime_defuse 35; " +
             "ammo_item_limit_healthshot 12; " +
-            "net_option SendBufferSize 4194304; net_option SendRateMin 1048576; net_option SendRateMax 4194304;");
+            "net_option SendBufferSize 4194304; net_option SendRateMin 1048576; net_option SendRateMax 4194304; " +
+            "net_limit_sv_message_process_time_ms_drop_burst 30000; net_limit_sv_message_process_time_ms_drop_rate_per_sec 30000; " +
+            "net_limit_sv_recv_chan_buffer_messages 4000; net_limit_sv_recv_chan_msgs_per_frame 2000; " +
+            "net_limit_sv_recv_max_frame_size_kb 256; net_limit_sv_recvbuffer_kb 2048; net_limit_sv_recvbuffer_msg 1000; " +
+            "net_message_size_enforce 0;");
     }
 
     private void RefreshTransmitSplitCache()
@@ -2209,16 +2214,14 @@ public sealed partial class ItemSpawner
 
     private static void StripNonKnifeWeapons(CCSPlayerController player)
     {
-        CPlayer_WeaponServices? ws = player.PlayerPawn.Value?.WeaponServices;
-        if (ws == null) return;
-        foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons.ToArray())
+        // Native RemoveWeapons() clears CPlayer_WeaponServices::m_hMyWeapons cleanly with ZERO stale handles!
+        // (Calling CBasePlayerWeapon.Remove() directly leaves dead CHandles in MyWeapons, breaking css_raid_primary.)
+        try
         {
-            if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
-            string dn = h.Value.DesignerName ?? "";
-            if (dn.Contains("knife", StringComparison.OrdinalIgnoreCase) || dn.Contains("bayonet", StringComparison.OrdinalIgnoreCase))
-                continue;
-            try { h.Value.Remove(); } catch { }
+            player.RemoveWeapons();
+            player.GiveNamedItem("weapon_knife");
         }
+        catch { }
     }
 
     private static void TryCallDeltaOpsOpenUi(int slot, int sec) { try { CapDeltaOpsOpenUi.Get()?.Invoke(slot, sec); } catch { } }
