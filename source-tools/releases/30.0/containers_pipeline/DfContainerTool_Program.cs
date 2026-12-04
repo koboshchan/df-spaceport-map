@@ -166,7 +166,142 @@ Dictionary<string, string> ExtractMaterialTextures(UMaterialInterface? matObj, s
     return texMap;
 }
 
-if (mode == "probe-r13n")
+if (mode == "find-extra-clips")
+{
+    // For all candidate container meshes, find ALL AnimSequence assets in their folder or parent folder!
+    var targetMeshes = new[] {
+        "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/props_collect_box_557_3P.uasset",
+        "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/props_collect_box_548_3P.uasset",
+        "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/props_collect_box_660_3P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/props_collect_box_655_3P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/props_container_Locker_797_3P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/SM_GEN_Feature_Day_Bag_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/SM_GEN_Feature_Medikit_little_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/SM_Feature_TrashCan_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/SM_Feature_NotebookComputer_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/suitcase/SM_GEN_Furniture_suitcase_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/machine/SM_GEN_Feature_vending_machine01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Icebox/fridge.uasset",
+        "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/SM_GEN_Feature_Closestool_01.uasset",
+        "DeltaForce/Content/Models/SceneObjects/SM_GEN_Featue_Cellar_01/SM_GEN_Featue_Cellar_01_open.uasset",
+        "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Prop_Container_InsulatedMedicalBox_1468_3P_Skin.uasset",
+        "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/props_Container_ArknightsSupplies_1246_3P.uasset",
+        "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Prop_Container_ProtectionSuit_1454_1P.uasset",
+        "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Prop_Container_RadioactiveContainers_1455_1P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/Prop_Container_MetalBox_1517_3P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/Prop_Container_NukesBackpack_1469_1P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/Prop_Container_ShieldingBox_1524_1P.uasset",
+        "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/Prop_Container_WasteContainer_1560_3P.uasset",
+        "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/SM_Feature_Goldcoins_01.uasset",
+    };
+    var outList = new List<object>();
+    foreach (var m in targetMeshes)
+    {
+        var actual = provider.Files.Keys.FirstOrDefault(k => k.Equals(m, StringComparison.OrdinalIgnoreCase));
+        if (actual == null) { Console.WriteLine($"  MISSING: {m}"); continue; }
+        string dir = actual[..actual.LastIndexOf('/')];
+        var anims = provider.Files.Keys
+            .Where(k => k.StartsWith(dir + "/", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                        (k.Contains("Anim", StringComparison.OrdinalIgnoreCase) || k.Contains("Open", StringComparison.OrdinalIgnoreCase) || k.Contains("Close", StringComparison.OrdinalIgnoreCase) || k.Contains("Idle", StringComparison.OrdinalIgnoreCase)))
+            .Where(k => !k.Equals(actual, StringComparison.OrdinalIgnoreCase) && !k.Contains("Physics", StringComparison.OrdinalIgnoreCase) && !k.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) && !k.Contains("ABP_", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(k => k).ToList();
+        outList.Add(new { mesh = actual, anims });
+        Console.WriteLine($"  OK {Path.GetFileNameWithoutExtension(actual),-44} anims={anims.Count} -> {string.Join(", ", anims.Select(a => Path.GetFileNameWithoutExtension(a)))}");
+    }
+    // Also check BirdNest!
+    var nests = provider.Files.Keys.Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) && (k.Contains("BirdNest", StringComparison.OrdinalIgnoreCase) || k.Contains("Bird_Nest", StringComparison.OrdinalIgnoreCase) || k.Contains("Nest", StringComparison.OrdinalIgnoreCase) && k.Contains("Prop", StringComparison.OrdinalIgnoreCase))).OrderBy(k => k).ToList();
+    Console.WriteLine($"BirdNest candidates ({nests.Count}):");
+    foreach (var n in nests.Take(25)) Console.WriteLine("  NEST: " + n);
+    File.WriteAllText(Path.Combine(outDir, "extra_container_clips.json"), JsonConvert.SerializeObject(outList, Formatting.Indented));
+}
+else if (mode == "find-extra-containers")
+{
+    // Scan ALL SkeletalMesh assets with Open/Close anims in Models/Props/Collect, Models/Props/container, Models/SceneObjects, or named BirdNest/Locker/Stash/Backpack/Safe/Crate/Suitcase!
+    var anims = provider.Files.Keys
+        .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                    (k.Contains("/Anim", StringComparison.OrdinalIgnoreCase) || k.Contains("_Open", StringComparison.OrdinalIgnoreCase) || k.Contains("_Close", StringComparison.OrdinalIgnoreCase)) &&
+                    (k.Contains("Models/Props/", StringComparison.OrdinalIgnoreCase) || k.Contains("Models/SceneObjects/", StringComparison.OrdinalIgnoreCase) || k.Contains("PropAppear/", StringComparison.OrdinalIgnoreCase)) &&
+                    (k.Contains("Open", StringComparison.OrdinalIgnoreCase) || k.Contains("Close", StringComparison.OrdinalIgnoreCase)))
+        .OrderBy(k => k)
+        .ToList();
+    var byDir = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+    foreach (var a in anims)
+    {
+        var parts = a.Split('/');
+        // folder above Anim/Anims
+        int idx = Array.FindIndex(parts, p => p.Equals("Anim", StringComparison.OrdinalIgnoreCase) || p.Equals("Anims", StringComparison.OrdinalIgnoreCase));
+        string folder = idx > 0 ? string.Join("/", parts.Take(idx)) : string.Join("/", parts.Take(parts.Length - 1));
+        if (!byDir.TryGetValue(folder, out var list)) byDir[folder] = list = new List<string>();
+        list.Add(a);
+    }
+    Console.WriteLine($"Total animated prop folders with Open/Close: {byDir.Count}");
+    var found = new List<object>();
+    foreach (var kv in byDir.OrderBy(x => x.Key))
+    {
+        string folder = kv.Key;
+        var meshes = provider.Files.Keys
+            .Where(k => k.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                        !k.Contains("/Anim", StringComparison.OrdinalIgnoreCase) && !k.Contains("/Material", StringComparison.OrdinalIgnoreCase) && !k.Contains("/Texture", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(k => k).ToList();
+        string? skPath = null;
+        foreach (var mp in meshes)
+        {
+            if (mp.Contains("Skeleton", StringComparison.OrdinalIgnoreCase) || mp.Contains("Physics", StringComparison.OrdinalIgnoreCase) || mp.Contains("MI_", StringComparison.OrdinalIgnoreCase) || mp.Contains("T_", StringComparison.OrdinalIgnoreCase)) continue;
+            try
+            {
+                var pkg = provider.LoadPackage(mp);
+                if (pkg.ExportsLazy.Any(e => e.Value is USkinnedAsset))
+                {
+                    skPath = mp;
+                    break;
+                }
+            }
+            catch { }
+        }
+        if (skPath != null)
+        {
+            found.Add(new { folder, mesh = skPath, anims = kv.Value });
+            Console.WriteLine($"  ANIM_CNT: {skPath} (anims={kv.Value.Count})");
+        }
+    }
+    File.WriteAllText(Path.Combine(outDir, "all_animated_containers_pak.json"), JsonConvert.SerializeObject(found, Formatting.Indented));
+}
+else if (mode == "list-all-containers")
+{
+    var bps = provider.Files.Keys
+        .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                    k.Contains("BP_InteractorContainer", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(k => k)
+        .ToList();
+    Console.WriteLine($"Total BP_InteractorContainer blueprints: {bps.Count}");
+    var results = new List<object>();
+    foreach (var bp in bps)
+    {
+        try
+        {
+            var pkg = provider.LoadPackage(bp);
+            var exports = pkg.GetExports().ToList();
+            string? skMesh = null;
+            string? smMesh = null;
+            foreach (var ex in exports)
+            {
+                var j = JObject.Parse(JsonConvert.SerializeObject(ex));
+                var props = j["Properties"] as JObject;
+                if (props == null) continue;
+                var sm = props["SkeletalMesh"]?["ObjectPath"]?.ToString();
+                if (!string.IsNullOrEmpty(sm)) skMesh ??= sm;
+                var stm = props["StaticMesh"]?["ObjectPath"]?.ToString();
+                if (!string.IsNullOrEmpty(stm)) smMesh ??= stm;
+            }
+            string bpName = Path.GetFileNameWithoutExtension(bp);
+            results.Add(new { bpName, bpPath = bp, skMesh, smMesh });
+            Console.WriteLine($"  {bpName,-46} | SK={skMesh ?? "-"} | SM={smMesh ?? "-"}");
+        }
+        catch (Exception e) { Console.WriteLine($"  ERR {bp}: {e.Message}"); }
+    }
+    File.WriteAllText(Path.Combine(outDir, "all_bp_containers.json"), JsonConvert.SerializeObject(results, Formatting.Indented));
+}
+else if (mode == "probe-r13n")
 {
     var r13Dir = Path.Combine(outDir, "r13n_tables");
     Directory.CreateDirectory(r13Dir);

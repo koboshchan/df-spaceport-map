@@ -256,6 +256,7 @@ public sealed partial class ItemSpawner
             {
                 if (!IsContainerTestMap()) return;
                 ApplyContainerTestCvars();
+                RefreshTransmitSplitCache();
                 try { EnsureInventoryHud(out _); } catch { }
             });
             return;
@@ -368,7 +369,8 @@ public sealed partial class ItemSpawner
                     || dn.Equals("prop_dynamic", StringComparison.OrdinalIgnoreCase)
                     || dn.Equals("prop_dynamic_override", StringComparison.OrdinalIgnoreCase)
                     || dn.Equals("prop_physics_multiplayer", StringComparison.OrdinalIgnoreCase)
-                    || dn.Equals("prop_physics", StringComparison.OrdinalIgnoreCase))
+                    || dn.Equals("prop_physics", StringComparison.OrdinalIgnoreCase)
+                    || dn.Equals("point_worldtext", StringComparison.OrdinalIgnoreCase))
                 {
                     // Spread visual/interactive map props across 3 packets:
                     // mod 0 -> Packet 1 (immediate), mod 1 -> Packet 2 (+0.31s), mod 2 -> Packet 3 (+0.62s)
@@ -1750,44 +1752,84 @@ public sealed partial class ItemSpawner
         Random rng = new();
         Queue<(ItemSelection Spec, Vector Pos, QAngle Ang, string Label)> pending = new();
         HashSet<string> usedCoords = new(StringComparer.Ordinal);
+        const int maxRaidLoose = 96;
 
-        void QueueBatch(List<LootPointDef> spots, int count, Func<ItemSelection> pickItem)
+        bool TryQueueSpot(LootPointDef pt, ItemSelection spec)
         {
-            foreach (LootPointDef pt in spots.Where(s => !IsPointInsideBrokenBridgeGap(s.X, s.Y, s.Z)).OrderBy(_ => rng.Next()))
-            {
-                if (count <= 0 || pending.Count >= 64) return;
-                string ck = $"{Math.Round(pt.X)}:{Math.Round(pt.Y)}:{Math.Round(pt.Z)}";
-                if (!usedCoords.Add(ck)) continue;
-                ItemSelection spec = pickItem();
-                pending.Enqueue((spec, new Vector(pt.X, pt.Y, pt.Z + 10f), new QAngle(0f, (float)(rng.NextDouble() * 360.0), 0f), pt.Label ?? ""));
-                count--;
-            }
+            if (pending.Count >= maxRaidLoose) return false;
+            if (IsPointInsideBrokenBridgeGap(pt.X, pt.Y, pt.Z)) return false;
+            string ck = $"{Math.Round(pt.X)}:{Math.Round(pt.Y)}:{Math.Round(pt.Z)}";
+            if (!usedCoords.Add(ck)) return false;
+            pending.Enqueue((spec, new Vector(pt.X, pt.Y, pt.Z + 10f), new QAngle(0f, (float)(rng.NextDouble() * 360.0), 0f), pt.Label ?? ""));
+            return true;
         }
 
-        // 1. Confirmed Heart of Africa spots: 1 guaranteed Heart of Africa + 1 mythic Red valuable (Sea Tear / Top Red)
+        // Authentic Delta Force Space City (Confidential/Hard) independent per-spot RNG rolls!
+        // Reference: HighValueLootBoxProp.json gives HighValueProportion = 0.30 (Normal) / 0.40 (Confidential) for Space City (2201/2202).
+        // Nothing is 100% guaranteed — every spot rolls independently and most spots stay empty in any given raid.
         ItemSelection? hoaSpec = null;
         try { hoaSpec = catalog.Select("Heart of Africa"); } catch { }
         ItemSelection? seaTearSpec = null;
         try { seaTearSpec = catalog.Select("15080050142"); } catch { }
-        QueueBatch(lootHoaPoints, 1, () => hoaSpec ?? reds[rng.Next(reds.Count)]);
-        QueueBatch(lootHoaPoints, 1, () => seaTearSpec ?? reds[rng.Next(reds.Count)]);
 
-        // 2. Confirmed Spaceport Red-tier loose spots (14 authentic Red collectibles across CEO/Buoyancy/Centrifuge/Blue/Black/Central!)
-        QueueBatch(lootRedPoints, 14, () => reds[rng.Next(reds.Count)]);
-
-        // 3. Big Safe spots (8 gold/red valuables)
-        QueueBatch(lootSafePoints, 8, () => rng.NextDouble() < 0.45 ? reds[rng.Next(reds.Count)] : golds[rng.Next(golds.Count)]);
-
-        // 4. General Spaceport loose-loot spots (36 weighted across White/Green/Blue/Purple/Gold)
-        QueueBatch(lootGeneralPoints, 36, () =>
+        // 1. Heart of Africa designated spots (8 spots):
+        //    1.0% Heart of Africa (~7.7% per raid across all 8 spots), 1.5% Sea Tear / Mythic Red, 10% Gold, 15% Purple, 72.5% empty.
+        foreach (LootPointDef pt in lootHoaPoints.OrderBy(_ => rng.Next()))
         {
             double r = rng.NextDouble();
-            if (r < 0.08) return golds[rng.Next(golds.Count)];
-            if (r < 0.26) return purples[rng.Next(purples.Count)];
-            if (r < 0.52) return blues[rng.Next(blues.Count)];
-            if (r < 0.78) return greens[rng.Next(greens.Count)];
-            return whites[rng.Next(whites.Count)];
-        });
+            if (r < 0.010) TryQueueSpot(pt, hoaSpec ?? reds[rng.Next(reds.Count)]);
+            else if (r < 0.025) TryQueueSpot(pt, seaTearSpec ?? reds[rng.Next(reds.Count)]);
+            else if (r < 0.125) TryQueueSpot(pt, golds[rng.Next(golds.Count)]);
+            else if (r < 0.275) TryQueueSpot(pt, purples[rng.Next(purples.Count)]);
+        }
+
+        // 2. Spaceport High-Value / Red loose spots (136 spots):
+        //    ~30% spot activation rate (matches HighValueProportion=0.30):
+        //    1.8% Q6 Red (~2.4 expected loose Reds/raid), 7.0% Q5 Gold, 11.2% Q4 Purple, 10.0% Q3 Blue, 70.0% empty.
+        foreach (LootPointDef pt in lootRedPoints.OrderBy(_ => rng.Next()))
+        {
+            double r = rng.NextDouble();
+            if (r < 0.018) TryQueueSpot(pt, reds[rng.Next(reds.Count)]);
+            else if (r < 0.088) TryQueueSpot(pt, golds[rng.Next(golds.Count)]);
+            else if (r < 0.200) TryQueueSpot(pt, purples[rng.Next(purples.Count)]);
+            else if (r < 0.300) TryQueueSpot(pt, blues[rng.Next(blues.Count)]);
+        }
+
+        // 3. Big Safe spots (9 spots):
+        //    35% high-value activation (12% Q6 Red / 50% Q5 Gold / 38% Q4 Purple), 45% standard (25% Gold / 50% Purple / 25% Blue), 20% empty.
+        foreach (LootPointDef pt in lootSafePoints.OrderBy(_ => rng.Next()))
+        {
+            double r = rng.NextDouble();
+            if (r < 0.35)
+            {
+                double hr = rng.NextDouble();
+                if (hr < 0.12) TryQueueSpot(pt, reds[rng.Next(reds.Count)]);
+                else if (hr < 0.62) TryQueueSpot(pt, golds[rng.Next(golds.Count)]);
+                else TryQueueSpot(pt, purples[rng.Next(purples.Count)]);
+            }
+            else if (r < 0.80)
+            {
+                double sr = rng.NextDouble();
+                if (sr < 0.25) TryQueueSpot(pt, golds[rng.Next(golds.Count)]);
+                else if (sr < 0.75) TryQueueSpot(pt, purples[rng.Next(purples.Count)]);
+                else TryQueueSpot(pt, blues[rng.Next(blues.Count)]);
+            }
+        }
+
+        // 4. General Spaceport loose-loot spots (295 spots):
+        //    15% per-spot activation (~44 spots), weighted White 30% / Green 30% / Blue 22% / Purple 12% / Gold 5% / Red 1%.
+        foreach (LootPointDef pt in lootGeneralPoints.OrderBy(_ => rng.Next()))
+        {
+            if (pending.Count >= maxRaidLoose) break;
+            if (rng.NextDouble() >= 0.15) continue;
+            double r = rng.NextDouble();
+            if (r < 0.01) TryQueueSpot(pt, reds[rng.Next(reds.Count)]);
+            else if (r < 0.06) TryQueueSpot(pt, golds[rng.Next(golds.Count)]);
+            else if (r < 0.18) TryQueueSpot(pt, purples[rng.Next(purples.Count)]);
+            else if (r < 0.40) TryQueueSpot(pt, blues[rng.Next(blues.Count)]);
+            else if (r < 0.70) TryQueueSpot(pt, greens[rng.Next(greens.Count)]);
+            else TryQueueSpot(pt, whites[rng.Next(whites.Count)]);
+        }
 
         // Stagger spawns (2 props every 0.16s) to keep every netframe tiny (<4 KB) and prevent overflow!
         lootSpawnInProgress = true;
@@ -1829,8 +1871,14 @@ public sealed partial class ItemSpawner
 
     private void CmdRedCheck(CCSPlayerController? player, CommandInfo cmd)
     {
-        var reds = worldItems.Where(w => !w.PickedUp && w.Anchor.IsValid && w.Spec.Quality >= 6).ToList();
-        cmd.ReplyToCommand($"[RedLoot] Active world items={worldItems.Count}, Reds(Q6)={reds.Count}:");
+        var active = worldItems.Where(w => !w.PickedUp && w.Anchor.IsValid).ToList();
+        var reds = active.Where(w => w.Spec.Quality >= 6).ToList();
+        int q5 = active.Count(w => w.Spec.Quality == 5);
+        int q4 = active.Count(w => w.Spec.Quality == 4);
+        int q3 = active.Count(w => w.Spec.Quality == 3);
+        int q2 = active.Count(w => w.Spec.Quality == 2);
+        int q1 = active.Count(w => w.Spec.Quality <= 1);
+        cmd.ReplyToCommand($"[RedLoot] Active={active.Count} | Q6 Red={reds.Count}, Q5 Gold={q5}, Q4 Purple={q4}, Q3 Blue={q3}, Q2 Green={q2}, Q1 White={q1}:");
         foreach (var w in reds.Take(20))
         {
             Vector? p = w.Anchor.AbsOrigin;
@@ -1842,7 +1890,7 @@ public sealed partial class ItemSpawner
     {
         ResetWorldState();
         SpawnSpaceportRaidLoot();
-        cmd.ReplyToCommand("[RedLoot] Cleared and re-rolling Spaceport loose loot (HoA + 14 Reds + 8 Safes + 36 General).");
+        cmd.ReplyToCommand("[RedLoot] Re-rolling Spaceport loose loot with authentic RNG (HoA 1%/spot, Red 1.8%/spot, Safe 35% HV, General 15% active).");
     }
 
     // -------------------------------------------------------------------------

@@ -20,7 +20,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/Anim/props_collect_box_983__Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "tool_cabinet_b",
@@ -43,7 +44,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/collect_box_540/Anims/props_collect_box_540_Close.uasset"
-    }
+    },
+    "zOffset": 0.22
   },
   {
     "id": "wilderness_crate",
@@ -68,7 +70,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "ammo_crate",
@@ -92,7 +95,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Anims/props_collect_box_542_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "med_supply_pile",
@@ -114,7 +118,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Anims/props_collect_box_543_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "server_rack",
@@ -136,7 +141,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/Anims/props_collect_box_544_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "briefcase",
@@ -160,7 +166,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/Anims/props_collect_box_545_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "safe_code",
@@ -184,7 +191,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open_idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "safe_box",
@@ -208,7 +216,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_Open_idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_546/Ani/props_collect_box_546_close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "luxury_suitcase",
@@ -232,7 +241,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/Anims/props_collect_box_547_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "clothing",
@@ -256,7 +266,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_open_idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/Ani/props_collect_box_549_colse_idle.uasset"
-    }
+    },
+    "zOffset": 0.15
   },
   {
     "id": "plastic_crate",
@@ -279,7 +290,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Open_Idle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/Anims/props_collect_box_553_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "drawer_cabinet",
@@ -303,7 +315,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/Ani/props_collect_box_558B_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "computer_case",
@@ -325,7 +338,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/Anim/props_collect_box_559_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "aviation_crate",
@@ -350,7 +364,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/Ani/props_collect_box_657_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "laptop_bag",
@@ -373,7 +388,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_computerbag_923/Anims/props_collect_computerbag_923_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "express_box",
@@ -397,7 +413,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/Anim/props_collect_express_box_894_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "flight_case",
@@ -422,7 +439,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/Anim/props_collect_flightcase_924_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "operational_bag",
@@ -447,7 +465,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/Anim/props_collect_operationalbag_922_Close.uasset"
-    }
+    },
+    "zOffset": 0.09
   },
   {
     "id": "small_safe",
@@ -471,7 +490,8 @@
       "open": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/Collect/props_collect_SmallSafeBox_802/Anim/props_collect_SmallSafeBox_802_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "event_crate",
@@ -495,7 +515,8 @@
       "open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "medical_kit",
@@ -517,7 +538,8 @@
       "open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitOpen.uasset",
       "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitOpenIdle.uasset",
       "close": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/Anims/SM_Feature_MedicalKit_01_kitClose.uasset"
-    }
+    },
+    "zOffset": 0.0
   },
   {
     "id": "dumpster",
@@ -541,7 +563,8 @@
       "open": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/SceneObjects/Dupmster/Anims/SM_GEN_Construction_Dupmster_Close.uasset"
-    }
+    },
+    "zOffset": 0.19
   },
   {
     "id": "paper_box",
@@ -565,6 +588,507 @@
       "open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_Open.uasset",
       "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_OpenIdle.uasset",
       "close": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/Anims/SM_GEN_Feature_Carton_01_Close.uasset"
-    }
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "large_weapon_crate",
+    "name": "Large Weapon Crate",
+    "tier": "T1",
+    "gridW": 6,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "repair",
+      "tools",
+      "electronics",
+      "energy",
+      "treasure"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/props_collect_box_557_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/Anim/props_collect_box_557_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/Anim/props_collect_box_557_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/Anim/props_collect_box_557_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/Anim/props_collect_box_557_Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "bird_nest",
+    "name": "Bird Nest",
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "treasure",
+      "household",
+      "craft",
+      "keycard",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/SM_Feature_Nest_01_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/Ani/SM_Feature_Nest_01_ColseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/Ani/SM_Feature_Nest_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/Ani/SM_Feature_Nest_01_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/Ani/SM_Feature_Nest_01_ColseIdle.uasset"
+    },
+    "zOffset": 1.22
+  },
+  {
+    "id": "personal_locker",
+    "name": "Personal Locker",
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 6,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "household",
+      "intel",
+      "keycard",
+      "tools",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/props_container_Locker_797_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/Anim/props_container_Locker_797_Closeidle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/Anim/props_container_Locker_797_90Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/Anim/props_container_Locker_797_Openidle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/props_container_Locker_797/Anim/props_container_Locker_797_Close.uasset"
+    },
+    "zOffset": 0.85
+  },
+  {
+    "id": "travel_bag",
+    "name": "Travel / Climbing Bag",
+    "tier": "T2",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "household",
+      "food",
+      "medical",
+      "tools",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/SM_GEN_Feature_Day_Bag_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/Anims/SM_GEN_Feature_Day_Bag01Idel.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/Anims/SM_GEN_Feature_Day_Bag01Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/Anims/SM_GEN_Feature_Day_Bag01OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Day_Bag_01/Anims/SM_GEN_Feature_Day_Bag01Close.uasset"
+    },
+    "zOffset": 0.26
+  },
+  {
+    "id": "military_med_bag",
+    "name": "Military Med Bag",
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "medical",
+      "meds"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/SM_GEN_Feature_Medikit_little_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/Anims/SM_GEN_Feature_Medikit_little01Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/Anims/SM_GEN_Feature_Medikit_little01Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/Anims/SM_GEN_Feature_Medikit_little01OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Bag/SM_GEN_Feature_Medikit_little_01/Anims/SM_GEN_Feature_Medikit_little01Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "office_box",
+    "name": "Office Storage Box",
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "intel",
+      "electronics",
+      "household",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/props_collect_box_655_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/Anim/props_collect_box_655_ClosePose.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/Anim/props_collect_box_655_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/Anim/props_collect_box_655_OpenPose.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/props_collect_box_655/Anim/props_collect_box_655_close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "hacker_laptop",
+    "name": "Hacker Laptop",
+    "tier": "T1",
+    "gridW": 4,
+    "gridH": 3,
+    "searchTimePerItem": 0.8,
+    "categories": [
+      "electronics",
+      "intel",
+      "keycard"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/SM_Feature_NotebookComputer_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/Anims/SM_Feature_NotebookComputer_01_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/Anims/SM_Feature_NotebookComputer_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/Anims/SM_Feature_NotebookComputer_01_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/SM_Feature_NotebookComputer_01/Anims/SM_Feature_NotebookComputer_01_Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "trash_can",
+    "name": "Trash Can",
+    "tier": "T4",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.6,
+    "categories": [
+      "household",
+      "food",
+      "craft",
+      "tools"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/SM_Feature_TrashCan_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/Anims/SM_Feature_TrashCan_01_Close_Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/Anims/SM_Feature_TrashCan_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/Anims/SM_Feature_TrashCan_01_Open_Idle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/SM_Feature_TrashCan_01/Anims/SM_Feature_TrashCan_01_Close.uasset"
+    },
+    "zOffset": 9.04
+  },
+  {
+    "id": "suitcase",
+    "name": "Travel Suitcase",
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "household",
+      "craft",
+      "electronics",
+      "treasure"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/suitcase/SM_GEN_Furniture_suitcase_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/suitcase/Anims/SM_GEN_Furniture_suitcase01Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/suitcase/Anims/SM_GEN_Furniture_suitcase01Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/suitcase/Anims/SM_GEN_Furniture_suitcase01OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/suitcase/Anims/SM_GEN_Furniture_suitcase01Close.uasset"
+    },
+    "zOffset": 0.24
+  },
+  {
+    "id": "vending_machine",
+    "name": "Vending Machine",
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 5,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "food",
+      "household",
+      "energy"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/machine/SM_GEN_Feature_vending_machine01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/machine/Anims/SM_GEN_Feature_vending_machine01Idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/machine/Anims/SM_GEN_Feature_vending_machine01Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/machine/Anims/SM_GEN_Feature_vending_machine01OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/machine/Anims/SM_GEN_Feature_vending_machine01Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "fridge",
+    "name": "Fridge / Icebox",
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 5,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "food",
+      "medical",
+      "household"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Icebox/fridge.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Icebox/Anim/fridge_idle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Icebox/Anim/fridge_on.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Icebox/Anim/fridge_opened.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Icebox/Anim/fridge_off.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "toilet_stash",
+    "name": "Toilet Stash",
+    "tier": "T4",
+    "gridW": 3,
+    "gridH": 3,
+    "searchTimePerItem": 0.6,
+    "categories": [
+      "household",
+      "treasure",
+      "keycard",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/SM_GEN_Feature_Closestool_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/Anims/SM_GEN_Feature_Closestool_01_CloseIdel.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/Anims/SM_GEN_Feature_Closestool_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/Anims/SM_GEN_Feature_Closestool_01_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Closestool_01/Anims/SM_GEN_Feature_Closestool_01_Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "hanging_coat",
+    "name": "Hanging Jacket",
+    "tier": "T3",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "keycard",
+      "intel",
+      "household",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/props_collect_box_548_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/Anims/props_collect_box_548_USE.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/Anims/props_collect_box_548_USE.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/Anims/props_collect_box_548_USE.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/Anims/props_collect_box_548_USE.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "lab_coat",
+    "name": "Haavk Lab Coat",
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "keycard",
+      "intel",
+      "medical",
+      "electronics"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/props_collect_box_660_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/Ani/props_collect_box_660_3P_Anim.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/Ani/props_collect_box_660_3P_Anim.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/Ani/props_collect_box_660_3P_Anim.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/Ani/props_collect_box_660_3P_Anim.uasset"
+    },
+    "zOffset": 23.1
+  },
+  {
+    "id": "insulated_med_box",
+    "name": "Insulated Medical Box",
+    "tier": "T1",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "medical",
+      "meds"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Prop_Container_InsulatedMedicalBox_1468_3P_Skin.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Anim/Prop_Container_InsulatedMedicalBox_1468_CloesIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Anim/Prop_Container_InsulatedMedicalBox_1468_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Anim/Prop_Container_InsulatedMedicalBox_1468_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/container/Prop_Container_InsulatedMedicalBox_1468/Anim/Prop_Container_InsulatedMedicalBox_1468_CloesIdle.uasset"
+    },
+    "zOffset": 0.03
+  },
+  {
+    "id": "tactical_supply_box",
+    "name": "Tactical Supply Box",
+    "tier": "T1",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.75,
+    "categories": [
+      "treasure",
+      "electronics",
+      "repair",
+      "tools"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/props_Container_ArknightsSupplies_1246_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/container/props_Container_ArknightsSupplies_1246/Anim/props_Container_ArknightsSupplies_1246_Close.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "hazmat_suit",
+    "name": "Protection Suit",
+    "tier": "T2",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "medical",
+      "energy",
+      "keycard",
+      "intel"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Prop_Container_ProtectionSuit_1454_1P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Anim/Prop_Container_ProtectionSuit_1454_closeidle.uasset",
+      "open": "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Anim/Prop_Container_ProtectionSuit_1454_open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Anim/Prop_Container_ProtectionSuit_1454_openidle.uasset",
+      "close": "DeltaForce/Content/Models/Props/container/Prop_Container_ProtectionSuit_1454/Anim/Prop_Container_ProtectionSuit_1454_closeidle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "radioactive_crate",
+    "name": "Radioactive Crate",
+    "tier": "T1",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.8,
+    "categories": [
+      "energy",
+      "electronics",
+      "treasure"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Prop_Container_RadioactiveContainers_1455_1P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Ani/Prop_Container_RadioactiveContainers_1455_closeidle.uasset",
+      "open": "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Ani/Prop_Container_RadioactiveContainers_1455_open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Ani/Prop_Container_RadioactiveContainers_1455_openidle.uasset",
+      "close": "DeltaForce/Content/Models/Props/container/Prop_Container_RadioactiveContainers_1455/Ani/Prop_Container_RadioactiveContainers_1455_closeidle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "metal_crate",
+    "name": "Industrial Metal Crate",
+    "tier": "T2",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "tools",
+      "energy",
+      "craft",
+      "repair"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/Prop_Container_MetalBox_1517_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/ANI/Prop_Container_MetalBox_1517_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/ANI/Prop_Container_MetalBox_1517_OpenIdle.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/ANI/Prop_Container_MetalBox_1517_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Prop_Container_MetalBox_1517/ANI/Prop_Container_MetalBox_1517_CloseIdle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "heavy_backpack",
+    "name": "Heavy Tactical Pack",
+    "tier": "T2",
+    "gridW": 5,
+    "gridH": 5,
+    "searchTimePerItem": 0.7,
+    "categories": [
+      "medical",
+      "tools",
+      "electronics",
+      "energy",
+      "household"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/Prop_Container_NukesBackpack_1469_1P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/ANI/Prop_Container_NukesBackpack_1469_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/ANI/Prop_Container_NukesBackpack_1469_OpenIdle.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/ANI/Prop_Container_NukesBackpack_1469_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Prop_Container_NukesBackpack_1469/ANI/Prop_Container_NukesBackpack_1469_CloseIdle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "shielding_box",
+    "name": "Shielded Containment Box",
+    "tier": "T1",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.8,
+    "categories": [
+      "electronics",
+      "energy",
+      "treasure"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/Prop_Container_ShieldingBox_1524_1P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/ANI/Prop_Container_ShieldingBox_1524_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/ANI/Prop_Container_ShieldingBox_1524_OpenIdle.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/ANI/Prop_Container_ShieldingBox_1524_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Prop_Container_ShieldingBox_1524/ANI/Prop_Container_ShieldingBox_1524_CloseIdle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "waste_container",
+    "name": "Waste Container",
+    "tier": "T3",
+    "gridW": 5,
+    "gridH": 4,
+    "searchTimePerItem": 0.65,
+    "categories": [
+      "tools",
+      "energy",
+      "craft",
+      "household"
+    ],
+    "mesh": "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/Prop_Container_WasteContainer_1560_3P.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/ANI/Prop_Container_WasteContainer_1560_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/ANI/Prop_Container_WasteContainer_1560_Ani_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/ANI/Prop_Container_WasteContainer_1560_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/SceneObjects/Prop_Container_WasteContainer_1560/ANI/Prop_Container_WasteContainer_1560_CloseIdle.uasset"
+    },
+    "zOffset": 0.0
+  },
+  {
+    "id": "gold_coin_pile",
+    "name": "Gold Coin Pile",
+    "tier": "T0",
+    "gridW": 4,
+    "gridH": 4,
+    "searchTimePerItem": 0.8,
+    "categories": [
+      "treasure",
+      "craft"
+    ],
+    "mesh": "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/SM_Feature_Goldcoins_01.uasset",
+    "clips": {
+      "idle_closed": "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/Anim/SM_Feature_Goldcoins_01_CloseIdle.uasset",
+      "open": "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/Anim/SM_Feature_Goldcoins_01_Open.uasset",
+      "idle_open": "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/Anim/SM_Feature_Goldcoins_01_OpenIdle.uasset",
+      "close": "DeltaForce/Content/Models/Props/Collect/SM_Feature_Goldcoins_01/Anim/SM_Feature_Goldcoins_01_CloseIdle.uasset"
+    },
+    "zOffset": 0.56
   }
 ]

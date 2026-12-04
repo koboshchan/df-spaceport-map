@@ -310,5 +310,304 @@
       17.31
     ],
     "vmdl": "models/df_containers/paper_box/paper_box.vmdl"
+  },
+  "large_weapon_crate": {
+    "min": [
+      -15.65,
+      -23.04,
+      -0.0
+    ],
+    "max": [
+      15.12,
+      23.04,
+      34.28
+    ],
+    "vmdl": "models/df_containers/large_weapon_crate/large_weapon_crate.vmdl"
+  },
+  "bird_nest": {
+    "min": [
+      -12.45,
+      -12.7,
+      -1.22
+    ],
+    "max": [
+      14.18,
+      17.24,
+      10.41
+    ],
+    "vmdl": "models/df_containers/bird_nest/bird_nest.vmdl"
+  },
+  "personal_locker": {
+    "min": [
+      -16.83,
+      -15.72,
+      -0.85
+    ],
+    "max": [
+      17.47,
+      15.72,
+      89.87
+    ],
+    "vmdl": "models/df_containers/personal_locker/personal_locker.vmdl"
+  },
+  "travel_bag": {
+    "min": [
+      -4.13,
+      -1.81,
+      -0.26
+    ],
+    "max": [
+      3.71,
+      0.93,
+      6.27
+    ],
+    "vmdl": "models/df_containers/travel_bag/travel_bag.vmdl"
+  },
+  "military_med_bag": {
+    "min": [
+      -3.9,
+      -4.74,
+      0.01
+    ],
+    "max": [
+      4.08,
+      2.95,
+      2.75
+    ],
+    "vmdl": "models/df_containers/military_med_bag/military_med_bag.vmdl"
+  },
+  "office_box": {
+    "min": [
+      -7.04,
+      -6.16,
+      0.0
+    ],
+    "max": [
+      7.04,
+      6.16,
+      10.9
+    ],
+    "vmdl": "models/df_containers/office_box/office_box.vmdl"
+  },
+  "hacker_laptop": {
+    "min": [
+      -8.27,
+      -9.47,
+      -0.0
+    ],
+    "max": [
+      5.85,
+      9.47,
+      12.53
+    ],
+    "vmdl": "models/df_containers/hacker_laptop/hacker_laptop.vmdl"
+  },
+  "trash_can": {
+    "min": [
+      -7.21,
+      -6.93,
+      -9.04
+    ],
+    "max": [
+      7.21,
+      6.93,
+      9.05
+    ],
+    "vmdl": "models/df_containers/trash_can/trash_can.vmdl"
+  },
+  "suitcase": {
+    "min": [
+      -9.7,
+      -12.3,
+      -0.24
+    ],
+    "max": [
+      10.33,
+      12.3,
+      8.55
+    ],
+    "vmdl": "models/df_containers/suitcase/suitcase.vmdl"
+  },
+  "vending_machine": {
+    "min": [
+      -15.3,
+      -22.5,
+      -0.0
+    ],
+    "max": [
+      15.3,
+      22.5,
+      67.29
+    ],
+    "vmdl": "models/df_containers/vending_machine/vending_machine.vmdl"
+  },
+  "fridge": {
+    "min": [
+      -12.11,
+      -10.68,
+      0.01
+    ],
+    "max": [
+      33.72,
+      13.71,
+      66.27
+    ],
+    "vmdl": "models/df_containers/fridge/fridge.vmdl"
+  },
+  "toilet_stash": {
+    "min": [
+      -17.25,
+      -9.52,
+      -0.0
+    ],
+    "max": [
+      17.25,
+      9.52,
+      43.52
+    ],
+    "vmdl": "models/df_containers/toilet_stash/toilet_stash.vmdl"
+  },
+  "hanging_coat": {
+    "min": [
+      -2.14,
+      -9.38,
+      0.02
+    ],
+    "max": [
+      2.15,
+      9.32,
+      29.81
+    ],
+    "vmdl": "models/df_containers/hanging_coat/hanging_coat.vmdl"
+  },
+  "lab_coat": {
+    "min": [
+      -4.1,
+      -10.8,
+      -23.1
+    ],
+    "max": [
+      3.7,
+      10.66,
+      23.05
+    ],
+    "vmdl": "models/df_containers/lab_coat/lab_coat.vmdl"
+  },
+  "insulated_med_box": {
+    "min": [
+      -12.03,
+      -9.85,
+      -0.03
+    ],
+    "max": [
+      12.03,
+      9.7,
+      18.11
+    ],
+    "vmdl": "models/df_containers/insulated_med_box/insulated_med_box.vmdl"
+  },
+  "tactical_supply_box": {
+    "min": [
+      -5.36,
+      -10.86,
+      0.12
+    ],
+    "max": [
+      10.08,
+      10.86,
+      17.13
+    ],
+    "vmdl": "models/df_containers/tactical_supply_box/tactical_supply_box.vmdl"
+  },
+  "hazmat_suit": {
+    "min": [
+      -7.52,
+      -10.8,
+      0.12
+    ],
+    "max": [
+      11.24,
+      10.93,
+      64.75
+    ],
+    "vmdl": "models/df_containers/hazmat_suit/hazmat_suit.vmdl"
+  },
+  "radioactive_crate": {
+    "min": [
+      -26.5,
+      -33.38,
+      -0.0
+    ],
+    "max": [
+      26.19,
+      33.72,
+      48.49
+    ],
+    "vmdl": "models/df_containers/radioactive_crate/radioactive_crate.vmdl"
+  },
+  "metal_crate": {
+    "min": [
+      -34.85,
+      -25.51,
+      -0.0
+    ],
+    "max": [
+      6.05,
+      25.51,
+      41.85
+    ],
+    "vmdl": "models/df_containers/metal_crate/metal_crate.vmdl"
+  },
+  "heavy_backpack": {
+    "min": [
+      -13.44,
+      -9.62,
+      0.03
+    ],
+    "max": [
+      9.4,
+      9.62,
+      40.68
+    ],
+    "vmdl": "models/df_containers/heavy_backpack/heavy_backpack.vmdl"
+  },
+  "shielding_box": {
+    "min": [
+      -8.51,
+      -9.14,
+      0.01
+    ],
+    "max": [
+      8.51,
+      8.05,
+      23.51
+    ],
+    "vmdl": "models/df_containers/shielding_box/shielding_box.vmdl"
+  },
+  "waste_container": {
+    "min": [
+      -60.25,
+      -85.76,
+      0.05
+    ],
+    "max": [
+      60.25,
+      85.76,
+      119.54
+    ],
+    "vmdl": "models/df_containers/waste_container/waste_container.vmdl"
+  },
+  "gold_coin_pile": {
+    "min": [
+      -12.87,
+      -11.01,
+      -0.56
+    ],
+    "max": [
+      9.18,
+      11.9,
+      8.61
+    ],
+    "vmdl": "models/df_containers/gold_coin_pile/gold_coin_pile.vmdl"
   }
 }

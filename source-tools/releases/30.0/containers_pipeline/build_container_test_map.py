@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
-Build, compile, and pack the CS2 Delta Force Container & All-Tier Loot Test Map
-(df_container_test.vpk) AND patch df_spaceport_release30_0.vpk with the 24 animated
-containers, 351 White-Gold items, 352 2D icons, and Panorama Container Search UI.
+Build, compile, and pack the CS2 Delta Force Grand Container & All-Tier Item Exhibition Map
+(df_container_test.vpk) featuring:
+  - ALL 47 animated Delta Force containers (North/South facing rows with open/close anims & Search UI)
+  - ALL 550 unique compiled White (Q1) -> Red (Q6) 3D item models on labeled rarity-grouped pedestals
+  - Center interactive loose-loot showcase table (12 pickupable/droppable items, 2 per tier)
+AND patch df_spaceport_release30_0.vpk with all 47 animated containers + 351 White-Gold items + 352 icons.
 """
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import copy, hashlib, io, json, os, re, shutil, struct, subprocess, sys, uuid
 
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -17,6 +21,10 @@ SRV = Path(r"F:\dfcs\cs2-spaceport-private\latest-20261104")
 ATTEMPT6 = Path(r"F:\dfcs\df-door-glass-box-proof-20261110\attempt6")
 DOOR_DIR = Path(r"F:\dfcs\df-door-glass-test-20261201")
 SINGLE_G = Path(r"F:\dfcs\df-spaceport-single-20261201\game\single")
+ITEM_PHYS_G = Path(r"F:\dfcs\df-spaceport-single-20261201\item_phys_work\game\itemphys")
+RF_G = Path(r"F:\dfcs\df-spaceport-single-20261201\red_fix_work\game\redfix")
+RED_G = Path(r"F:\dfcs\df-red-reexport-20261201\game\kat")
+V270_G = Path(r"F:\dfcs\df-item-v270-assets-20261109\game\kat")
 SP30_VPK = Path(r"F:\dfcs\df-spaceport-single-20261201\out\df_spaceport_release30_0.vpk")
 CAT_DIR = Path(r"F:\dfcs\cs2-spaceport-private\itemspawner")
 
@@ -24,7 +32,7 @@ R = WORK / "map_build"
 A = R / "content/ctest"
 G = R / "game/ctest"
 NAME = "df_container_test"
-TOKEN = "df-container-test-20261204-v1"
+TOKEN = "df-container-test-20261204-v2-all550-47cnt"
 EXE = CS / "game/bin/win64/resourcecompiler.exe"
 S2V = OLD / "vrf/Source2Viewer-CLI.exe"
 PACK_REPLACE = Path(r"F:\dfcs\ui-pack-build12-20261201\pack-replace\bin\Release\net10.0\PackReplace.dll")
@@ -69,11 +77,47 @@ def make_box_vmdl(vmdl_path: Path, render_rel: str, phys_rel: str):
     tpl = tpl.replace("models/floor-render.obj", render_rel).replace("models/floor-box.obj", phys_rel)
     vmdl_path.write_text(tpl, encoding="utf-8")
 
+def fmt_val(v: int) -> str:
+    if v >= 1_000_000: return f"${v/1_000_000:.2f}M"
+    if v >= 1_000: return f"${v/1_000:.1f}K"
+    return f"${v}"
+
+def load_all_unique_items():
+    manifest = {r["id"]: r for r in json.loads((CAT_DIR / "manifest.json").read_text(encoding="utf-8"))}
+    vmdl_man = json.loads((CAT_DIR / "item-vmdl-manifest.json").read_text(encoding="utf-8"))["items"]
+    enriched = {r["id"]: r for r in json.loads((CAT_DIR / "items-catalog.json").read_text(encoding="utf-8"))}
+    receipt = set(json.loads((CAT_DIR / "verified-pack-receipt.json").read_text(encoding="utf-8"))["models"])
+
+    by_vmdl = {}
+    for vr in vmdl_man:
+        if vr.get("status") != "ready": continue
+        vp = vr.get("vmdlPath")
+        if not vp or vp not in receipt: continue
+        iid = vr["itemId"]
+        mrow = manifest.get(iid, {})
+        erow = enriched.get(iid, {})
+        q = int(mrow.get("quality", erow.get("quality", 1)))
+        if q < 1: q = 1
+        if q > 6: q = 6
+        nm = (erow.get("name_en") or mrow.get("name_localized") or vr.get("name") or iid).strip()
+        gw = int(erow.get("gridW", 1))
+        gh = int(erow.get("gridH", 1))
+        price = int(erow.get("price", 0))
+        is_key = iid.startswith("1505") or mrow.get("section") == "keycards"
+        cand = {"id": iid, "name": nm, "quality": q, "vmdl": vp, "gw": gw, "gh": gh, "price": price, "is_key": is_key}
+        # Prefer non-keycard / higher price / English-named representative per unique VMDL
+        if vp not in by_vmdl:
+            by_vmdl[vp] = cand
+        else:
+            prev = by_vmdl[vp]
+            if (prev["is_key"] and not is_key) or (prev["price"] < price and prev["is_key"] == is_key):
+                by_vmdl[vp] = cand
+    items = list(by_vmdl.values())
+    items.sort(key=lambda x: (x["quality"], x["is_key"], -x["price"], x["name"]))
+    return items
+
 def run():
     sys.path.insert(0, str(OLD))
-    from generate_vmap import parse, walk, cls
-    from srctools.dmx import Attribute, ValueType
-    from srctools.vpk import VPK
 
     for d in [G, A / "models", A / "maps", R / "logs", WORK / "out", R / "extracted_deps"]:
         d.mkdir(parents=True, exist_ok=True)
@@ -84,19 +128,23 @@ def run():
         p.mkdir(parents=True, exist_ok=True)
         env[k] = str(p)
 
-    # Junctions for fast zero-copy compile
+    # Junctions for fast zero-copy compile (including existing Red item models!)
     for jpath, target in [
         (R / "game/csgo", CS / "game/csgo"),
         (R / "game/core", CS / "game/core"),
         (R / "game/single_base", SINGLE_G),
+        (R / "game/itemphys_base", ITEM_PHYS_G),
+        (R / "game/rf_base", RF_G),
+        (R / "game/red_base", RED_G),
+        (R / "game/v270_base", V270_G),
     ]:
-        if not jpath.exists():
+        if not jpath.exists() and target.exists():
             subprocess.run(["cmd", "/c", "mklink", "/J", str(jpath), str(target)], check=True, capture_output=True)
 
     gi = (CS / "game/csgo/gameinfo.gi").read_text(encoding="utf-8")
     gi = gi.replace(
         "Game\tcsgo",
-        "Game\tctest\n\t\t\tGame\tsingle_base\n\t\t\tGame\tcsgo",
+        "Game\tctest\n\t\t\tGame\tsingle_base\n\t\t\tGame\titemphys_base\n\t\t\tGame\trf_base\n\t\t\tGame\tred_base\n\t\t\tGame\tv270_base\n\t\t\tGame\tcsgo",
     ).replace("Mod\t\tcsgo", "Mod\t\tctest")
     (G / "gameinfo.gi").write_text(gi, encoding="utf-8")
 
@@ -112,26 +160,107 @@ def run():
 def _compile_map(env, ordered, bounds):
     from generate_vmap import parse, walk, cls
     from srctools.dmx import Attribute, ValueType
-    # 1. Build clean gallery floor (top surface at Z = 0), center loose-item table (Z = 0..32), and low perimeter curb
-    print("Compiling gallery geometry (floor + showcase table)...", flush=True)
+    from srctools.vpk import VPK
+
+    items = load_all_unique_items()
+    print(f"Showcasing ALL {len(ordered)} animated containers + ALL {len(items)} unique White->Red 3D item models!", flush=True)
+
+    # Pre-resolve any Spaceport-only compiled item models to G so resourcecompiler finds all 550!
+    sp_vpk = VPK(SP30_VPK)
+    search_dirs = [SINGLE_G, ITEM_PHYS_G, RF_G, RED_G, V270_G]
+
+    def find_vmdl_c(vmdl_rel: str) -> Path:
+        k = vmdl_rel.lower().replace("\\", "/") + "_c"
+        for d in search_dirs:
+            p = d / k
+            if p.is_file():
+                return p
+        outp = G / k
+        if not outp.is_file() and k in sp_vpk:
+            outp.parent.mkdir(parents=True, exist_ok=True)
+            outp.write_bytes(sp_vpk[k].read())
+        return outp
+
+    def measure_z(vmdl_rel: str):
+        cp = find_vmdl_c(vmdl_rel)
+        if not cp.is_file():
+            return (vmdl_rel, 0.0, 12.0)
+        r = subprocess.run([str(S2V), "-i", str(cp), "--block", "MDAT"], capture_output=True, text=True)
+        m1 = re.search(r"m_vMinBounds\s*=\s*\[\s*([-\d.eE+]+),\s*([-\d.eE+]+),\s*([-\d.eE+]+)\s*\]", r.stdout)
+        m2 = re.search(r"m_vMaxBounds\s*=\s*\[\s*([-\d.eE+]+),\s*([-\d.eE+]+),\s*([-\d.eE+]+)\s*\]", r.stdout)
+        if m1 and m2:
+            return (vmdl_rel, float(m1.group(3)), float(m2.group(3)))
+        return (vmdl_rel, 0.0, 12.0)
+
+    print("Measuring exact MDAT Z bounds for all 550 item models...", flush=True)
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        z_bounds = {rel: (zmin, zmax) for rel, zmin, zmax in ex.map(measure_z, [it["vmdl"] for it in items])}
+
+    # Group items by rarity Q1..Q6 and compute exact museum row layout!
+    # Museum starts behind North container row at Y = 500, rows go toward +Y
+    cols_per_row = 28
+    dx_item = 112.0
+    dy_row = 128.0
+    start_x_item = -((cols_per_row - 1) * dx_item * 0.5)  # -1512 .. +1512
+
+    rarity_meta = {
+        1: ("WHITE // COMMON (Q1)",     "210 215 225 255"),
+        2: ("GREEN // UNCOMMON (Q2)",   "56 217 124 255"),
+        3: ("BLUE // RARE (Q3)",        "69 166 255 255"),
+        4: ("PURPLE // EPIC (Q4)",      "192 107 255 255"),
+        5: ("GOLD // LEGENDARY (Q5)",   "245 184 46 255"),
+        6: ("RED // MYTHIC (Q6)",       "255 84 80 255"),
+    }
+
+    museum_placements = []  # (item, x, y, z_item, z_lbl, color)
+    wing_banners = []       # (y, title, color)
+    pedestal_rows_y = []    # y centers for continuous display tables
+
+    cur_y = 520.0
+    for q in [1, 2, 3, 4, 5, 6]:
+        grp = [it for it in items if it["quality"] == q]
+        if not grp: continue
+        rtitle, rcolor = rarity_meta[q]
+        wing_banners.append((cur_y - 36.0, f"{rtitle}  —  {len(grp)} UNIQUE 3D MODELS", rcolor))
+        nrows = (len(grp) + cols_per_row - 1) // cols_per_row
+        for r_idx in range(nrows):
+            ry = cur_y + r_idx * dy_row
+            pedestal_rows_y.append(ry)
+            row_items = grp[r_idx * cols_per_row : (r_idx + 1) * cols_per_row]
+            for c_idx, it in enumerate(row_items):
+                x = round(start_x_item + c_idx * dx_item, 1)
+                zmin, zmax = z_bounds.get(it["vmdl"], (0.0, 12.0))
+                # Pedestal top is Z = 32 -> item sits flush at Z = 32 - zmin
+                item_z = round(32.0 - zmin, 2)
+                lbl_z = round(max(48.0, item_z + zmax + 12.0), 1)
+                museum_placements.append((it, x, ry, item_z, lbl_z, rcolor))
+        cur_y += nrows * dy_row + 84.0
+
+    max_y_floor = max(1200.0, cur_y + 180.0)
+    print(f"Museum layout: {len(pedestal_rows_y)} display rows across 6 rarity wings (Y=520..{cur_y:.0f})", flush=True)
+
+    # 1. Build floor, center interactive table, and single reusable museum pedestal strip model!
+    print("Compiling gallery geometry (floor + showcase table + museum shelf)...", flush=True)
     make_box_vmdl(A / "models/floor.vmdl", "models/floor-render.obj", "models/floor-box.obj")
-    write_cs2_box_obj(A / "models/floor-render.obj", -1250, 1250, -550, 550, -32, 0)
-    write_cs2_box_obj(A / "models/floor-box.obj",    -1250, 1250, -550, 550, -32, 0)
+    write_cs2_box_obj(A / "models/floor-render.obj", -1850, 1850, -560, max_y_floor, -32, 0)
+    write_cs2_box_obj(A / "models/floor-box.obj",    -1850, 1850, -560, max_y_floor, -32, 0)
 
     make_box_vmdl(A / "models/showcase_table.vmdl", "models/table-render.obj", "models/table-box.obj")
     write_cs2_box_obj(A / "models/table-render.obj", -380, 380, -30, 30, 0, 32)
     write_cs2_box_obj(A / "models/table-box.obj",    -380, 380, -30, 30, 0, 32)
 
-    for mname in ["floor.vmdl", "showcase_table.vmdl"]:
+    make_box_vmdl(A / "models/museum_shelf.vmdl", "models/shelf-render.obj", "models/shelf-box.obj")
+    write_cs2_box_obj(A / "models/shelf-render.obj", -1560, 1560, -24, 24, 0, 32)
+    write_cs2_box_obj(A / "models/shelf-box.obj",    -1560, 1560, -24, 24, 0, 32)
+
+    for mname in ["floor.vmdl", "showcase_table.vmdl", "museum_shelf.vmdl"]:
         rc = subprocess.run(
             [str(EXE), "-i", str(A / "models" / mname), "-game", str(G), "-nop4", "-fshallow", "-outroot", str(R / "game")],
             cwd=R, env=env, capture_output=True, text=True,
         )
         assert rc.returncode == 0, (mname, rc.stdout[-800:], rc.stderr[-800:])
 
-    # 2. (specs/bounds already loaded above)
-
-    # 3. Build VMAP from proven template
+    # 2. Build VMAP from proven template
     tpl_root = parse((OLD / "template.vmap").read_text(encoding="utf-8"))
     tpl_children = list(tpl_root["world"].val_elem["children"].iter_elem())
     proto = copy.deepcopy(next(e for e in tpl_children if cls(e) == "prop_static"))
@@ -177,23 +306,23 @@ def _compile_map(env, ordered, bounds):
 
     # Overhead worldtext banners
     ent(
-        "banner_north", "point_worldtext", None, [0, 260, 145],
+        "banner_north", "point_worldtext", None, [0, 260, 155],
         angles=[0, 0, 90],
-        message="DELTA FORCE ANIMATED CONTAINERS (24 TYPES) | Look & Press [E] to Search | !cclose all | !crefill | !cstats",
+        message=f"ALL {len(ordered)} DELTA FORCE ANIMATED CONTAINERS | Press [E] to Open & Search | !cclose all | !crefill | !cstats",
         enabled=1, fullbright=1, color="15 247 150 255",
-        world_units_per_pixel=0.16, font_size=28, font_name="Arial", justify_horizontal=1, reorient_mode=0,
+        world_units_per_pixel=0.18, font_size=30, font_name="Arial", justify_horizontal=1, reorient_mode=0,
     )
     ent(
-        "banner_table", "point_worldtext", None, [0, 0, 74],
+        "banner_table", "point_worldtext", None, [0, 0, 76],
         angles=[0, 0, 90],
-        message="ALL-TIER LOOSE LOOT (WHITE / GREEN / BLUE / PURPLE / GOLD / RED) | [E] Pick Up | [B] Bag | !spawnalltiers",
+        message=f"PICKABLE LOOSE ITEMS (WHITE->RED) | [E] Pick Up | [B] Bag | WALK NORTH -> ALL {len(items)} 3D ITEM MODELS MUSEUM",
         enabled=1, fullbright=1, color="245 184 46 255",
         world_units_per_pixel=0.14, font_size=24, font_name="Arial", justify_horizontal=1, reorient_mode=0,
     )
 
-    # Exact 24 container labels matching ContainerSystem.SpawnContainerTestGallery()!
+    # Exact 47 container labels matching ContainerSystem.SpawnContainerTestGallery()!
     half = (len(ordered) + 1) // 2
-    spacing = 148.0
+    spacing = 128.0
     start_x = -((half - 1) * spacing * 0.5)
     for i, cdef in enumerate(ordered):
         north = i < half
@@ -201,7 +330,8 @@ def _compile_map(env, ordered, bounds):
         x = round(start_x + col * spacing, 1)
         y = 220.0 if north else -220.0
         b = bounds.get(cdef["id"], {})
-        max_z = float(b.get("max", [0, 0, 48])[2])
+        zoff = float(cdef.get("zOffset", 0.0))
+        max_z = float(b.get("max", [0, 0, 48])[2]) + zoff
         lbl_z = round(max(44.0, max_z + 18.0), 1)
         lbl_ang = [0, 0, 90] if north else [0, 180, 90]
         tier = cdef["tier"]
@@ -215,11 +345,34 @@ def _compile_map(env, ordered, bounds):
         ent(
             f"clbl_{i:02d}_{cdef['id']}", "point_worldtext", None, [x, y, lbl_z],
             angles=lbl_ang, message=lbl, enabled=1, fullbright=1,
-            color=color, world_units_per_pixel=0.11,
-            font_size=22, font_name="Arial", justify_horizontal=1, reorient_mode=0,
+            color=color, world_units_per_pixel=0.10,
+            font_size=20, font_name="Arial", justify_horizontal=1, reorient_mode=0,
         )
 
-    # 8 CT + 8 T spawns along the spacious center aisle facing North/South rows
+    # Grand Item Museum: Pedestal strips + Rarity Wing Banners + ALL 550 unique 3D items (prop_static) + labels!
+    for r_idx, ry in enumerate(pedestal_rows_y):
+        ent(f"shelf_{r_idx:02d}", "prop_static", "models/museum_shelf.vmdl", [0, ry, 0], solid=6)
+
+    for w_idx, (by, btitle, bcol) in enumerate(wing_banners):
+        ent(
+            f"wing_{w_idx}", "point_worldtext", None, [0, by, 96],
+            angles=[0, 0, 90], message=btitle, enabled=1, fullbright=1,
+            color=bcol, world_units_per_pixel=0.22,
+            font_size=34, font_name="Arial", justify_horizontal=1, reorient_mode=0,
+        )
+
+    for idx, (it, x, y, item_z, lbl_z, rcolor) in enumerate(museum_placements):
+        ent(f"itm_{idx:03d}_{it['id']}", "prop_static", it["vmdl"], [x, y, item_z], angles=[0, 270, 0], solid=6)
+        safe_nm = "".join(ch for ch in it["name"] if 32 <= ord(ch) < 127)[:22].strip() or it["id"]
+        lbl = f"{safe_nm} | {it['gw']}x{it['gh']} | {fmt_val(it['price'])}"
+        ent(
+            f"ilbl_{idx:03d}", "point_worldtext", None, [x, y, lbl_z],
+            angles=[0, 0, 90], message=lbl, enabled=1, fullbright=1,
+            color=rcolor, world_units_per_pixel=0.09,
+            font_size=18, font_name="Arial", justify_horizontal=1, reorient_mode=0,
+        )
+
+    # 8 CT + 8 T spawns along the spacious center aisle facing North/South container rows
     for i, sx in enumerate([-520, -370, -220, -70, 70, 220, 370, 520]):
         ent(f"spawn_ct_{i}", "info_player_counterterrorist", None, [sx, -110, 8], angles=[0, 90, 0])
         ent(f"spawn_t_{i}",  "info_player_terrorist",        None, [sx,  110, 8], angles=[0, 270, 0])
@@ -231,7 +384,7 @@ def _compile_map(env, ordered, bounds):
     text = text.replace("encoding keyvalues2 1", "encoding keyvalues2 4")
     mp = A / "maps" / f"{NAME}.vmap"
     mp.write_text(text, encoding="utf-8")
-    print(f"Wrote {mp} ({mp.stat().st_size/1024:.1f} KB), compiling world...", flush=True)
+    print(f"Wrote {mp} ({mp.stat().st_size/1024:.1f} KB, {ent_count} entities), compiling world...", flush=True)
 
     rc = subprocess.run(
         [str(EXE), "-i", str(mp), "-game", str(G), "-nop4", "-fshallow",
@@ -244,7 +397,7 @@ def _compile_map(env, ordered, bounds):
 
 def _pack_all(ordered):
     from srctools.vpk import VPK
-    # 4. Build full recursive RERL dependency closure for BOTH df_container_test.vpk AND sp30 patch!
+
     base_vpk_path = G / "maps" / f"{NAME}.vpk"
     base_vpk = VPK(base_vpk_path)
     stock_vpk = VPK(CS / "game/csgo/pak01_dir.vpk")
@@ -253,8 +406,7 @@ def _pack_all(ordered):
     ext_cache = R / "extracted_deps"
 
     def resolve_dep(k: str):
-        # Always prefer freshly compiled assets under G and SINGLE_G first!
-        for d in (G, SINGLE_G):
+        for d in (G, SINGLE_G, ITEM_PHYS_G, RF_G, RED_G, V270_G):
             p = d / k
             if p.is_file():
                 return str(p)
@@ -266,10 +418,10 @@ def _pack_all(ordered):
             return str(outp)
         return None
 
-    # A) New assets we want packed into BOTH df_container_test.vpk AND df_spaceport_release30_0.vpk
+    # A) New assets packed into BOTH df_container_test.vpk AND df_spaceport_release30_0.vpk
     new_pack: dict[str, str] = {}
 
-    # 24 animated containers
+    # ALL 47 animated containers
     for cdef in ordered:
         vmdl_rel = cdef.get("vmdl") or f"models/df_containers/{cdef['id']}/{cdef['id']}.vmdl"
         k = vmdl_rel.lower().replace("\\", "/") + "_c"
@@ -301,22 +453,19 @@ def _pack_all(ordered):
         assert p.is_file(), f"Missing Panorama file: {p}"
         new_pack[rel] = str(p)
 
-    # Resolve recursive RERL deps for new_pack (materials + textures for containers & White-Gold items)
+    # Resolve recursive RERL deps for new_pack
     pending = list(new_pack.keys())
     seen = set()
     missing = []
     while pending:
         key = pending.pop()
-        if key in seen:
-            continue
+        if key in seen: continue
         seen.add(key)
         bdata = Path(new_pack[key]).read_bytes()
-        if not key.endswith("_c"):
-            continue
+        if not key.endswith("_c"): continue
         for ref in extract_rerl_refs(bdata):
             k = ref.lower().replace("\\", "/") + "_c"
-            if k in new_pack:
-                continue
+            if k in new_pack: continue
             p = resolve_dep(k)
             if p is not None:
                 new_pack[k] = p
@@ -328,10 +477,8 @@ def _pack_all(ordered):
     assert not missing, f"Missing new_pack dependencies ({len(missing)}): {missing[:10]}"
     print(f"New assets dependency closure PASSED: {len(new_pack)} files (0 missing!)", flush=True)
 
-    # B) Full pack for df_container_test.vpk = new_pack + all 199 existing Red/Keycard items + existing Panorama UI/icons
+    # B) Full pack for df_container_test.vpk = new_pack + all 199 existing Red/Keycard models + existing Panorama UI/icons
     ctest_extra = dict(new_pack)
-
-    # Add all receipt models (includes the 199 existing Red/Keycard models)
     receipt = json.loads((CAT_DIR / "verified-pack-receipt.json").read_text(encoding="utf-8"))
     for vmdl in receipt["models"]:
         k = vmdl.lower().replace("\\", "/") + "_c"
@@ -340,7 +487,6 @@ def _pack_all(ordered):
             assert p, f"Missing receipt item model: {k}"
             ctest_extra[k] = p
 
-    # Add all existing panorama/ files from Spaceport v30 (without overwriting our newer search/inv files!)
     for fname in sp_vpk.filenames():
         fl = fname.lower().replace("\\", "/")
         if fl.startswith("panorama/") and fl not in ctest_extra:
@@ -348,18 +494,15 @@ def _pack_all(ordered):
             if p:
                 ctest_extra[fl] = p
 
-    # Recursive RERL closure for ctest_extra + base_vpk
     pending = list(base_vpk.filenames()) + list(ctest_extra.keys())
     seen = set()
     missing = []
     while pending:
         key = pending.pop()
-        if key in seen:
-            continue
+        if key in seen: continue
         seen.add(key)
         bdata = Path(ctest_extra[key]).read_bytes() if key in ctest_extra else base_vpk[key].read()
-        if not key.endswith("_c"):
-            continue
+        if not key.endswith("_c"): continue
         for ref in extract_rerl_refs(bdata):
             k = ref.lower().replace("\\", "/") + "_c"
             if k in base_vpk:
@@ -389,7 +532,7 @@ def _pack_all(ordered):
     h_ctest = sha256_file(out_ctest)
     print(f"VERIFIED df_container_test.vpk: {out_ctest.stat().st_size/1048576:.2f} MiB, sha256={h_ctest[:16]}", flush=True)
 
-    # 6. Patch df_spaceport_release30_0.vpk with new_pack (fast, no vmap recompile!) & verify
+    # 6. Patch df_spaceport_release30_0.vpk with new_pack & verify
     sp_man = R / "SP30-PATCH-MANIFEST.json"
     sp_man.write_text(json.dumps(new_pack, indent=2), encoding="utf-8")
     out_sp30 = WORK / "out" / "df_spaceport_release30_0.vpk"
