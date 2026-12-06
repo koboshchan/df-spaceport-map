@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.5.7-nodrop-exposure";
+    public override string ModuleVersion => "1.5.8-strict-ssg-auth";
     public override string ModuleAuthor => "koboshchan";
     private bool pluginUnloaded;
 

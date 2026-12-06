@@ -2334,18 +2334,19 @@ public sealed partial class ItemSpawner
         RaidParticipant? partner = mySquad.FirstOrDefault(m => m.SteamId != me.SteamId);
         int readyCnt = humans.Count(h => raidPlayers.TryGetValue(h.SteamID, out var r) && r.LobbyReady);
 
-        // Priority 1: SSG Link Gate overlay + wallet status (enqueue FIRST so new players see it immediately!)
+        // Priority 1: SSG Link Gate overlay + wallet status (strict live SSG auth — local wallet disabled!)
         SsgLinkUiState lnk = GetSsgLinkState(viewer.SteamID);
-        SetCls(LobbyRootId, "NeedLink", lnk.ModalOpen);
-        SetCls(LobbyRootId, "LinkLive", IsSsgLiveConfigured);
-        SetCls(LobbyRootId, "LinkLocal", !IsSsgLiveConfigured);
-        SetCls(LobbyRootId, "SsgLinked", IsSsgLiveConfigured && lnk.IsLiveLinked);
+        bool ssgLinked = IsPlayerSsgLinked(viewer.SteamID);
+        SetCls(LobbyRootId, "NeedLink", !ssgLinked || lnk.ModalOpen);
+        SetCls(LobbyRootId, "LinkLive", true);
+        SetCls(LobbyRootId, "LinkLocal", false);
+        SetCls(LobbyRootId, "SsgLinked", ssgLinked);
         SetText("lnk_status", lnk.StatusText);
         SetText("lnk_sub", lnk.Subtitle);
         SetText("lnk_url", lnk.VerificationUri);
         SetText("lnk_code", lnk.UserCode);
         SetText("lnk_foot", lnk.FootNote);
-        SetText("lob_ssg_tag", IsSsgLiveConfigured ? (lnk.IsLiveLinked ? "LINKED" : "UNLINKED") : "LOCAL");
+        SetText("lob_ssg_tag", ssgLinked ? "LINKED" : (IsSsgLiveConfigured ? "UNLINKED" : "OFFLINE"));
         SetText("lob_ssg", $"${GetSsgBalance(viewer.SteamID):N0}");
 
         // Priority 2: Header & Ready button
