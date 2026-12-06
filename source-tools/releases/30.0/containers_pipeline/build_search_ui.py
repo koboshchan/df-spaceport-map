@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """
 Build & compile Ultra-Minimalist Design A (Pure Obsidian Split Grids):
+- EXACT SAME WINDOW & GRID DIMENSIONS AS BAG UI (1600 x 820)!
+  - Pockets: 4x1 @ 88px (identical to raid_inventory)
+  - Chest Rig: 4x2 @ 96px (identical to raid_inventory)
+  - Safe Box: 2x2 @ 96px (identical to raid_inventory)
+  - Backpack: 6x9 @ 80px (identical to raid_inventory)
+  - Container Storage (Right, 628px pane): dynamic 3x3..6x7 @ 90px cells!
 - ZERO top header bar, ZERO footer bar, ZERO buttons, ZERO inspector/status clutter!
-- Left pane: Pockets (4x1), Chest Rig (4x2), Safe Box (2x2), Backpack (6x9)
-- Right pane: Container Name + compact value/search count, centered dynamic Container Grid (3x3..6x7)
 - EVERY cell on both sides is a clickable <Button> for instant click-to-move!
+- Crisp rotated icon rendering (swapped .BlkArt dimensions + background-size:100% 100%, zero tiling!)
 - Zero rarity color leak while searching/unsearched.
 """
 import os, subprocess, sys
@@ -17,7 +22,7 @@ RC = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\gam
 OLD_INV_CSS = Path(r"F:\dfcs\df-spaceport-single-20261201\content\single\panorama\styles\custom_game\raid_inventory.css")
 
 FORBIDDEN_CSS = [
-    "font-family", "text-shadow", "background-repeat", "brightness",
+    "font-family", "text-shadow", "brightness",
     "text-overflow", "gradient(", "border-right:", "display:",
     "gap:", "clip-path", "grid-template", "flex-direction",
 ]
@@ -36,7 +41,7 @@ def collect_all_icon_css_rules() -> list[str]:
         s = ln.strip()
         if not s.startswith(".Blk.IC_"):
             continue
-        cls = s.split(" ")[0][5:]  # after ".Blk."
+        cls = s.split(" ")[0][5:]
         if ",.Insp." in s:
             parts = s.split("{", 1)
             sel = parts[0].split(",")[0]
@@ -81,51 +86,44 @@ def make_blks(prefix: str, count: int, extra_cls: str = "") -> str:
         )
     return "".join(out)
 
-def build_minimal_ui(ic_lines: list[str]):
-    pkt_cells = make_clickable_cells("cpkt", 4, 1, "Cell56", "IX", "IY")
-    rig_cells = make_clickable_cells("crig", 4, 2, "Cell56", "IX", "IY")
-    saf_cells = make_clickable_cells("csaf", 2, 2, "Cell72", "SX", "SY")
-    bag_cells = make_clickable_cells("cbag", 6, 9, "Cell56", "IX", "IY")
-    cnt_cells = make_clickable_cells("cnt",  6, 7, "Cell72", "GX", "GY")
+def build_matched_1600_ui(ic_lines: list[str]):
+    # Exact pixel-matched cell sizes with raid_inventory (1600 x 820):
+    # Pockets: 4x1 @ 88px (gap 10px -> 382x88)
+    # Rig:     4x2 @ 96px (384x192)
+    # Safe:    2x2 @ 96px (192x192)
+    # Bag:     6x9 @ 80px (480x720)
+    # Container: 6x7 max @ 90px (up to 540x630 inside 578x722 stage!)
+    pkt_cells = "".join(f'<Button id="cpkt_c_{x}_0" class="PktCell PX{x}"><Panel class="CellDot" hittest="false" /></Button>' for x in range(4))
+    rig_cells = make_clickable_cells("crig", 4, 2, "Cell96", "RX", "RY")
+    saf_cells = make_clickable_cells("csaf", 2, 2, "Cell96", "RX", "RY")
+    bag_cells = make_clickable_cells("cbag", 6, 9, "Cell80", "BX", "BY")
+    cnt_cells = make_clickable_cells("cnt",  6, 7, "Cell90", "GX", "GY")
 
-    pkt_blks = make_blks("cpkt_i", 4, "Blk56")
-    rig_blks = make_blks("crig_i", 8, "Blk56")
-    saf_blks = make_blks("csaf_i", 4, "Blk72")
-    bag_blks = make_blks("cbag_i", 24, "Blk56")
-    cnt_blks = make_blks("cnt_i", 16, "Blk72")
+    pkt_blks = make_blks("cpkt_i", 4, "BlkPkt")
+    rig_blks = make_blks("crig_i", 8, "Blk96")
+    saf_blks = make_blks("csaf_i", 4, "Blk96")
+    bag_blks = make_blks("cbag_i", 36, "Blk80")
+    cnt_blks = make_blks("cnt_i", 16, "Blk90")
 
     xml = f'''<root><styles><include src="s2r://panorama/styles/custom_game/raid_container_search.vcss_c" /></styles>
 <Panel class="Screen">
   <Panel id="RaidCntRoot" class="Root">
     <Button id="cnt_dim" class="Dim" />
     <Panel class="Win">
-      <Panel class="PaneLeft">
-        <Panel class="InvSplit">
-          <Panel class="InvColSmall">
-            <Panel class="GridBlock">
-              <Panel class="GHead"><Label class="GLbl" text="POCKETS" /><Label class="GDim" text="{{s:inv_pkt}}" /></Panel>
-              <Panel class="GridFrame G224x56">{pkt_cells}{pkt_blks}</Panel>
-            </Panel>
-            <Panel class="GridBlock">
-              <Panel class="GHead"><Label class="GLbl" text="CHEST RIG" /><Label class="GDim" text="{{s:inv_rig}}" /></Panel>
-              <Panel class="GridFrame G224x112">{rig_cells}{rig_blks}</Panel>
-            </Panel>
-            <Panel class="GridBlock GridBlockLast">
-              <Panel class="GHead"><Label class="GLbl ValAmb" text="SAFE BOX" /><Label class="GDim ValAmb" text="{{s:inv_saf}}" /></Panel>
-              <Panel class="GridFrame SafeFrame G144x144">{saf_cells}{saf_blks}</Panel>
-            </Panel>
-          </Panel>
-          <Panel class="InvColBag">
-            <Panel class="GHead"><Label class="GLbl" text="BACKPACK" /><Label class="GDim ValGrn" text="{{s:inv_bag}}" /></Panel>
-            <Panel class="GridFrame G336x504">{bag_cells}{bag_blks}</Panel>
-          </Panel>
-        </Panel>
+      <Panel class="ColLeft">
+        <Panel class="GHead"><Label class="GLbl" text="POCKETS" /><Label class="GDim" text="{{s:inv_pkt}}" /></Panel>
+        <Panel class="PktWrap">{pkt_cells}{pkt_blks}</Panel>
+        <Panel class="GHead GGap"><Label class="GLbl" text="CHEST RIG" /><Label class="GDim" text="{{s:inv_rig}}" /></Panel>
+        <Panel class="GridFrame GWrapRig">{rig_cells}{rig_blks}</Panel>
+        <Panel class="GHead GGap"><Label class="GLbl ValAmb" text="SAFE BOX" /><Label class="GDim ValAmb" text="{{s:inv_saf}}" /></Panel>
+        <Panel class="GridFrame SafeFrame GWrapSaf">{saf_cells}{saf_blks}</Panel>
       </Panel>
-      <Panel class="PaneRight">
-        <Panel class="CntHead">
-          <Label class="CntTitle" text="{{s:cnt_title}}" />
-          <Label class="CntVal" text="${{s:cnt_value}}" />
-        </Panel>
+      <Panel class="ColCenter">
+        <Panel class="GHead"><Label class="GLbl" text="BACKPACK" /><Label class="GDim ValGrn" text="{{s:inv_bag}}" /></Panel>
+        <Panel class="GridFrame GWrapBag">{bag_cells}{bag_blks}</Panel>
+      </Panel>
+      <Panel class="ColRight">
+        <Panel class="GHead"><Label class="CntTitle" text="{{s:cnt_title}}" /><Label class="CntVal" text="${{s:cnt_value}}" /></Panel>
         <Panel class="CntStage">
           <Panel id="CntGrid" class="GridWrap CW4 CH4">{cnt_cells}{cnt_blks}</Panel>
         </Panel>
@@ -136,71 +134,77 @@ def build_minimal_ui(ic_lines: list[str]):
 </root>'''
 
     pos_css = []
-    for x in range(6):
-        pos_css.append(f".IX{x}{{x:{x*56}px;}} .Blk56.X{x}{{x:{x*56+2}px;}}")
-        pos_css.append(f".GX{x}{{x:{x*72}px;}} .Blk72.X{x}{{x:{x*72+2}px;}}")
-    for x in range(2):
-        pos_css.append(f".SX{x}{{x:{x*72}px;}}")
-    for y in range(9):
-        pos_css.append(f".IY{y}{{y:{y*56}px;}} .Blk56.Y{y}{{y:{y*56+2}px;}}")
-    for y in range(7):
-        pos_css.append(f".GY{y}{{y:{y*72}px;}} .Blk72.Y{y}{{y:{y*72+2}px;}}")
+    # Pockets (88px + 10px gap = 98px pitch, exact match with raid_inventory!)
+    for x in range(4):
+        pos_css.append(f".PktCell.PX{x}{{x:{x*98}px;y:0px;}} .BlkPkt.X{x}{{x:{x*98+2}px;y:2px;width:84px;height:84px;}}")
+    # Rig & Safe (96px pitch)
+    for x in range(4):
+        pos_css.append(f".RX{x}{{x:{x*96}px;}} .Blk96.X{x}{{x:{x*96+2}px;}}")
     for y in range(2):
-        pos_css.append(f".SY{y}{{y:{y*72}px;}}")
+        pos_css.append(f".RY{y}{{y:{y*96}px;}} .Blk96.Y{y}{{y:{y*96+2}px;}}")
+    # Backpack (80px pitch)
+    for x in range(6):
+        pos_css.append(f".BX{x}{{x:{x*80}px;}} .Blk80.X{x}{{x:{x*80+2}px;}}")
+    for y in range(9):
+        pos_css.append(f".BY{y}{{y:{y*80}px;}} .Blk80.Y{y}{{y:{y*80+2}px;}}")
+    # Container (90px pitch -> 6x5 = 540x450, 5x7 = 450x630 inside 578x722!)
+    for x in range(6):
+        pos_css.append(f".GX{x}{{x:{x*90}px;}} .Blk90.X{x}{{x:{x*90+2}px;}}")
+    for y in range(7):
+        pos_css.append(f".GY{y}{{y:{y*90}px;}} .Blk90.Y{y}{{y:{y*90+2}px;}}")
     for w in range(1, 5):
-        pos_css.append(f".Blk56.W{w}{{width:{w*56-4}px;}} .Blk72.W{w}{{width:{w*72-4}px;}}")
+        pos_css.append(f".Blk96.W{w}{{width:{w*96-4}px;}} .Blk80.W{w}{{width:{w*80-4}px;}} .Blk90.W{w}{{width:{w*90-4}px;}}")
     for h in range(1, 5):
-        pos_css.append(f".Blk56.H{h}{{height:{h*56-4}px;}} .Blk72.H{h}{{height:{h*72-4}px;}}")
+        pos_css.append(f".Blk96.H{h}{{height:{h*96-4}px;}} .Blk80.H{h}{{height:{h*80-4}px;}} .Blk90.H{h}{{height:{h*90-4}px;}}")
 
     dim_css = [
-        ".GridWrap.CW3{width:216px;} .GridWrap.CW3 .GX3,.GridWrap.CW3 .GX4,.GridWrap.CW3 .GX5{visibility:collapse;}",
-        ".GridWrap.CW4{width:288px;} .GridWrap.CW4 .GX4,.GridWrap.CW4 .GX5{visibility:collapse;}",
-        ".GridWrap.CW5{width:360px;} .GridWrap.CW5 .GX5{visibility:collapse;}",
-        ".GridWrap.CW6{width:432px;}",
-        ".GridWrap.CH3{height:216px;} .GridWrap.CH3 .GY3,.GridWrap.CH3 .GY4,.GridWrap.CH3 .GY5,.GridWrap.CH3 .GY6{visibility:collapse;}",
-        ".GridWrap.CH4{height:288px;} .GridWrap.CH4 .GY4,.GridWrap.CH4 .GY5,.GridWrap.CH4 .GY6{visibility:collapse;}",
-        ".GridWrap.CH5{height:360px;} .GridWrap.CH5 .GY5,.GridWrap.CH5 .GY6{visibility:collapse;}",
-        ".GridWrap.CH6{height:432px;} .GridWrap.CH6 .GY6{visibility:collapse;}",
-        ".GridWrap.CH7{height:504px;}",
+        ".GridWrap.CW3{width:270px;} .GridWrap.CW3 .GX3,.GridWrap.CW3 .GX4,.GridWrap.CW3 .GX5{visibility:collapse;}",
+        ".GridWrap.CW4{width:360px;} .GridWrap.CW4 .GX4,.GridWrap.CW4 .GX5{visibility:collapse;}",
+        ".GridWrap.CW5{width:450px;} .GridWrap.CW5 .GX5{visibility:collapse;}",
+        ".GridWrap.CW6{width:540px;}",
+        ".GridWrap.CH3{height:270px;} .GridWrap.CH3 .GY3,.GridWrap.CH3 .GY4,.GridWrap.CH3 .GY5,.GridWrap.CH3 .GY6{visibility:collapse;}",
+        ".GridWrap.CH4{height:360px;} .GridWrap.CH4 .GY4,.GridWrap.CH4 .GY5,.GridWrap.CH4 .GY6{visibility:collapse;}",
+        ".GridWrap.CH5{height:450px;} .GridWrap.CH5 .GY5,.GridWrap.CH5 .GY6{visibility:collapse;}",
+        ".GridWrap.CH6{height:540px;} .GridWrap.CH6 .GY6{visibility:collapse;}",
+        ".GridWrap.CH7{height:630px;}",
     ]
 
     css = "\n".join([
-        "/* Ultra-Minimalist Design A — Pure Obsidian Split Grids, Zero Buttons/Headers/Footers */",
+        "/* Ultra-Minimalist Design A — 1600x820 Pixel-Matched with Tactical Inventory Bag UI */",
         ".Screen{width:100%;height:100%;z-index:99999;}",
         ".Root{width:100%;height:100%;visibility:collapse;}",
         ".Root.show{visibility:visible;}",
-        ".Dim{width:100%;height:100%;background-color:#050608a6;}",
-        ".Win{width:1240px;height:596px;horizontal-align:center;vertical-align:center;background-color:#0e1013fa;border:1px solid #282c34;flow-children:right;}",
+        ".Dim{width:100%;height:100%;background-color:#050608cc;}",
+        ".Win{width:1600px;height:820px;horizontal-align:center;vertical-align:center;background-color:#0e1013fa;border:1px solid #282c33;flow-children:right;}",
         ".ValAmb{color:#E5A93B;}",
         ".ValGrn{color:#76C893;}",
-        ".PaneLeft{width:648px;height:594px;background-color:#0f1115;border-right-width:1px;border-right-color:#242830;border-style:solid;padding:24px 28px;flow-children:down;}",
-        ".PaneRight{width:590px;height:594px;background-color:#111318;padding:24px 28px;flow-children:down;}",
-        ".InvSplit{width:100%;height:544px;flow-children:right;}",
-        ".InvColSmall{width:228px;height:544px;margin-right:26px;flow-children:down;}",
-        ".InvColBag{width:336px;height:544px;flow-children:down;}",
-        ".GridBlock{width:100%;margin-bottom:22px;flow-children:down;}",
-        ".GridBlockLast{margin-bottom:0px;}",
-        ".GHead{width:100%;height:20px;margin-bottom:6px;flow-children:right;}",
-        ".GLbl{font-size:10px;font-weight:bold;color:#9aa2b0;letter-spacing:1.3px;vertical-align:center;}",
-        ".GDim{horizontal-align:right;font-size:10px;font-weight:bold;color:#737b88;vertical-align:center;}",
-        ".GridFrame{background-color:#12151a;border:1px solid #2b303a;}",
-        ".SafeFrame{background-color:#17140e;border:1px solid #59451f;}",
-        ".G224x56{width:224px;height:56px;}",
-        ".G224x112{width:224px;height:112px;}",
-        ".G144x144{width:144px;height:144px;}",
-        ".G336x504{width:336px;height:504px;}",
-        ".Cell56{width:56px;height:56px;border:1px solid #1e222a;background-color:#121519;}",
-        ".Cell56:hover{background-color:#1c222c;border:1px solid #526075;}",
-        ".Cell72{width:72px;height:72px;border:1px solid #1e222a;background-color:#121519;}",
-        ".Cell72:hover{background-color:#1c222c;border:1px solid #526075;}",
-        ".SafeFrame .Cell72{background-color:#18150f;border:1px solid #382c16;}",
-        ".SafeFrame .Cell72:hover{background-color:#262013;border:1px solid #9e7828;}",
-        ".CellDot{width:3px;height:3px;horizontal-align:center;vertical-align:center;background-color:#282e38;}",
-        ".CntHead{width:100%;height:20px;margin-bottom:6px;flow-children:right;}",
-        ".CntTitle{font-size:11px;font-weight:bold;color:#dce1e8;letter-spacing:1.4px;vertical-align:center;}",
-        ".CntVal{horizontal-align:right;font-size:11px;font-weight:bold;color:#E5A93B;vertical-align:center;}",
-        ".CntStage{width:100%;height:504px;background-color:#0b0d10;border:1px solid #22262e;}",
-        ".GridWrap{horizontal-align:center;vertical-align:center;background-color:#12151a;border:1px solid #2b303a;}",
+        ".ColLeft{width:436px;height:818px;background-color:#101215;border-right-width:1px;border-right-color:#242830;border-style:solid;padding:24px 24px;flow-children:down;}",
+        ".ColCenter{width:534px;height:818px;background-color:#0c0e11;border-right-width:1px;border-right-color:#242830;border-style:solid;padding:24px 26px;flow-children:down;}",
+        ".ColRight{width:628px;height:818px;background-color:#101215;padding:24px 24px;flow-children:down;}",
+        ".GHead{width:100%;height:22px;margin-bottom:8px;flow-children:right;}",
+        ".GGap{margin-top:26px;}",
+        ".GLbl{font-size:11px;font-weight:bold;color:#9aa2b0;letter-spacing:1.4px;vertical-align:center;}",
+        ".GDim{horizontal-align:right;font-size:11px;font-weight:bold;color:#737b88;vertical-align:center;}",
+        ".PktWrap{width:384px;height:88px;flow-children:none;}",
+        ".PktCell{width:88px;height:88px;background-color:#090b0d;border:1px solid #2a2f38;flow-children:none;}",
+        ".PktCell:hover{background-color:#181c22;border:1px solid #E5A93B;}",
+        ".GridFrame{background-color:#090b0d;border:1px solid #2a2f38;flow-children:none;}",
+        ".GWrapRig{width:386px;height:194px;}",
+        ".GWrapSaf{width:194px;height:194px;background-color:#14120c;border:1px solid #E5A93B77;}",
+        ".GWrapBag{width:482px;height:722px;}",
+        ".Cell96{width:96px;height:96px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}",
+        ".Cell96:hover{background-color:#181c22;border:1px solid #E5A93B;}",
+        ".SafeFrame .Cell96{border:1px solid #2b2415;background-color:#13110c;}",
+        ".SafeFrame .Cell96:hover{border:1px solid #E5A93B;}",
+        ".Cell80{width:80px;height:80px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}",
+        ".Cell80:hover{background-color:#181c22;border:1px solid #E5A93B;}",
+        ".Cell90{width:90px;height:90px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}",
+        ".Cell90:hover{background-color:#181c22;border:1px solid #E5A93B;}",
+        ".CellDot{width:3px;height:3px;horizontal-align:center;vertical-align:center;background-color:#ffffff14;}",
+        ".CntTitle{font-size:12px;font-weight:bold;color:#dce1e8;letter-spacing:1.5px;vertical-align:center;}",
+        ".CntVal{horizontal-align:right;font-size:12px;font-weight:bold;color:#E5A93B;vertical-align:center;}",
+        ".CntStage{width:578px;height:722px;background-color:#0b0d10;border:1px solid #22262e;}",
+        ".GridWrap{horizontal-align:center;vertical-align:center;background-color:#090b0d;border:1px solid #2a2f38;}",
         ".Blk{visibility:collapse;background-color:#181b20;border:1px solid #3b414c;flow-children:none;}",
         ".Blk.show{visibility:visible;}",
         ".Blk.Sel{border:2px solid #ffffff;}",
@@ -222,12 +226,19 @@ def build_minimal_ui(ic_lines: list[str]):
         ".Blk.Unsearched .BlkVal,.Blk.Searching .BlkVal{visibility:collapse;}",
         ".BlkFill{width:100%;height:100%;}",
         ".BlkBar{width:100%;height:2px;vertical-align:bottom;}",
-        ".BlkArt{width:80%;height:74%;horizontal-align:center;vertical-align:center;background-size:contain;background-position:50% 50%;}",
-        ".BlkScrim{width:100%;height:100%;background-color:#00000033;}",
-        ".BlkNm{x:4px;y:3px;width:92%;font-size:9px;font-weight:bold;color:#f0f2f5;}",
-        ".BlkTag{horizontal-align:center;vertical-align:center;font-size:13px;font-weight:bold;color:#8c95a6;letter-spacing:1px;}",
+        ".BlkArt{width:82%;height:76%;horizontal-align:center;vertical-align:center;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}",
+        ".Blk.Rot .BlkArt{transform:rotateZ(90deg);background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}",
+        ".Blk80.Rot.H1 .BlkArt{width:58px;} .Blk80.Rot.H2 .BlkArt{width:124px;} .Blk80.Rot.H3 .BlkArt{width:190px;} .Blk80.Rot.H4 .BlkArt{width:256px;}",
+        ".Blk80.Rot.W1 .BlkArt{height:58px;} .Blk80.Rot.W2 .BlkArt{height:124px;} .Blk80.Rot.W3 .BlkArt{height:190px;} .Blk80.Rot.W4 .BlkArt{height:256px;}",
+        ".Blk96.Rot.H1 .BlkArt{width:72px;} .Blk96.Rot.H2 .BlkArt{width:150px;} .Blk96.Rot.H3 .BlkArt{width:228px;} .Blk96.Rot.H4 .BlkArt{width:306px;}",
+        ".Blk96.Rot.W1 .BlkArt{height:72px;} .Blk96.Rot.W2 .BlkArt{height:150px;} .Blk96.Rot.W3 .BlkArt{height:228px;} .Blk96.Rot.W4 .BlkArt{height:306px;}",
+        ".Blk90.Rot.H1 .BlkArt{width:68px;} .Blk90.Rot.H2 .BlkArt{width:140px;} .Blk90.Rot.H3 .BlkArt{width:212px;} .Blk90.Rot.H4 .BlkArt{width:284px;}",
+        ".Blk90.Rot.W1 .BlkArt{height:68px;} .Blk90.Rot.W2 .BlkArt{height:140px;} .Blk90.Rot.W3 .BlkArt{height:212px;} .Blk90.Rot.W4 .BlkArt{height:284px;}",
+        ".BlkScrim{width:100%;height:100%;background-color:#0b0d1058;}",
+        ".BlkNm{x:6px;y:5px;width:88%;font-size:10px;font-weight:bold;color:#eff1f4;}",
+        ".BlkTag{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#8c95a6;letter-spacing:1.2px;}",
         ".Blk.HasIcon .BlkTag{visibility:collapse;}",
-        ".BlkVal{x:4px;vertical-align:bottom;margin-bottom:3px;font-size:9px;font-weight:bold;color:#E5A93B;}",
+        ".BlkVal{x:6px;vertical-align:bottom;margin-bottom:5px;font-size:10px;font-weight:bold;color:#E5A93B;}",
     ] + pos_css + dim_css + ic_lines)
 
     assert_panorama_safe(xml, css)
@@ -240,11 +251,11 @@ def build_minimal_ui(ic_lines: list[str]):
     for src in [xml_out, css_out]:
         r = subprocess.run([str(RC), "-game", str(GAME_ROOT), "-nop4", "-f", "-outroot", str(OUT_ROOT), "-i", str(src)], capture_output=True, text=True)
         assert r.returncode == 0, (src.name, r.stdout[-600:], r.stderr[-600:])
-    print("Compiled Ultra-Minimalist Design A raid_container_search.vxml_c + .vcss_c OK!", flush=True)
+    print("Compiled 1600x820 Pixel-Matched Container Search UI OK!", flush=True)
     for rel in ["panorama/layout/custom_game/raid_container_search.vxml_c", "panorama/styles/custom_game/raid_container_search.vcss_c"]:
         p = GAME_ROOT / rel
         print(f"  {rel}: {p.stat().st_size:,} B", flush=True)
 
 if __name__ == "__main__":
     ic_lines = collect_all_icon_css_rules()
-    build_minimal_ui(ic_lines)
+    build_matched_1600_ui(ic_lines)

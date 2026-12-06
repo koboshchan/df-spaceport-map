@@ -910,9 +910,10 @@ public sealed partial class ItemSpawner : BasePlugin
             }
         }
 
-        // Drain throttled Inventory, Armory & Lobby HUD updates gently (2 calls / 3 ticks -> zero netchan overflow!)
-        if ((invRenderQueues.Count > 0 || shopRenderQueues.Count > 0 || lobbyRenderQueues.Count > 0) && (Server.TickCount % 3) == 0)
+        // Drain Inventory HUD fast (20 calls / tick every tick -> <0.1s full sync, zero dropped slots!)
+        if (invRenderQueues.Count > 0)
         {
+            const int MaxInvFastPerTick = 20;
             foreach (int slot in invRenderQueues.Keys.ToArray())
             {
                 if (!invRenderQueues.TryGetValue(slot, out Queue<Action>? q) || q.Count == 0)
@@ -921,7 +922,7 @@ public sealed partial class ItemSpawner : BasePlugin
                     continue;
                 }
                 int sent = 0;
-                while (sent < MaxInvCallsPerTick && q.Count > 0)
+                while (sent < MaxInvFastPerTick && q.Count > 0)
                 {
                     Action act = q.Dequeue();
                     try { act(); } catch { }
@@ -933,6 +934,10 @@ public sealed partial class ItemSpawner : BasePlugin
                     Log($"INV_DRAIN_DONE slot={slot}");
                 }
             }
+        }
+        // Drain Armory & Lobby HUD updates
+        if ((shopRenderQueues.Count > 0 || lobbyRenderQueues.Count > 0) && (Server.TickCount % 3) == 0)
+        {
             DrainArmoryRenderQueues();
             DrainLobbyRenderQueues();
         }
@@ -1408,10 +1413,9 @@ public sealed partial class ItemSpawner : BasePlugin
     {
         PlayerBlockInventory inv = GetInventory(player);
         HudDiffCache cache = GetHudCache(player.Slot);
-        if (!invRenderQueues.TryGetValue(player.Slot, out Queue<Action>? queue))
-        {
-            queue = invRenderQueues[player.Slot] = new Queue<Action>();
-        }
+        // Replace any stale un-sent queue cleanly; cache is ONLY updated inside execution so it always matches client state!
+        Queue<Action> queue = new();
+        invRenderQueues[player.Slot] = queue;
 
         nint hudHandle = hud.Handle;
         nint playerHandle = player.Handle;
@@ -1422,7 +1426,6 @@ public sealed partial class ItemSpawner : BasePlugin
         {
             if (cache.LastTexts.TryGetValue(k, out string? prev) && string.Equals(prev, v, StringComparison.Ordinal))
                 return;
-            cache.LastTexts[k] = v;
             string ck = k, cv = v;
             queue.Enqueue(() =>
             {
@@ -1430,6 +1433,7 @@ public sealed partial class ItemSpawner : BasePlugin
                     player.IsValid && player.EntityHandle.Raw == playerRaw)
                 {
                     NativeAPI.SetDialogVariableStringForPlayer(hudHandle, playerHandle, InventoryRootId, ck, cv);
+                    cache.LastTexts[ck] = cv;
                 }
             });
         }
@@ -1442,10 +1446,8 @@ public sealed partial class ItemSpawner : BasePlugin
             }
             else if (!val)
             {
-                cache.LastClasses[key] = false;
                 return;
             }
-            cache.LastClasses[key] = val;
             string cp = panel, cc = cls;
             bool cv = val;
             queue.Enqueue(() =>
@@ -1454,6 +1456,7 @@ public sealed partial class ItemSpawner : BasePlugin
                     player.IsValid && player.EntityHandle.Raw == playerRaw)
                 {
                     NativeAPI.SetHasClassForPlayer(hudHandle, playerHandle, cp, cc, cv);
+                    cache.LastClasses[(cp, cc)] = cv;
                 }
             });
         }
@@ -1476,18 +1479,46 @@ public sealed partial class ItemSpawner : BasePlugin
         SetText("med_ready", quickMeds > 0 ? $"{quickMeds} READY (POCKETS + BELT)" : "NONE IN POCKETS / BELT");
         SetText("ssg_balance", GetSsgBalance(player.SteamID).ToString("N0"));
 
+        void SetQualityExclusive(string panel, int activeQ)
+        {
+            for (int q = 1; q <= 6; q++)
+                if (q != activeQ) SetCls(panel, "Q" + q, false);
+            if (activeQ >= 1 && activeQ <= 6)
+                SetCls(panel, "Q" + activeQ, true);
+        }
+
         void SetIconCls(string panel, string? iconClass)
         {
             if (cache.AppliedIconClasses.TryGetValue(panel, out string? prev) && prev != iconClass)
             {
-                SetCls(panel, prev, false);
-                cache.AppliedIconClasses.Remove(panel);
+                string oldCls = prev;
+                queue.Enqueue(() =>
+                {
+                    if (invHud != null && invHud.IsValid && invHud.EntityHandle.Raw == hudRaw &&
+                        player.IsValid && player.EntityHandle.Raw == playerRaw)
+                    {
+                        NativeAPI.SetHasClassForPlayer(hudHandle, playerHandle, panel, oldCls, false);
+                        if (cache.AppliedIconClasses.TryGetValue(panel, out string? cur) && cur == oldCls)
+                            cache.AppliedIconClasses.Remove(panel);
+                    }
+                });
             }
             if (!string.IsNullOrEmpty(iconClass))
             {
-                SetCls(panel, iconClass, true);
+                if (!cache.AppliedIconClasses.TryGetValue(panel, out string? cur) || cur != iconClass)
+                {
+                    string newCls = iconClass;
+                    queue.Enqueue(() =>
+                    {
+                        if (invHud != null && invHud.IsValid && invHud.EntityHandle.Raw == hudRaw &&
+                            player.IsValid && player.EntityHandle.Raw == playerRaw)
+                        {
+                            NativeAPI.SetHasClassForPlayer(hudHandle, playerHandle, panel, newCls, true);
+                            cache.AppliedIconClasses[panel] = newCls;
+                        }
+                    });
+                }
                 SetCls(panel, "HasIcon", true);
-                cache.AppliedIconClasses[panel] = iconClass;
             }
             else
             {
@@ -1505,27 +1536,28 @@ public sealed partial class ItemSpawner : BasePlugin
                 {
                     GridItemInstance it = cont.Items[i];
                     int qCls = RarityStyle.ClampQualityClass(it.Spec.Quality);
-                    SetCls(pid, "show", true);
-                    SetCls(pid, "Sel", session.SelectedItemInstanceId == it.InstanceId);
-                    SetCls(pid, "Rot", it.W != it.Spec.GridW && it.H != it.Spec.GridH);
-                    SetIconCls(pid, it.Spec.IconClass);
                     for (int x = 0; x < cont.Cols; x++) SetCls(pid, "X" + x, it.X == x);
                     for (int y = 0; y < cont.Rows; y++) SetCls(pid, "Y" + y, it.Y == y);
                     for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, it.W == w);
                     for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, it.H == h);
-                    for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, qCls == q);
+                    SetCls(pid, "Rot", it.W != it.Spec.GridW && it.H != it.Spec.GridH);
+                    SetQualityExclusive(pid, qCls);
+                    SetIconCls(pid, it.Spec.IconClass);
 
                     SetText(pid + "_name", it.Spec.DisplayName);
                     SetText(pid + "_dim", $"{it.W}x{it.H}");
                     SetText(pid + "_tag", it.Spec.CategoryTag);
                     SetText(pid + "_val", RarityStyle.FormatCompactValue(it.Spec.Value));
                     SetText(pid + "_qty", "x" + it.Quantity);
+                    SetCls(pid, "Sel", session.SelectedItemInstanceId == it.InstanceId);
+                    SetCls(pid, "show", true);
                 }
                 else
                 {
                     SetCls(pid, "show", false);
                     SetCls(pid, "Sel", false);
                     SetCls(pid, "Rot", false);
+                    SetQualityExclusive(pid, 0);
                     SetIconCls(pid, null);
                 }
             }

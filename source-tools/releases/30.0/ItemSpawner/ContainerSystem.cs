@@ -1023,6 +1023,7 @@ public sealed partial class ItemSpawner
                     for (int y = 0; y < maxRows; y++) SetCls(pid, "Y" + y, gi.Y == y);
                     for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, gi.W == w);
                     for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, gi.H == h);
+                    SetCls(pid, "Rot", gi.W != gi.Spec.GridW);
                     SetQualityExclusive(pid, RarityStyle.ClampQualityClass(gi.Spec.Quality));
                     SetIconCls(pid, gi.Spec.IconClass);
                     SetText(pid + "_name", gi.Spec.DisplayName);
@@ -1043,7 +1044,7 @@ public sealed partial class ItemSpawner
         RenderInvGrid(inv.Pockets, "cpkt_i", 4, 4, 1);
         RenderInvGrid(inv.ChestRig, "crig_i", 8, 4, 2);
         RenderInvGrid(inv.SafeBox, "csaf_i", 4, 2, 2);
-        RenderInvGrid(inv.Backpack, "cbag_i", 24, 6, 9);
+        RenderInvGrid(inv.Backpack, "cbag_i", 36, 6, 9);
 
         // Set dynamic RIGHT container grid dimensions CW3..CW6 / CH3..CH7
         for (int cw = 3; cw <= 6; cw++) SetCls("CntGrid", "CW" + cw, inst.Def.GridW == cw);
@@ -1060,6 +1061,7 @@ public sealed partial class ItemSpawner
                 for (int y = 0; y < 7; y++) SetCls(pid, "Y" + y, it.Y == y);
                 for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, it.W == w);
                 for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, it.H == h);
+                SetCls(pid, "Rot", it.Revealed && it.W != it.Spec.GridW);
 
                 if (it.Revealed)
                 {
