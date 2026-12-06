@@ -595,6 +595,8 @@ public sealed partial class ItemSpawner
 
                 if (worldItems.Count == 0 && !lootSpawnInProgress)
                     SpawnSpaceportRaidLoot();
+                if (worldContainers.Count == 0 && !containerSpawnInProgress)
+                    SpawnSpaceportRaidContainers();
 
                 // Re-deliver gear & squad spawns if CS2 round-restarted within 18s of Deploy
                 if ((Server.CurrentTime - raidDeployedAt) <= 18.0f)
@@ -1291,6 +1293,11 @@ public sealed partial class ItemSpawner
             if (raidMatchId == deployMatch && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
                 SpawnSpaceportRaidLoot();
         });
+        AddTimer(4.0f, () =>
+        {
+            if (raidMatchId == deployMatch && (raidPhase == RaidPhase.Deploy || raidPhase == RaidPhase.Active))
+                SpawnSpaceportRaidContainers();
+        });
 
         Server.PrintToChatAll($"\x04[Spaceport Raid]\x01 Deploying squads to Spaceport! \x10{DeployFreezeDurationSec}s\x01 tactical freeze...");
         Log($"RAID_PHASE Deploy match={raidMatchId} squads={squadSpawns.Count} players={humans.Count}");
@@ -1890,7 +1897,8 @@ public sealed partial class ItemSpawner
     {
         ResetWorldState();
         SpawnSpaceportRaidLoot();
-        cmd.ReplyToCommand("[RedLoot] Re-rolling Spaceport loose loot with authentic RNG (HoA 1%/spot, Red 1.8%/spot, Safe 35% HV, General 15% active).");
+        if (IsDynamicBridgeMap()) SpawnSpaceportRaidContainers();
+        cmd.ReplyToCommand("[RedLoot] Re-rolling Spaceport loose loot + animated containers with authentic RNG.");
     }
 
     // -------------------------------------------------------------------------

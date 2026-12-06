@@ -76,6 +76,7 @@ public sealed partial class ItemSpawner
     private CCSCustomHudLayout? containerHud;
     private int nextWorldContainerId = 1;
     private bool containerAssetsPrecached;
+    private bool containerSpawnInProgress;
 
     private static bool IsContainerTestMap()
     {
@@ -218,7 +219,129 @@ public sealed partial class ItemSpawner
             {
                 SpawnContainerTestGallery();
             }
+            else if (IsDynamicBridgeMap())
+            {
+                SpawnSpaceportRaidContainers();
+            }
         });
+    }
+
+    private static string MapSpaceportLabelToContainerId(string label, Random rng)
+    {
+        return (label ?? "").Trim().ToLowerInvariant() switch
+        {
+            "c_safe" => rng.NextDouble() < 0.5 ? "safe_code" : "safe_box",
+            "c_small_safe" => "small_safe",
+            "c_flight_case" => "flight_case",
+            "c_briefcase" => "briefcase",
+            "c_server" => "server_rack",
+            "c_computer_case" => "computer_case",
+            "c_computer" or "item/notebook.prefab" => "hacker_laptop",
+            "c_large_weapon_crate" => "large_weapon_crate",
+            "c_weapon_crates" or "c_ammo_crate" => "ammo_crate",
+            "c_bird_nest" => "bird_nest",
+            "c_tool_cabinet" => rng.NextDouble() < 0.5 ? "tool_cabinet" : "tool_cabinet_b",
+            "c_military_med_kit" => "military_med_bag",
+            "c_pile_of_medical_supplies" => "med_supply_pile",
+            "c_locker" => "personal_locker",
+            "c_travel_bag" => "travel_bag",
+            "c_climbing_bag" => "operational_bag",
+            "c_hidden_stash" => "wilderness_crate",
+            "item/diannaobao.prefab" => "laptop_bag",
+            "c_premium_suitcase" => "luxury_suitcase",
+            "c_garbage_bin" => rng.NextDouble() < 0.5 ? "trash_can" : "dumpster",
+            "c_drawer" => "drawer_cabinet",
+            "c_piece_of_clothing" => rng.NextDouble() < 0.35 ? "lab_coat" : "clothing",
+            "c_courier_carton" => "express_box",
+            "c_storage_box" => "office_box",
+            "c_premium_storage_box" => rng.NextDouble() < 0.5 ? "aviation_crate" : "tactical_supply_box",
+            _ => "office_box",
+        };
+    }
+
+    private void SpawnSpaceportRaidContainers()
+    {
+        if (!IsDynamicBridgeMap() || !containerAssetsPrecached || containerDefs.Count == 0) return;
+        if (containerSpawnInProgress) return;
+
+        ClearWorldContainers();
+        Random rng = new();
+        var candidates = new List<(ContainerTypeDef Def, float X, float Y, float Z, int Priority)>();
+        var placedCoords = new List<(float X, float Y, float Z)>();
+
+        bool TooClose(float x, float y, float z)
+        {
+            foreach (var p in placedCoords)
+            {
+                float dx = p.X - x, dy = p.Y - y, dz = p.Z - z;
+                if (dx * dx + dy * dy + dz * dz < 42f * 42f) return true;
+            }
+            return false;
+        }
+
+        void Consider(LootPointDef pt, string fallbackLabel)
+        {
+            if (pt.Z < -400f || pt.Z > 2000f) return;
+            if (IsPointInsideBrokenBridgeGap(pt.X, pt.Y, pt.Z)) return;
+            if (TooClose(pt.X, pt.Y, pt.Z)) return;
+            string cid = MapSpaceportLabelToContainerId(string.IsNullOrWhiteSpace(pt.Label) ? fallbackLabel : pt.Label, rng);
+            if (!containerDefs.TryGetValue(cid, out var def))
+                def = containerDefs.Values.First();
+            int prio = def.Tier switch { "T0" => 0, "T1" => 1, "T2" => 2, "T3" => 3, _ => 4 };
+            candidates.Add((def, pt.X, pt.Y, pt.Z, prio));
+            placedCoords.Add((pt.X, pt.Y, pt.Z));
+        }
+
+        // Priority 1: All Spaceport Safes (T0)
+        foreach (var pt in lootSafePoints) Consider(pt, "c_safe");
+        // Priority 2: All 295 authentic Spaceport container locations
+        foreach (var pt in lootGeneralPoints) Consider(pt, pt.Label);
+
+        // Keep 100% of T0 & T1 containers, then randomly sample T2-T4 up to 140 total animated containers
+        const int maxSpaceportContainers = 140;
+        var chosen = candidates
+            .OrderBy(c => c.Priority <= 1 ? c.Priority : 2)
+            .ThenBy(_ => rng.Next())
+            .Take(maxSpaceportContainers)
+            .ToList();
+
+        Queue<(ContainerTypeDef Def, float X, float Y, float Z)> queue = new();
+        foreach (var c in chosen) queue.Enqueue((c.Def, c.X, c.Y, c.Z));
+
+        containerSpawnInProgress = true;
+        int curMatch = raidMatchId;
+        int spawned = 0;
+
+        void SpawnNextBatch()
+        {
+            if (!IsDynamicBridgeMap() || (raidMatchId != curMatch && raidPhase == RaidPhase.Lobby))
+            {
+                containerSpawnInProgress = false;
+                return;
+            }
+            int n = 0;
+            while (n < 4 && queue.Count > 0)
+            {
+                var item = queue.Dequeue();
+                float z = item.Z + 1f + Math.Max(0f, item.Def.ZOffset);
+                float yaw = (float)(rng.Next(0, 4) * 90);
+                if (SpawnWorldContainer(item.Def, new Vector(item.X, item.Y, z), new QAngle(0f, yaw, 0f)) != null)
+                    spawned++;
+                n++;
+            }
+            if (queue.Count > 0)
+            {
+                AddTimer(0.12f, SpawnNextBatch);
+            }
+            else
+            {
+                containerSpawnInProgress = false;
+                RefreshTransmitSplitCache();
+                Log($"SPACEPORT_CONTAINERS_SPAWNED count={spawned} totalCandidates={candidates.Count} map={Server.MapName}");
+            }
+        }
+
+        SpawnNextBatch();
     }
 
     private void SpawnContainerTestGallery()
