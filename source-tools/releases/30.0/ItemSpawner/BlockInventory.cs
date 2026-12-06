@@ -113,7 +113,7 @@ public sealed class PlayerBlockInventory
         Section: "consumables",
         GridW: 1,
         GridH: 1,
-        Value: 400,
+        Value: 180,
         WeightKg: 0.2f,
         CategoryTag: "MED",
         IconClass: "IC_med_injector");

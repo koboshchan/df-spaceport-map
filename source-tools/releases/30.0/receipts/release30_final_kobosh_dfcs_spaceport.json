@@ -1,0 +1,16 @@
+﻿{
+  "workshop_title": "kobosh_dfcs_spaceport",
+  "compiled_vpk": "df_spaceport_release30_0.vpk",
+  "bytes": 1764973602,
+  "mib": 1683.21,
+  "headroom_mib": 364.79,
+  "sha256": "E05FDE7AE3C48DACB0A688F96C9E4A02C4E53F63F3D8BA39802C6D7AECC57C26",
+  "vpk_verify": "Success",
+  "vis3_bytes": 4376704,
+  "world_physics_bytes": 211247176,
+  "dxbc_materials_compiled": 1412,
+  "ue4_physics_models_rebuilt": 1948,
+  "non_solid_decals_flipped": 1643,
+  "bridge_models_verified": "107/107",
+  "itemspawner_version": "1.5.7-nodrop-exposure"
+}

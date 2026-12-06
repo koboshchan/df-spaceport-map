@@ -1,0 +1,472 @@
+{
+  "total_vmdls_prepared": 1948,
+  "total_vmdl_c_compiled": 1948,
+  "failed_count": 0,
+  "mode_counts_all_rebuilt": {
+    "AGGGEOM": 516,
+    "LFC_MESH": 73,
+    "NXS_MESH": 1357,
+    "SAFETY_NXS_MESH": 2
+  },
+  "safety_overrides": [
+    {
+      "stem": "m_7e858303c1082f97",
+      "mesh_name": "SM_H_Building_FutureTech_HBlack_01_InterWall_04D",
+      "inst_solid": 0,
+      "vis_max_dim_cs2": 1705.56,
+      "agg_vol_ratio": 0.3681,
+      "nxs_tris": 386,
+      "lod0_tris": 1424
+    },
+    {
+      "stem": "m_f97d02e5d31c6666",
+      "mesh_name": "SM_H_Building_FutureTech_HLight_01_InterWall_04C",
+      "inst_solid": 1,
+      "vis_max_dim_cs2": 1777.56,
+      "agg_vol_ratio": 0.0005,
+      "nxs_tris": 160,
+      "lod0_tris": 725
+    }
+  ],
+  "parity_verification": {
+    "sample_count": 38,
+    "max_vis_transform_err_cs2": 0.00022,
+    "max_phys_compile_err_cs2": 0.33139,
+    "samples": [
+      {
+        "stem": "m_3bb17eab5c6f5a1c",
+        "mesh_name": "SM_I_WalkwaySystem_Terrace_256_01B",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_53a973025435cb2d",
+        "mesh_name": "SM_H_FutureTech_Furniture_Chair_05",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.0313
+      },
+      {
+        "stem": "m_821516a3f5474739",
+        "mesh_name": "SM_I_WalkwaySystem_Terrace_192_01B",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.0313
+      },
+      {
+        "stem": "m_50c6f0a3ce6b7ecb",
+        "mesh_name": "SM_RoadFacility_Road_AsphaltRoad_192_01",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 3e-05,
+        "phys_compile_err_cs2": 0.03128
+      },
+      {
+        "stem": "m_0cbfb7f1ba139c0c",
+        "mesh_name": "SM_Commercial_Lighting_EXIT_01",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_6e75edcbb6801005",
+        "mesh_name": "SM_H_FutureTech_Lighting_DecorativeLamp_05",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_840802dd0f74648e",
+        "mesh_name": "SM_M_Generic_WarningLamp_01",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03125
+      },
+      {
+        "stem": "m_f0793f81a1c2f68b",
+        "mesh_name": "SM_H_FutureTech_Furniture_Chair_08",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03128
+      },
+      {
+        "stem": "m_3e6b65a13d843dd1",
+        "mesh_name": "SM_I_WalkwaySystem_PaintingRailing_64xC90_01",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03128
+      },
+      {
+        "stem": "m_bf214cbc84281152",
+        "mesh_name": "SM_H_FutureTech_Furniture_Utility_Dustbin_01_B",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_c74f0ce69af870d5",
+        "mesh_name": "SM_H_FutureTech_Furniture_Fencing_01",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03125
+      },
+      {
+        "stem": "m_02a0425dfba7c6d8",
+        "mesh_name": "SM_H_Medium_Door_02_Frame_Light",
+        "final_mode": "NXS_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.0313
+      },
+      {
+        "stem": "m_f4a4cc9c62b1aa1d",
+        "mesh_name": "SM_H_Fence_SoundproofWall_03_Glass",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_66e6e741357cdc4d",
+        "mesh_name": "SM_H_Fence_SoundproofWall_03c_Glass",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 2e-05,
+        "phys_compile_err_cs2": 0.03127
+      },
+      {
+        "stem": "m_70d5c8d7f199d991",
+        "mesh_name": "SM_H_Government_Tide_Brick_04",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 2e-05,
+        "phys_compile_err_cs2": 0.0313
+      },
+      {
+        "stem": "m_3e0f04d39044035c",
+        "mesh_name": "SM_H_Building_FutureTech_HStairs_04_ExterWall_01C",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 9e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_5dd1748a0931c811",
+        "mesh_name": "SM_H_Building_FutureTech_HStairs_01C",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 7e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_6e584fd6951b6e19",
+        "mesh_name": "SM_H_Building_FutureTech_Dock_06g_Glass_02",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_917f18520d414d26",
+        "mesh_name": "SM_H_Building_FutureTech_HBoss_01_ExterWall_Light_02",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 0.0001,
+        "phys_compile_err_cs2": 0.03131
+      },
+      {
+        "stem": "m_4da4805422fe3e62",
+        "mesh_name": "SM_I_RoadFacility_Ground_R_01K",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 0.0001,
+        "phys_compile_err_cs2": 0.0313
+      },
+      {
+        "stem": "m_5a4e4eb459354f0e",
+        "mesh_name": "SM_H_Building_FutureTech_Dock_02",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_bcc27fb253aa0884",
+        "mesh_name": "SM_H_WalkwaySystem_MetalSupport_21B",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 0.0001,
+        "phys_compile_err_cs2": 0.03127
+      },
+      {
+        "stem": "m_96e791c2271b7c1a",
+        "mesh_name": "SM_H_Building_FutureTech_WaterWall_01",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 8e-05,
+        "phys_compile_err_cs2": 0.03129
+      },
+      {
+        "stem": "m_b1b85045124cd92d",
+        "mesh_name": "SM_I_RoadFacility_Ground_R_01O",
+        "final_mode": "LFC_MESH",
+        "vis_transform_err_cs2": 0.00022,
+        "phys_compile_err_cs2": 0.03128
+      },
+      {
+        "stem": "m_43e55e90981481c4",
+        "mesh_name": "SM_H_PipeLine_Ring_01",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.33139
+      },
+      {
+        "stem": "m_3fcc7f03dcddc780",
+        "mesh_name": "SM_H_PipeLine_Ring_03",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 0.25774
+      },
+      {
+        "stem": "m_91e331010df6aabf",
+        "mesh_name": "0",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 0.0,
+        "phys_compile_err_cs2": 0.0
+      },
+      {
+        "stem": "m_4a0cf52960d5f6a8",
+        "mesh_name": "SM_H_IceLand_Building_Industrial_TowerModule_02a",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 2e-05
+      },
+      {
+        "stem": "m_bc12c78ba0892086",
+        "mesh_name": "SM_H_FutureTech_Vehicle_DriverlessVans_04",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 4e-05
+      },
+      {
+        "stem": "m_9d06653403d3997c",
+        "mesh_name": "SM_H_FutureTech_Vehicle_DriverlessVans_01",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 4e-05
+      },
+      {
+        "stem": "m_908e0fc9cad3f32e",
+        "mesh_name": "SM_H_FutureTech_Lighting_StreetLamp_02_A",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 4e-05
+      },
+      {
+        "stem": "m_3e355e5cc936a4c2",
+        "mesh_name": "SM_H_Transport_Utility_Trademark_01",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 6e-05,
+        "phys_compile_err_cs2": 3e-05
+      },
+      {
+        "stem": "m_1698fa8f79fb40e1",
+        "mesh_name": "SM_H_FutureTech_Vehicle_DriverlessVans_01_Open",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 5e-05
+      },
+      {
+        "stem": "m_f2ef0cae242557fc",
+        "mesh_name": "SM_H_FutureTech_ISS_Engine_01",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 4e-05,
+        "phys_compile_err_cs2": 5e-05
+      },
+      {
+        "stem": "m_1bacc7b4ffac62f8",
+        "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01_Damage",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 5e-05
+      },
+      {
+        "stem": "m_085b9c386991ea38",
+        "mesh_name": "SM_Industrial_Mechanical_LiquidTank_01b",
+        "final_mode": "AGGGEOM",
+        "vis_transform_err_cs2": 5e-05,
+        "phys_compile_err_cs2": 4e-05
+      },
+      {
+        "stem": "m_f97d02e5d31c6666",
+        "mesh_name": "SM_H_Building_FutureTech_HLight_01_InterWall_04C",
+        "final_mode": "SAFETY_NXS_MESH",
+        "vis_transform_err_cs2": 0.00021,
+        "phys_compile_err_cs2": 0.03132
+      },
+      {
+        "stem": "m_7e858303c1082f97",
+        "mesh_name": "SM_H_Building_FutureTech_HBlack_01_InterWall_04D",
+        "final_mode": "SAFETY_NXS_MESH",
+        "vis_transform_err_cs2": 8e-05,
+        "phys_compile_err_cs2": 0.03128
+      }
+    ]
+  },
+  "vpk_size_comparison": {
+    "vpk_source": "F:\\dfcs\\df-containers-20261204\\out\\df_spaceport_release30_0.pre_lightmap4k.vpk",
+    "vpk_total_v24_m_models": 3742,
+    "vpk_rebuilt_models_count": 1332,
+    "vpk_rebuilt_before_bytes": 324007076,
+    "vpk_rebuilt_after_bytes": 225412900,
+    "vpk_rebuilt_saved_bytes": 98594176,
+    "vpk_rebuilt_saved_pct": 30.43,
+    "vpk_all_v24_m_before_bytes": 367937709,
+    "vpk_all_v24_m_after_bytes": 269343533,
+    "vpk_all_v24_m_saved_bytes": 98594176,
+    "vpk_all_v24_m_saved_pct": 26.8,
+    "by_mode": {
+      "AGGGEOM": {
+        "count": 88,
+        "before_bytes": 18730808,
+        "after_bytes": 10154792,
+        "saved_bytes": 8576016
+      },
+      "LFC_MESH": {
+        "count": 72,
+        "before_bytes": 9499304,
+        "after_bytes": 5515608,
+        "saved_bytes": 3983696
+      },
+      "NXS_MESH": {
+        "count": 1171,
+        "before_bytes": 295736019,
+        "after_bytes": 209715779,
+        "saved_bytes": 86020240
+      },
+      "SAFETY_NXS_MESH": {
+        "count": 1,
+        "before_bytes": 40945,
+        "after_bytes": 26721,
+        "saved_bytes": 14224
+      }
+    }
+  },
+  "all_rebuilt_vs_kat_size_comparison": {
+    "matched_count": 1733,
+    "before_bytes": 360377285,
+    "after_bytes": 240307381,
+    "saved_bytes": 120069904,
+    "saved_pct": 33.32
+  },
+  "top_15_vpk_savings": [
+    {
+      "stem": "m_ec586b8864b4926f",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_I_RoadFacility_Pipe_A_01",
+      "before_bytes": 2028273,
+      "after_bytes": 988289,
+      "saved_bytes": 1039984
+    },
+    {
+      "stem": "m_d301955894d29ea7",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_H_Industrial_ISS_Satellite_01",
+      "before_bytes": 2051985,
+      "after_bytes": 1098817,
+      "saved_bytes": 953168
+    },
+    {
+      "stem": "m_1bacc7b4ffac62f8",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01_Damage",
+      "before_bytes": 1612705,
+      "after_bytes": 762769,
+      "saved_bytes": 849936
+    },
+    {
+      "stem": "m_09ddbc31bd297ae6",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_H_Industrial_ISS_Rocket_02C_Ruin",
+      "before_bytes": 2036001,
+      "after_bytes": 1188721,
+      "saved_bytes": 847280
+    },
+    {
+      "stem": "m_f2ef0cae242557fc",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_H_FutureTech_ISS_Engine_01",
+      "before_bytes": 1280593,
+      "after_bytes": 594145,
+      "saved_bytes": 686448
+    },
+    {
+      "stem": "m_14aecb08a24778ec",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_H_Industrial_ISS_Rocket_01A_Ruin",
+      "before_bytes": 1850673,
+      "after_bytes": 1178257,
+      "saved_bytes": 672416
+    },
+    {
+      "stem": "m_76d77a2f45dbf637",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_H_Building_FutureTech_HLight_01_InterWall_04I",
+      "before_bytes": 1849729,
+      "after_bytes": 1193937,
+      "saved_bytes": 655792
+    },
+    {
+      "stem": "m_a7c8078097944fbc",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01_A",
+      "before_bytes": 1330561,
+      "after_bytes": 707505,
+      "saved_bytes": 623056
+    },
+    {
+      "stem": "m_a13c95d325f79bd3",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01_B",
+      "before_bytes": 1330561,
+      "after_bytes": 707505,
+      "saved_bytes": 623056
+    },
+    {
+      "stem": "m_5ee54a7fa624e626",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01_C",
+      "before_bytes": 1330561,
+      "after_bytes": 707505,
+      "saved_bytes": 623056
+    },
+    {
+      "stem": "m_d52d905e3a362f81",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_FutureTech_Vehicle_ConceptCar_01",
+      "before_bytes": 1330561,
+      "after_bytes": 707569,
+      "saved_bytes": 622992
+    },
+    {
+      "stem": "m_797ae0f0d0bd3763",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_I_RoadFacility_Ground_L_19",
+      "before_bytes": 1164961,
+      "after_bytes": 617921,
+      "saved_bytes": 547040
+    },
+    {
+      "stem": "m_c9e4fcde72a26eb3",
+      "mode": "AGGGEOM",
+      "mesh_name": "SM_H_Industrial_ISS_RocketTransporter_02F",
+      "before_bytes": 1187649,
+      "after_bytes": 642833,
+      "saved_bytes": 544816
+    },
+    {
+      "stem": "m_0c5f10a0bbe771d1",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_I_RoadFacility_Ground_C_02G",
+      "before_bytes": 1457105,
+      "after_bytes": 916513,
+      "saved_bytes": 540592
+    },
+    {
+      "stem": "m_582a25c1309a563e",
+      "mode": "NXS_MESH",
+      "mesh_name": "SM_I_RoadFacility_Pipe_T_06A",
+      "before_bytes": 1077905,
+      "after_bytes": 539857,
+      "saved_bytes": 538048
+    }
+  ]
+}

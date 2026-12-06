@@ -18,7 +18,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 public sealed partial class ItemSpawner : BasePlugin
 {
     public override string ModuleName => "ItemSpawner";
-    public override string ModuleVersion => "1.5.0-spaceport-containers";
+    public override string ModuleVersion => "1.5.7-nodrop-exposure";
     public override string ModuleAuthor => "koboshchan";
     private bool pluginUnloaded;
 
@@ -187,6 +187,7 @@ public sealed partial class ItemSpawner : BasePlugin
             OnRaidClientDisconnect(slot);
         });
         RegisterListener<Listeners.OnTick>(OnTick);
+        RegisterListener<Listeners.OnEntitySpawned>(OnWeaponEntitySpawned);
         RegisterListener<Listeners.OnCustomHudClicked>(OnInventoryHudClicked);
         RegisterListener<Listeners.CheckTransmit>(OnRaidCheckTransmit);
 
@@ -250,6 +251,7 @@ public sealed partial class ItemSpawner : BasePlugin
         AddCommandListener("autobuy", OnBlockNativeBuyCommand, HookMode.Pre);
         AddCommandListener("rebuy", OnBlockNativeBuyCommand, HookMode.Pre);
         AddCommandListener("buyrandom", OnBlockNativeBuyCommand, HookMode.Pre);
+        AddCommandListener("drop", OnBlockTacticalAndZeusDrop, HookMode.Pre);
 
         // Convenience aliases for RaidPrimary4211 native two-primary switching
         AddCommand("css_swap", "Swap between Primary 1 and Primary 2 (keybind: bind \"1\" \"css_raid_primary\")", (p, c) =>
@@ -277,10 +279,13 @@ public sealed partial class ItemSpawner : BasePlugin
         AddCommand("css_bag", "Open or close the Obsidian 6x9 tactical inventory", CmdToggleInventory);
         AddCommand("css_inventory", "Open or close the Obsidian 6x9 tactical inventory", CmdToggleInventory);
         AddCommand("css_buy", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
+        AddCommand("css_checkammo", "Inspect alive players weapon reserve ammo and physical mag limits", CmdCheckAmmo);
         AddCommand("css_armory", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
         AddCommand("css_shop", "Open or close the Obsidian Armory & Field Supply", CmdToggleArmory);
         AddCommand("css_med", "Add a MediShot to Pockets/Belt (synced to CS2 [X] key)", CmdGiveMediShot);
         AddCommand("css_invtest", "Toggle minimal A/B diagnostic Panorama HUD (zero icons, zero dialog vars)", CmdToggleInvLite);
+        AddCommand("css_dbgline", "Draw persistent networked debug beam: css_dbgline x1 y1 z1 x2 y2 z2 [r g b width]", CmdDebugLine);
+        AddCommand("css_dbgclear", "Clear all persistent debug beams", CmdDebugClear);
         AddCommand("css_close", "Close open Raid HUDs (in-raid / sandbox)", (p, _) =>
         {
             if (p != null && p.IsValid)
@@ -440,6 +445,7 @@ public sealed partial class ItemSpawner : BasePlugin
             manifest.AddResource("panorama/layout/custom_game/raid_lobby.vxml");
             manifest.AddResource("panorama/layout/custom_game/raid_inv_lite.vxml");
             manifest.AddResource("panorama/layout/custom_game/extracthud.vxml");
+            manifest.AddResource("lighting/postprocessing/basepostprocess_filmic.vpost");
             manifest.AddResource(ExtractLeverModel);
             PrecacheBridgeModels(manifest);
             PrecacheContainerAssets(manifest);
@@ -1639,6 +1645,58 @@ public sealed partial class ItemSpawner : BasePlugin
         var s when s.StartsWith("weapon_knife", StringComparison.Ordinal) || s == "weapon_bayonet" => "Tactical Knife",
         var other => other.Replace("weapon_", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant(),
     };
+
+    private readonly List<CBeam> debugBeams = new();
+
+    private void CmdDebugLine(CCSPlayerController? player, CommandInfo info)
+    {
+        if (info.ArgCount < 7)
+        {
+            info.ReplyToCommand("Usage: css_dbgline x1 y1 z1 x2 y2 z2 [r g b width]");
+            return;
+        }
+        if (!float.TryParse(info.GetArg(1), NumberStyles.Float, CultureInfo.InvariantCulture, out float x1) ||
+            !float.TryParse(info.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out float y1) ||
+            !float.TryParse(info.GetArg(3), NumberStyles.Float, CultureInfo.InvariantCulture, out float z1) ||
+            !float.TryParse(info.GetArg(4), NumberStyles.Float, CultureInfo.InvariantCulture, out float x2) ||
+            !float.TryParse(info.GetArg(5), NumberStyles.Float, CultureInfo.InvariantCulture, out float y2) ||
+            !float.TryParse(info.GetArg(6), NumberStyles.Float, CultureInfo.InvariantCulture, out float z2))
+        {
+            info.ReplyToCommand("Invalid coordinates.");
+            return;
+        }
+        int r = info.ArgCount >= 8 && int.TryParse(info.GetArg(7), out var rv) ? rv : 0;
+        int g = info.ArgCount >= 9 && int.TryParse(info.GetArg(8), out var gv) ? gv : 255;
+        int b = info.ArgCount >= 10 && int.TryParse(info.GetArg(9), out var bv) ? bv : 80;
+        float w = info.ArgCount >= 11 && float.TryParse(info.GetArg(10), NumberStyles.Float, CultureInfo.InvariantCulture, out var wv) ? wv : 3.0f;
+
+        var beam = Utilities.CreateEntityByName<CBeam>("beam");
+        if (beam == null || !beam.IsValid)
+        {
+            info.ReplyToCommand("Failed to create beam.");
+            return;
+        }
+        beam.Render = Color.FromArgb(255, Math.Clamp(r, 0, 255), Math.Clamp(g, 0, 255), Math.Clamp(b, 0, 255));
+        beam.Width = w;
+        beam.Teleport(new Vector(x1, y1, z1), new QAngle(0, 0, 0), new Vector(0, 0, 0));
+        beam.EndPos.X = x2;
+        beam.EndPos.Y = y2;
+        beam.EndPos.Z = z2;
+        beam.DispatchSpawn();
+        debugBeams.Add(beam);
+        info.ReplyToCommand($"[DbgLine] Spawned beam ({x1:F1},{y1:F1},{z1:F1}) -> ({x2:F1},{y2:F1},{z2:F1}) total={debugBeams.Count}");
+    }
+
+    private void CmdDebugClear(CCSPlayerController? player, CommandInfo info)
+    {
+        int removed = 0;
+        foreach (var b in debugBeams)
+        {
+            try { if (b != null && b.IsValid) { b.Remove(); removed++; } } catch { }
+        }
+        debugBeams.Clear();
+        info.ReplyToCommand($"[DbgLine] Cleared {removed} beams.");
+    }
 
     private static readonly ConcurrentQueue<string> logQueue = new();
     private static int logDrainRunning;

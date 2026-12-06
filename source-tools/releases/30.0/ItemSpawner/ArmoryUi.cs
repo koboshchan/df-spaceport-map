@@ -5,6 +5,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
+using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Utils;
 
 public sealed partial class ItemSpawner
@@ -20,46 +21,46 @@ public sealed partial class ItemSpawner
 
     private static readonly ArmoryItemDef[] ArmoryCatalog =
     {
-        // Rifles & Snipers
-        new("galilar", "Galil AR", "weapon_galilar", "primary", 1800, 35, 100),
-        new("famas", "FAMAS", "weapon_famas", "primary", 2050, 25, 100),
-        new("ak47", "AK-47", "weapon_ak47", "primary", 2700, 30, 150),
-        new("m4a1", "M4A4", "weapon_m4a1", "primary", 3100, 30, 150),
-        new("m4a1_silencer", "M4A1-S", "weapon_m4a1_silencer", "primary", 2900, 20, 150),
-        new("sg556", "SG 553", "weapon_sg556", "primary", 3000, 30, 150),
-        new("aug", "AUG", "weapon_aug", "primary", 3300, 30, 150),
-        new("ssg08", "SSG 08", "weapon_ssg08", "primary", 1700, 10, 100),
-        new("awp", "AWP", "weapon_awp", "primary", 4750, 5, 250),
-        new("g3sg1", "G3SG1", "weapon_g3sg1", "primary", 5000, 20, 250),
-        new("scar20", "SCAR-20", "weapon_scar20", "primary", 5000, 20, 250),
+        // Rifles & Snipers — Official DF base gun price (100:1 × 5), Mag = mag_size × avg(Purple,Gold)/100 (Red Q6 for AWP/G3SG1/SCAR-20)
+        new("galilar", "Galil AR", "weapon_galilar", "primary", 1530, 35, 318),
+        new("famas", "FAMAS", "weapon_famas", "primary", 1555, 25, 228),
+        new("ak47", "AK-47", "weapon_ak47", "primary", 3005, 30, 300),
+        new("m4a1", "M4A4", "weapon_m4a1", "primary", 3095, 30, 273),
+        new("m4a1_silencer", "M4A1-S", "weapon_m4a1_silencer", "primary", 3095, 20, 182),
+        new("sg556", "SG 553", "weapon_sg556", "primary", 1560, 30, 273),
+        new("aug", "AUG", "weapon_aug", "primary", 3055, 30, 273),
+        new("ssg08", "SSG 08", "weapon_ssg08", "primary", 3000, 10, 137),
+        new("awp", "AWP", "weapon_awp", "primary", 7420, 5, 1777),
+        new("g3sg1", "G3SG1", "weapon_g3sg1", "primary", 2700, 20, 1395),
+        new("scar20", "SCAR-20", "weapon_scar20", "primary", 5205, 20, 1395),
         // SMGs, Shotguns & Heavy
-        new("mac10", "MAC-10", "weapon_mac10", "primary", 1050, 30, 50),
-        new("mp9", "MP9", "weapon_mp9", "primary", 1250, 30, 60),
-        new("mp7", "MP7", "weapon_mp7", "primary", 1500, 30, 75),
-        new("mp5sd", "MP5-SD", "weapon_mp5sd", "primary", 1500, 30, 75),
-        new("ump45", "UMP-45", "weapon_ump45", "primary", 1200, 25, 60),
-        new("p90", "P90", "weapon_p90", "primary", 2350, 50, 120),
-        new("bizon", "PP-Bizon", "weapon_bizon", "primary", 1400, 64, 70),
-        new("nova", "Nova", "weapon_nova", "primary", 1050, 8, 50),
-        new("xm1014", "XM1014", "weapon_xm1014", "primary", 2000, 7, 100),
-        new("mag7", "MAG-7", "weapon_mag7", "primary", 1300, 5, 65),
-        new("sawedoff", "Sawed-Off", "weapon_sawedoff", "primary", 1100, 7, 55),
-        new("negev", "Negev", "weapon_negev", "primary", 1700, 150, 100),
-        new("m249", "M249", "weapon_m249", "primary", 5200, 100, 250),
+        new("mac10", "MAC-10", "weapon_mac10", "primary", 500, 30, 309),
+        new("mp9", "MP9", "weapon_mp9", "primary", 1520, 30, 275),
+        new("mp7", "MP7", "weapon_mp7", "primary", 5215, 30, 248),
+        new("mp5sd", "MP5-SD", "weapon_mp5sd", "primary", 1535, 30, 275),
+        new("ump45", "UMP-45", "weapon_ump45", "primary", 1525, 25, 257),
+        new("p90", "P90", "weapon_p90", "primary", 3050, 50, 458),
+        new("bizon", "PP-Bizon", "weapon_bizon", "primary", 505, 64, 586),
+        new("nova", "Nova", "weapon_nova", "primary", 200, 8, 64),
+        new("xm1014", "XM1014", "weapon_xm1014", "primary", 1065, 7, 56),
+        new("mag7", "MAG-7", "weapon_mag7", "primary", 1275, 5, 40),
+        new("sawedoff", "Sawed-Off", "weapon_sawedoff", "primary", 1275, 7, 56),
+        new("negev", "Negev", "weapon_negev", "primary", 5340, 150, 1365),
+        new("m249", "M249", "weapon_m249", "primary", 3045, 100, 910),
         // Pistols
-        new("glock", "Glock-18", "weapon_glock", "pistol", 200, 20, 25),
-        new("usp_silencer", "USP-S", "weapon_usp_silencer", "pistol", 200, 12, 25),
-        new("hkp2000", "P2000", "weapon_hkp2000", "pistol", 200, 13, 25),
-        new("p250", "P250", "weapon_p250", "pistol", 300, 13, 30),
-        new("fiveseven", "Five-SeveN", "weapon_fiveseven", "pistol", 500, 20, 40),
-        new("tec9", "Tec-9", "weapon_tec9", "pistol", 500, 18, 40),
-        new("cz75a", "CZ75-Auto", "weapon_cz75a", "pistol", 500, 12, 40),
-        new("deagle", "Desert Eagle", "weapon_deagle", "pistol", 700, 7, 100),
-        new("elite", "Dual Berettas", "weapon_elite", "pistol", 300, 30, 35),
-        new("revolver", "R8 Revolver", "weapon_revolver", "pistol", 600, 8, 80),
-        // CS2 Armor
-        new("kevlar", "Kevlar Vest", "item_kevlar", "armor", 650, 0, 0),
-        new("armor_helmet", "Kevlar + Helmet", "item_assaultsuit", "armor", 1000, 0, 0),
+        new("glock", "Glock-18", "weapon_glock", "pistol", 670, 20, 183),
+        new("usp_silencer", "USP-S", "weapon_usp_silencer", "pistol", 200, 12, 110),
+        new("hkp2000", "P2000", "weapon_hkp2000", "pistol", 200, 13, 119),
+        new("p250", "P250", "weapon_p250", "pistol", 200, 13, 119),
+        new("fiveseven", "Five-SeveN", "weapon_fiveseven", "pistol", 545, 20, 183),
+        new("tec9", "Tec-9", "weapon_tec9", "pistol", 545, 18, 165),
+        new("cz75a", "CZ75-Auto", "weapon_cz75a", "pistol", 545, 12, 110),
+        new("deagle", "Desert Eagle", "weapon_deagle", "pistol", 610, 7, 83),
+        new("elite", "Dual Berettas", "weapon_elite", "pistol", 610, 30, 275),
+        new("revolver", "R8 Revolver", "weapon_revolver", "pistol", 485, 8, 69),
+        // CS2 Armor (Official DF Q4 Vest + D6 Helmet at 100:1)
+        new("kevlar", "Kevlar Vest", "item_kevlar", "armor", 545, 0, 0),
+        new("armor_helmet", "Kevlar + Helmet", "item_assaultsuit", "armor", 920, 0, 0),
     };
 
     private static readonly Dictionary<string, ArmoryItemDef> ArmoryById =
@@ -70,8 +71,10 @@ public sealed partial class ItemSpawner
         "glock", "usp_silencer", "hkp2000", "p250", "fiveseven", "tec9",
     };
 
-    private const int MediShotUnitPrice = 400;
+    private const int MediShotUnitPrice = 180;
     private const int DefaultSsgStartBalance = 16000;
+    private const int ArmoryMaxBuyMags = 8;
+    private const int PhysicalMaxReserveMags = 9;
 
     private sealed class ArmoryCart
     {
@@ -513,11 +516,11 @@ public sealed partial class ItemSpawner
         switch (id)
         {
             case "sup_p1_m": cart.Pri1Mags = Math.Max(0, cart.Pri1Mags - 1); break;
-            case "sup_p1_p": cart.Pri1Mags = Math.Min(8, cart.Pri1Mags + 1); break;
+            case "sup_p1_p": cart.Pri1Mags = Math.Min(ArmoryMaxBuyMags, cart.Pri1Mags + 1); break;
             case "sup_p2_m": cart.Pri2Mags = Math.Max(0, cart.Pri2Mags - 1); break;
-            case "sup_p2_p": cart.Pri2Mags = Math.Min(8, cart.Pri2Mags + 1); break;
+            case "sup_p2_p": cart.Pri2Mags = Math.Min(ArmoryMaxBuyMags, cart.Pri2Mags + 1); break;
             case "sup_ps_m": cart.SidearmMags = Math.Max(0, cart.SidearmMags - 1); break;
-            case "sup_ps_p": cart.SidearmMags = Math.Min(8, cart.SidearmMags + 1); break;
+            case "sup_ps_p": cart.SidearmMags = Math.Min(ArmoryMaxBuyMags, cart.SidearmMags + 1); break;
             case "sup_med_m": cart.MediShots = Math.Max(0, cart.MediShots - 1); break;
             case "sup_med_p": cart.MediShots = Math.Min(6, cart.MediShots + 1); break;
             case "act_clear":
@@ -532,11 +535,11 @@ public sealed partial class ItemSpawner
                 cart.Message = "Cart cleared.";
                 break;
             case "act_maxammo":
-                if (cart.Primary1 != null) cart.Pri1Mags = 6;
-                if (cart.Primary2 != null) cart.Pri2Mags = 6;
-                if (cart.Sidearm != null) cart.SidearmMags = 5;
+                if (cart.Primary1 != null) cart.Pri1Mags = ArmoryMaxBuyMags;
+                if (cart.Primary2 != null) cart.Pri2Mags = ArmoryMaxBuyMags;
+                if (cart.Sidearm != null) cart.SidearmMags = ArmoryMaxBuyMags;
                 cart.MediShots = 4;
-                cart.Message = "Maxed spare magazines & 4 MediShots.";
+                cart.Message = $"Maxed spare magazines ({ArmoryMaxBuyMags}) & 4 MediShots.";
                 break;
             case "act_rebuy":
                 if (lastConfirmedCarts.TryGetValue(player.SteamID, out ArmoryCart? prev))
@@ -703,31 +706,44 @@ public sealed partial class ItemSpawner
             }
         }
 
-        // Deliver Weapons + Reserve Magazines (CS2 reserve counter is magazine count directly)
+        // Deliver Weapons + Reserve Magazines (physical cap = 9 mags, Armory buy cap = 8 mags)
         void DeliverWeapon(string? wid, int spareMags)
         {
             if (wid == null || !ArmoryById.TryGetValue(wid, out var def)) return;
             try
             {
                 player.GiveNamedItem(def.DesignerName);
-                int targetReserveMags = Math.Max(0, spareMags);
-                AddTimer(0.10f, () =>
+                int boughtMags = Math.Clamp(spareMags, 0, ArmoryMaxBuyMags);
+                void ApplyWeaponReserve()
                 {
                     if (!player.IsValid || !player.PawnIsAlive) return;
                     CPlayer_WeaponServices? ws = player.PlayerPawn.Value?.WeaponServices;
                     if (ws == null) return;
+                    CCSWeaponBase? best = null;
                     foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons)
                     {
                         if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
                         if (string.Equals(h.Value.DesignerName, def.DesignerName, StringComparison.OrdinalIgnoreCase))
                         {
-                            CCSWeaponBase w = h.Value.As<CCSWeaponBase>();
-                            w.ReserveAmmo[0] = targetReserveMags;
-                            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
-                            break;
+                            CCSWeaponBase candidate = h.Value.As<CCSWeaponBase>();
+                            if (best == null || candidate.Index > best.Index) best = candidate;
                         }
                     }
-                });
+                    if (best != null)
+                    {
+                        EnsureWeaponPhysicalMagLimit(best);
+                        CCSWeaponBaseVData? vdata = best.VData;
+                        bool asClips = vdata?.ReserveAmmoAsClips ?? true;
+                        int maxClip = Math.Max(1, vdata?.MaxClip1 > 0 ? vdata.MaxClip1 : def.MagSize);
+                        int physicalCap = asClips ? PhysicalMaxReserveMags : PhysicalMaxReserveMags * maxClip;
+                        int targetReserve = Math.Clamp(asClips ? boughtMags : boughtMags * maxClip, 0, physicalCap);
+                        best.ReserveAmmo[0] = targetReserve;
+                        Utilities.SetStateChanged(best, "CBasePlayerWeapon", "m_pReserveAmmo");
+                        Log($"SHOP_WEAPON_AMMO steam={player.SteamID} weapon={def.DesignerName} boughtMags={boughtMags} asClips={asClips} maxClip={maxClip} vdataMax={vdata?.PrimaryReserveAmmoMax} setReserve={best.ReserveAmmo[0]}");
+                    }
+                }
+                Server.NextFrame(ApplyWeaponReserve);
+                AddTimer(0.15f, ApplyWeaponReserve);
             }
             catch (Exception ex)
             {
@@ -889,5 +905,67 @@ public sealed partial class ItemSpawner
         SetText("sup_med_sub", $"POCKETS/BELT [X]  •  ${MediShotUnitPrice}/each");
         SetText("sup_med_qty", $"{cart.MediShots} QTY");
         SetText("sup_med_tot", $"${cart.MediShots * MediShotUnitPrice:N0}");
+    }
+
+    private void OnWeaponEntitySpawned(CEntityInstance entity)
+    {
+        if (entity == null || !entity.IsValid) return;
+        string dn = entity.DesignerName ?? "";
+        if (!dn.StartsWith("weapon_", StringComparison.OrdinalIgnoreCase)) return;
+
+        Server.NextFrame(() =>
+        {
+            if (entity == null || !entity.IsValid) return;
+            try
+            {
+                CCSWeaponBase w = entity.As<CCSWeaponBase>();
+                EnsureWeaponPhysicalMagLimit(w);
+            }
+            catch { }
+        });
+    }
+
+    private static void EnsureWeaponPhysicalMagLimit(CCSWeaponBase w)
+    {
+        if (w == null || !w.IsValid) return;
+        CCSWeaponBaseVData? vdata = w.VData;
+        if (vdata == null || vdata.MaxClip1 <= 0 || vdata.PrimaryReserveAmmoMax <= 0) return;
+
+        // Clip-based guns (m_bReserveAmmoAsClips == true): PrimaryReserveAmmoMax is in magazines -> 9.
+        // Tube-fed shotguns (Nova/XM1014/Sawed-Off, m_bReserveAmmoAsClips == false): shells -> 9 * MaxClip1.
+        int physicalCap = vdata.ReserveAmmoAsClips
+            ? PhysicalMaxReserveMags
+            : PhysicalMaxReserveMags * vdata.MaxClip1;
+
+        if (vdata.PrimaryReserveAmmoMax != physicalCap)
+        {
+            vdata.PrimaryReserveAmmoMax = physicalCap;
+        }
+        if (w.ReserveAmmo[0] > physicalCap)
+        {
+            w.ReserveAmmo[0] = physicalCap;
+            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
+        }
+    }
+
+    private void CmdCheckAmmo(CCSPlayerController? caller, CommandInfo info)
+    {
+        int found = 0;
+        foreach (CCSPlayerController p in Utilities.GetPlayers())
+        {
+            if (p == null || !p.IsValid || p.IsHLTV || !p.PawnIsAlive) continue;
+            CPlayer_WeaponServices? ws = p.PlayerPawn.Value?.WeaponServices;
+            if (ws == null) continue;
+            foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons)
+            {
+                if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
+                CCSWeaponBase w = h.Value.As<CCSWeaponBase>();
+                CCSWeaponBaseVData? vd = w.VData;
+                if (vd == null || vd.MaxClip1 <= 0) continue;
+                info.ReplyToCommand($"[Ammo] {p.PlayerName}: {w.DesignerName} clip={w.Clip1}/{vd.MaxClip1} reserve={w.ReserveAmmo[0]}/{vd.PrimaryReserveAmmoMax} asClips={vd.ReserveAmmoAsClips}");
+                found++;
+            }
+        }
+        if (found == 0) info.ReplyToCommand("[Ammo] No alive players with guns.");
     }
 }

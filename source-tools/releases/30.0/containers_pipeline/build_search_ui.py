@@ -99,11 +99,20 @@ def build_matched_1600_ui(ic_lines: list[str]):
     bag_cells = make_clickable_cells("cbag", 6, 9, "Cell80", "BX", "BY")
     cnt_cells = make_clickable_cells("cnt",  6, 7, "Cell90", "GX", "GY")
 
+    # Corpse container right-pane grids (Pockets 4x1 @ 58px, Chest Rig 4x2 @ 58px, Backpack 6x9 @ 60px)
+    dpkt_cells = make_clickable_cells("dpkt", 4, 1, "Cell58", "CX", "CY")
+    drig_cells = make_clickable_cells("drig", 4, 2, "Cell58", "CX", "CY")
+    dbag_cells = make_clickable_cells("dbag", 6, 9, "Cell60", "DX", "DY")
+
     pkt_blks = make_blks("cpkt_i", 4, "BlkPkt")
     rig_blks = make_blks("crig_i", 8, "Blk96")
     saf_blks = make_blks("csaf_i", 4, "Blk96")
     bag_blks = make_blks("cbag_i", 36, "Blk80")
     cnt_blks = make_blks("cnt_i", 16, "Blk90")
+
+    dpkt_blks = make_blks("dpkt_i", 4, "Blk58")
+    drig_blks = make_blks("drig_i", 8, "Blk58")
+    dbag_blks = make_blks("dbag_i", 36, "Blk60")
 
     xml = f'''<root><styles><include src="s2r://panorama/styles/custom_game/raid_container_search.vcss_c" /></styles>
 <Panel class="Screen">
@@ -126,6 +135,22 @@ def build_matched_1600_ui(ic_lines: list[str]):
         <Panel class="GHead"><Label class="CntTitle" text="{{s:cnt_title}}" /><Label class="CntVal" text="${{s:cnt_value}}" /></Panel>
         <Panel class="CntStage">
           <Panel id="CntGrid" class="GridWrap CW4 CH4">{cnt_cells}{cnt_blks}</Panel>
+        </Panel>
+        <Panel class="CorpseStage">
+          <Panel class="CorpseTopRow">
+            <Panel class="CorpseBox">
+              <Panel class="GHeadMini"><Label class="GLbl" text="POCKETS" /><Label class="GDim" text="{{s:corpse_pkt}}" /></Panel>
+              <Panel class="GridFrame GWrapDPkt">{dpkt_cells}{dpkt_blks}</Panel>
+            </Panel>
+            <Panel class="CorpseBox CorpseBoxGap">
+              <Panel class="GHeadMini"><Label class="GLbl" text="CHEST RIG" /><Label class="GDim" text="{{s:corpse_rig}}" /></Panel>
+              <Panel class="GridFrame GWrapDRig">{drig_cells}{drig_blks}</Panel>
+            </Panel>
+          </Panel>
+          <Panel class="CorpseBagBox">
+            <Panel class="GHeadMini GHeadBag"><Label class="GLbl" text="BACKPACK" /><Label class="GDim ValGrn" text="{{s:corpse_bag}}" /></Panel>
+            <Panel class="GridFrame GWrapDBag">{dbag_cells}{dbag_blks}</Panel>
+          </Panel>
         </Panel>
       </Panel>
     </Panel>
@@ -152,10 +177,26 @@ def build_matched_1600_ui(ic_lines: list[str]):
         pos_css.append(f".GX{x}{{x:{x*90}px;}} .Blk90.X{x}{{x:{x*90+2}px;}}")
     for y in range(7):
         pos_css.append(f".GY{y}{{y:{y*90}px;}} .Blk90.Y{y}{{y:{y*90+2}px;}}")
+    # Corpse Pockets & Chest Rig (58px pitch)
+    for x in range(4):
+        pos_css.append(f".CX{x}{{x:{x*58}px;}} .Blk58.X{x}{{x:{x*58+2}px;}}")
+    for y in range(2):
+        pos_css.append(f".CY{y}{{y:{y*58}px;}} .Blk58.Y{y}{{y:{y*58+2}px;}}")
+    # Corpse Backpack (60px pitch -> 6x9 = 360x540)
+    for x in range(6):
+        pos_css.append(f".DX{x}{{x:{x*60}px;}} .Blk60.X{x}{{x:{x*60+2}px;}}")
+    for y in range(9):
+        pos_css.append(f".DY{y}{{y:{y*60}px;}} .Blk60.Y{y}{{y:{y*60+2}px;}}")
     for w in range(1, 5):
-        pos_css.append(f".Blk96.W{w}{{width:{w*96-4}px;}} .Blk80.W{w}{{width:{w*80-4}px;}} .Blk90.W{w}{{width:{w*90-4}px;}}")
+        pos_css.append(
+            f".Blk96.W{w}{{width:{w*96-4}px;}} .Blk80.W{w}{{width:{w*80-4}px;}} "
+            f".Blk90.W{w}{{width:{w*90-4}px;}} .Blk58.W{w}{{width:{w*58-4}px;}} .Blk60.W{w}{{width:{w*60-4}px;}}"
+        )
     for h in range(1, 5):
-        pos_css.append(f".Blk96.H{h}{{height:{h*96-4}px;}} .Blk80.H{h}{{height:{h*80-4}px;}} .Blk90.H{h}{{height:{h*90-4}px;}}")
+        pos_css.append(
+            f".Blk96.H{h}{{height:{h*96-4}px;}} .Blk80.H{h}{{height:{h*80-4}px;}} "
+            f".Blk90.H{h}{{height:{h*90-4}px;}} .Blk58.H{h}{{height:{h*58-4}px;}} .Blk60.H{h}{{height:{h*60-4}px;}}"
+        )
 
     dim_css = [
         ".GridWrap.CW3{width:270px;} .GridWrap.CW3 .GX3,.GridWrap.CW3 .GX4,.GridWrap.CW3 .GX5{visibility:collapse;}",
@@ -204,6 +245,22 @@ def build_matched_1600_ui(ic_lines: list[str]):
         ".CntTitle{font-size:12px;font-weight:bold;color:#dce1e8;letter-spacing:1.5px;vertical-align:center;}",
         ".CntVal{horizontal-align:right;font-size:12px;font-weight:bold;color:#E5A93B;vertical-align:center;}",
         ".CntStage{width:578px;height:722px;background-color:#0b0d10;border:1px solid #22262e;}",
+        ".Root.CorpseMode .CntStage{visibility:collapse;}",
+        ".CorpseStage{width:578px;height:740px;background-color:#0b0d10;border:1px solid #22262e;padding:12px 16px;flow-children:down;visibility:collapse;}",
+        ".Root.CorpseMode .CorpseStage{visibility:visible;}",
+        ".CorpseTopRow{width:100%;height:142px;flow-children:right;}",
+        ".CorpseBox{width:236px;flow-children:down;}",
+        ".CorpseBoxGap{margin-left:28px;}",
+        ".CorpseBagBox{margin-top:8px;horizontal-align:center;flow-children:down;}",
+        ".GHeadMini{width:234px;height:18px;margin-bottom:4px;flow-children:right;}",
+        ".GHeadBag{width:362px;}",
+        ".GWrapDPkt{width:234px;height:60px;}",
+        ".GWrapDRig{width:234px;height:118px;}",
+        ".GWrapDBag{width:362px;height:542px;}",
+        ".Cell58{width:58px;height:58px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}",
+        ".Cell58:hover{background-color:#181c22;border:1px solid #E5A93B;}",
+        ".Cell60{width:60px;height:60px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}",
+        ".Cell60:hover{background-color:#181c22;border:1px solid #E5A93B;}",
         ".GridWrap{horizontal-align:center;vertical-align:center;background-color:#090b0d;border:1px solid #2a2f38;}",
         ".Blk{visibility:collapse;background-color:#181b20;border:1px solid #3b414c;flow-children:none;}",
         ".Blk.show{visibility:visible;}",
@@ -234,6 +291,12 @@ def build_matched_1600_ui(ic_lines: list[str]):
         ".Blk96.Rot.W1 .BlkArt{height:72px;} .Blk96.Rot.W2 .BlkArt{height:150px;} .Blk96.Rot.W3 .BlkArt{height:228px;} .Blk96.Rot.W4 .BlkArt{height:306px;}",
         ".Blk90.Rot.H1 .BlkArt{width:68px;} .Blk90.Rot.H2 .BlkArt{width:140px;} .Blk90.Rot.H3 .BlkArt{width:212px;} .Blk90.Rot.H4 .BlkArt{width:284px;}",
         ".Blk90.Rot.W1 .BlkArt{height:68px;} .Blk90.Rot.W2 .BlkArt{height:140px;} .Blk90.Rot.W3 .BlkArt{height:212px;} .Blk90.Rot.W4 .BlkArt{height:284px;}",
+        ".Blk58.Rot.H1 .BlkArt{width:42px;} .Blk58.Rot.H2 .BlkArt{width:92px;} .Blk58.Rot.H3 .BlkArt{width:142px;} .Blk58.Rot.H4 .BlkArt{width:192px;}",
+        ".Blk58.Rot.W1 .BlkArt{height:42px;} .Blk58.Rot.W2 .BlkArt{height:92px;} .Blk58.Rot.W3 .BlkArt{height:142px;} .Blk58.Rot.W4 .BlkArt{height:192px;}",
+        ".Blk60.Rot.H1 .BlkArt{width:44px;} .Blk60.Rot.H2 .BlkArt{width:96px;} .Blk60.Rot.H3 .BlkArt{width:148px;} .Blk60.Rot.H4 .BlkArt{width:200px;}",
+        ".Blk60.Rot.W1 .BlkArt{height:44px;} .Blk60.Rot.W2 .BlkArt{height:96px;} .Blk60.Rot.W3 .BlkArt{height:148px;} .Blk60.Rot.W4 .BlkArt{height:200px;}",
+        ".Blk58 .BlkNm,.Blk60 .BlkNm{font-size:9px;x:4px;y:3px;}",
+        ".Blk58 .BlkVal,.Blk60 .BlkVal{font-size:9px;x:4px;margin-bottom:3px;}",
         ".BlkScrim{width:100%;height:100%;background-color:#0b0d1058;}",
         ".BlkNm{x:6px;y:5px;width:88%;font-size:10px;font-weight:bold;color:#eff1f4;}",
         ".BlkTag{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#8c95a6;letter-spacing:1.2px;}",

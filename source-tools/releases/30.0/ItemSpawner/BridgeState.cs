@@ -40,6 +40,8 @@ public sealed partial class ItemSpawner
     private static bool IsDynamicBridgeMap()
     {
         string map = Server.MapName ?? "";
+        if (map.StartsWith("kobosh_dfcs_spaceport", StringComparison.OrdinalIgnoreCase))
+            return true;
         if (!map.StartsWith("df_spaceport_release", StringComparison.OrdinalIgnoreCase))
             return false;
         string rest = map.Substring("df_spaceport_release".Length);

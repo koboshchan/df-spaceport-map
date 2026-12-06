@@ -408,7 +408,9 @@ public sealed class ItemCatalog
             if (meta.WeightKg > 0f) kg = meta.WeightKg;
             iconClass = meta.IconClass;
         }
-        return new ItemSelection(entry.Id, entry.Name, displayName, asset.Model!, entry.Quality, entry.Section, w, h, val, kg, tag, iconClass);
+        // Official Delta Force Tekniq Alloy -> SSG conversion: 100 DF = 1 SSG
+        int ssgVal = Math.Max(1, (int)Math.Round(val / 100.0));
+        return new ItemSelection(entry.Id, entry.Name, displayName, asset.Model!, entry.Quality, entry.Section, w, h, ssgVal, kg, tag, iconClass);
     }
 
     private static (int W, int H, int Value, float Weight, string Tag) ComputeItemSpec(CatalogEntry entry, string name)
@@ -507,7 +509,7 @@ public sealed class ItemPackingProof
     }
 
     public bool Covers(string map, string model) =>
-        (map == Map || map.StartsWith("df_spaceport_", StringComparison.OrdinalIgnoreCase) || map.StartsWith("df_container_test", StringComparison.OrdinalIgnoreCase)) && models.Contains(model);
+        (map == Map || map.StartsWith("df_spaceport_", StringComparison.OrdinalIgnoreCase) || map.StartsWith("kobosh_dfcs_spaceport", StringComparison.OrdinalIgnoreCase) || map.StartsWith("df_container_test", StringComparison.OrdinalIgnoreCase)) && models.Contains(model);
 
     public IReadOnlyCollection<string> Models => models;
 

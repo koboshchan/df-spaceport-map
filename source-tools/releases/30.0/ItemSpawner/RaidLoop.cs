@@ -210,6 +210,7 @@ public sealed partial class ItemSpawner
         AddCommand("css_extractnow", "Complete active extraction countdown immediately", CmdExtractNow);
         AddCommand("css_raidreset", "Reset raid cleanly back to Spectator Lobby", CmdRaidReset);
         AddCommand("css_raidloop", "Toggle auto raid loop: !raidloop on|off", CmdToggleRaidLoop);
+        AddCommand("css_exposure", "Adjust Spaceport HDR exposure live: !exposure <min> <max> (default 0.52 0.80)", CmdSetExposure);
 
         AddTimer(1.0f, OnRaidLoopOneSecondTick, TimerFlags.REPEAT);
     }
@@ -230,6 +231,8 @@ public sealed partial class ItemSpawner
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
         CloseAllExtractHuds(destroyHud: true);
+        spaceportExposureVol = null;
+        spaceportTonemapCtrl = null;
         pendingMapResetToLobby = false;
         raidPlayers.Clear();
         activeRaidLoadouts.Clear();
@@ -265,6 +268,7 @@ public sealed partial class ItemSpawner
         AddTimer(1.5f, () =>
         {
             ApplySpaceportRaidCvars();
+            ApplySpaceportExposure(spaceportMinExposure, spaceportMaxExposure);
             DisableIndoorWaterTriggers();
             RefreshTransmitSplitCache();
             try
@@ -296,6 +300,8 @@ public sealed partial class ItemSpawner
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
         CloseAllExtractHuds(destroyHud: true);
+        spaceportExposureVol = null;
+        spaceportTonemapCtrl = null;
         pendingMapResetToLobby = false;
         raidPlayers.Clear();
         activeRaidLoadouts.Clear();
@@ -324,14 +330,174 @@ public sealed partial class ItemSpawner
             "sv_infinite_ammo 2;");
     }
 
+    private float spaceportMinExposure = 0.62f;
+    private float spaceportMaxExposure = 0.62f;
+    private CPostProcessingVolume? spaceportExposureVol;
+    private CTonemapController2? spaceportTonemapCtrl;
+
+    private void BindSpaceportExposureToPlayer(CCSPlayerController player)
+    {
+        if (player == null || !player.IsValid || player.IsBot || player.IsHLTV) return;
+        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
+        CPlayer_CameraServices? cam = pawn?.CameraServices;
+        if (pawn == null || !pawn.IsValid || cam == null) return;
+
+        try
+        {
+            if (spaceportTonemapCtrl != null && spaceportTonemapCtrl.IsValid)
+            {
+                cam.TonemapController.Raw = spaceportTonemapCtrl.EntityHandle.Raw;
+                Utilities.SetStateChanged(pawn, "CBasePlayerPawn", "m_pCameraServices");
+            }
+        }
+        catch { }
+    }
+
+    private void ApplySpaceportExposure(float minExp, float maxExp)
+    {
+        spaceportMinExposure = Math.Clamp(minExp, 0.15f, 3.0f);
+        spaceportMaxExposure = Math.Clamp(Math.Max(maxExp, spaceportMinExposure), 0.15f, 4.0f);
+        float minLog = MathF.Log2(spaceportMinExposure);
+        float maxLog = MathF.Log2(spaceportMaxExposure);
+        try
+        {
+            // 1. Master CPostProcessingVolume with real filmic .vpost + linear AND log2 exposure limits
+            CPostProcessingVolume? vol = spaceportExposureVol;
+            if (vol == null || !vol.IsValid)
+            {
+                vol = Utilities.FindAllEntitiesByDesignerName<CPostProcessingVolume>("post_processing_volume")
+                    .FirstOrDefault(v => v != null && v.IsValid && v.Master);
+            }
+            if (vol == null || !vol.IsValid)
+            {
+                vol = Utilities.CreateEntityByName<CPostProcessingVolume>("post_processing_volume");
+                if (vol != null)
+                {
+                    CEntityKeyValues kv = new();
+                    kv.SetString("targetname", "df_master_ppv");
+                    kv.SetString("postprocessing", "lighting/postprocessing/basepostprocess_filmic.vpost");
+                    kv.SetBool("master", true);
+                    kv.SetBool("enableexposure", true);
+                    kv.SetFloat("minexposure", spaceportMinExposure);
+                    kv.SetFloat("maxexposure", spaceportMaxExposure);
+                    kv.SetFloat("exposurespeedup", 1.0f);
+                    kv.SetFloat("exposurespeeddown", 1.0f);
+                    kv.SetFloat("fadetime", 0.5f);
+                    kv.SetInt("spawnflags", 4097);
+                    kv.SetBool("startdisabled", false);
+                    vol.DispatchSpawn(kv);
+                }
+            }
+            if (vol != null && vol.IsValid)
+            {
+                spaceportExposureVol = vol;
+                vol.Master = true;
+                vol.ExposureControl = true;
+                vol.MinExposure = spaceportMinExposure;
+                vol.MaxExposure = spaceportMaxExposure;
+                vol.MinLogExposure = minLog;
+                vol.MaxLogExposure = maxLog;
+                vol.ExposureFadeSpeedUp = 1.0f;
+                vol.ExposureFadeSpeedDown = 1.0f;
+                vol.FadeDuration = 0.5f;
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_bMaster");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_bExposureControl");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flMinExposure");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flMaxExposure");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flMinLogExposure");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flMaxLogExposure");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flExposureFadeSpeedUp");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flExposureFadeSpeedDown");
+                Utilities.SetStateChanged(vol, "CPostProcessingVolume", "m_flFadeDuration");
+            }
+
+            // 2. CTonemapController2 (env_tonemap_controller) bound directly to every player's CameraServices
+            CTonemapController2? tm = spaceportTonemapCtrl;
+            if (tm == null || !tm.IsValid)
+            {
+                tm = Utilities.FindAllEntitiesByDesignerName<CTonemapController2>("env_tonemap_controller")
+                    .FirstOrDefault(t => t != null && t.IsValid);
+            }
+            if (tm == null || !tm.IsValid)
+            {
+                tm = Utilities.CreateEntityByName<CTonemapController2>("env_tonemap_controller");
+                if (tm != null)
+                {
+                    CEntityKeyValues tkv = new();
+                    tkv.SetString("targetname", "df_master_tonemap");
+                    tkv.SetBool("master", true);
+                    tkv.SetFloat("MinExposure", spaceportMinExposure);
+                    tkv.SetFloat("MaxExposure", spaceportMaxExposure);
+                    tkv.SetFloat("rate", 1.0f);
+                    tm.DispatchSpawn(tkv);
+                }
+            }
+            if (tm != null && tm.IsValid)
+            {
+                spaceportTonemapCtrl = tm;
+                tm.AutoExposureMin = spaceportMinExposure;
+                tm.AutoExposureMax = spaceportMaxExposure;
+                tm.ExposureAdaptationSpeedUp = 1.0f;
+                tm.ExposureAdaptationSpeedDown = 1.0f;
+                Utilities.SetStateChanged(tm, "CTonemapController2", "m_flAutoExposureMin");
+                Utilities.SetStateChanged(tm, "CTonemapController2", "m_flAutoExposureMax");
+                Utilities.SetStateChanged(tm, "CTonemapController2", "m_flExposureAdaptationSpeedUp");
+                Utilities.SetStateChanged(tm, "CTonemapController2", "m_flExposureAdaptationSpeedDown");
+                try
+                {
+                    tm.AcceptInput("SetMinExposure", value: spaceportMinExposure.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+                    tm.AcceptInput("SetMaxExposure", value: spaceportMaxExposure.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+                    tm.AcceptInput("Enable");
+                }
+                catch { }
+            }
+
+            foreach (CCSPlayerController p in GetHumanPlayers())
+            {
+                BindSpaceportExposureToPlayer(p);
+            }
+            Log($"EXPOSURE_SET ppv={vol?.Index} tm={tm?.Index} min={spaceportMinExposure:0.00} max={spaceportMaxExposure:0.00} log2={minLog:0.000}/{maxLog:0.000}");
+        }
+        catch (Exception ex)
+        {
+            Log("EXPOSURE_ERR " + ex.Message);
+        }
+    }
+
+    private void CmdSetExposure(CCSPlayerController? caller, CommandInfo info)
+    {
+        if (info.ArgCount < 2)
+        {
+            info.ReplyToCommand($"[Exposure] Current: min={spaceportMinExposure:0.00} max={spaceportMaxExposure:0.00} (usage: css_exposure <min> [max])");
+            return;
+        }
+        if (!float.TryParse(info.GetArg(1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float minV))
+        {
+            info.ReplyToCommand("[Exposure] Invalid min value.");
+            return;
+        }
+        float maxV = minV + 0.25f;
+        if (info.ArgCount >= 3 && float.TryParse(info.GetArg(2), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float parsedMax))
+            maxV = parsedMax;
+        ApplySpaceportExposure(minV, maxV);
+        info.ReplyToCommand($"[Exposure] Updated master post_processing_volume -> min={spaceportMinExposure:0.00}, max={spaceportMaxExposure:0.00}");
+    }
+
     private static void ApplySpaceportRaidCvars()
     {
         Server.ExecuteCommand(
             "mp_teammates_are_enemies 1; mp_respawn_on_death_t 0; mp_respawn_on_death_ct 0; " +
             "mp_free_armor 0; mp_buy_anywhere 1; mp_buytime 9999; mp_buy_allow_guns 0; mp_buy_allow_grenades 0; " +
-            "mp_startmoney 0; mp_maxmoney 0; ff_damage_reduction_grenade_self 1; " +
+            "mp_startmoney 0; mp_maxmoney 0; ff_damage_reduction_grenade_self 1; mp_forcecamera 0; " +
+            "mp_death_drop_gun 3; mp_death_drop_grenade 0; mp_death_drop_taser 0; " +
+            "mp_death_drop_healthshot 0; mp_death_drop_defuser 0; mp_death_drop_c4 0; " +
+            "mp_drop_grenade_enable 0; mp_drop_knife_enable 0; " +
             "mp_autoteambalance 0; mp_limitteams 0; mp_roundtime 35; mp_roundtime_defuse 35; " +
             "ammo_item_limit_healthshot 12; " +
+            "ammo_338mag_max 45; ammo_357sig_max 117; ammo_357sig_min_max 108; ammo_357sig_p250_max 117; " +
+            "ammo_357sig_small_max 108; ammo_45acp_max 270; ammo_50AE_max 72; ammo_556mm_box_max 1350; " +
+            "ammo_556mm_max 315; ammo_556mm_small_max 180; ammo_57mm_max 450; ammo_762mm_max 270; " +
+            "ammo_9mm_max 576; ammo_buckshot_max 72; " +
             "net_option SendBufferSize 4194304; net_option SendRateMin 1048576; net_option SendRateMax 4194304; " +
             "net_limit_sv_message_process_time_ms_drop_burst 30000; net_limit_sv_message_process_time_ms_drop_rate_per_sec 30000; " +
             "net_limit_sv_recv_chan_buffer_messages 4000; net_limit_sv_recv_chan_msgs_per_frame 2000; " +
@@ -517,12 +683,18 @@ public sealed partial class ItemSpawner
         Server.NextFrame(() =>
         {
             if (p.IsValid && p.EntityHandle.Raw == raw && p.PawnIsAlive)
+            {
                 ApplyDefaultRaidHealth(p);
+                BindSpaceportExposureToPlayer(p);
+            }
         });
         AddTimer(0.15f, () =>
         {
             if (p.IsValid && p.EntityHandle.Raw == raw && p.PawnIsAlive)
+            {
                 ApplyDefaultRaidHealth(p);
+                BindSpaceportExposureToPlayer(p);
+            }
         });
         return HookResult.Continue;
     }
@@ -547,6 +719,9 @@ public sealed partial class ItemSpawner
         }
 
         ApplySpaceportRaidCvars();
+        spaceportExposureVol = null;
+        spaceportTonemapCtrl = null;
+        ApplySpaceportExposure(spaceportMinExposure, spaceportMaxExposure);
         DisableIndoorWaterTriggers();
         RefreshTransmitSplitCache();
 
@@ -564,6 +739,7 @@ public sealed partial class ItemSpawner
                 try { EnsureArmoryHud(out _); } catch { }
                 try { EnsureLobbyHud(out _); } catch { }
                 try { EnsureExtractHud(out _); } catch { }
+                try { EnsureContainerHud(out _); } catch { }
                 RollAndSpawnBridgeState("round_reset");
 
                 foreach (CCSPlayerController p in GetHumanPlayers())
@@ -890,6 +1066,66 @@ public sealed partial class ItemSpawner
         return HookResult.Continue;
     }
 
+    private HookResult OnBlockTacticalAndZeusDrop(CCSPlayerController? player, CommandInfo command)
+    {
+        if (pluginUnloaded || player == null || !player.IsValid || player.IsBot || player.IsHLTV || !player.PawnIsAlive)
+            return HookResult.Continue;
+        CBasePlayerWeapon? active = player.PlayerPawn.Value?.WeaponServices?.ActiveWeapon.Value;
+        if (active != null && active.IsValid && IsBlockedDeathDropWeapon(active.DesignerName ?? ""))
+        {
+            return HookResult.Handled;
+        }
+        return HookResult.Continue;
+    }
+
+    private static bool IsBlockedDeathDropWeapon(string dn)
+    {
+        if (string.IsNullOrEmpty(dn)) return false;
+        return dn.Equals("weapon_taser", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_healthshot", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_hegrenade", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_smokegrenade", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_flashbang", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_molotov", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_incgrenade", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_decoy", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_c4", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_breachcharge", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_bumpmine", StringComparison.OrdinalIgnoreCase)
+            || dn.Equals("weapon_shield", StringComparison.OrdinalIgnoreCase)
+            || dn.StartsWith("weapon_knife", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsDroppableFirearm(string dn)
+    {
+        if (string.IsNullOrEmpty(dn) || !dn.StartsWith("weapon_", StringComparison.OrdinalIgnoreCase)) return false;
+        return !IsBlockedDeathDropWeapon(dn);
+    }
+
+    private void SweepBlockedDropsNear(Vector center)
+    {
+        try
+        {
+            foreach (CEntityInstance ent in Utilities.GetAllEntities())
+            {
+                if (ent == null || !ent.IsValid) continue;
+                string dn = ent.DesignerName ?? "";
+                if (!IsBlockedDeathDropWeapon(dn)) continue;
+                CBasePlayerWeapon? w = ent.As<CBasePlayerWeapon>();
+                if (w == null || !w.IsValid) continue;
+                if (w.OwnerEntity.IsValid && w.OwnerEntity.Value != null && w.OwnerEntity.Value.IsValid) continue;
+                Vector? pos = w.AbsOrigin;
+                if (pos == null) continue;
+                float dx = pos.X - center.X, dy = pos.Y - center.Y, dz = pos.Z - center.Z;
+                if (dx * dx + dy * dy + dz * dz <= 180f * 180f)
+                {
+                    try { w.Remove(); } catch { }
+                }
+            }
+        }
+        catch { }
+    }
+
     private HookResult OnRaidPlayerDeath(EventPlayerDeath ev, GameEventInfo info)
     {
         CCSPlayerController? victim = ev.Userid;
@@ -897,6 +1133,45 @@ public sealed partial class ItemSpawner
 
         CloseInventoryUi(victim);
         CloseArmoryUi(victim);
+        CloseContainerSearchUi(victim);
+
+        CCSPlayerPawn? vPawn = victim.PlayerPawn.Value;
+        Vector groundPos = vPawn?.AbsOrigin is { } o
+            ? new Vector(o.X, o.Y, o.Z)
+            : new Vector(0, 0, 128f);
+        QAngle deathAng = vPawn?.AbsRotation is { } a
+            ? new QAngle(0, a.Y, 0)
+            : new QAngle(0, 0, 0);
+
+        // Guns ONLY drop on death — strip Zeus, tactical grenades, healthshots, and drop any extra carried firearms (e.g. dual primary)
+        if (vPawn != null && vPawn.IsValid)
+        {
+            CPlayer_WeaponServices? ws = vPawn.WeaponServices;
+            CCSPlayer_ItemServices? itemSvc = vPawn.ItemServices?.As<CCSPlayer_ItemServices>();
+            if (ws != null)
+            {
+                foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons.ToArray())
+                {
+                    if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
+                    string dn = h.Value.DesignerName ?? "";
+                    if (IsBlockedDeathDropWeapon(dn))
+                    {
+                        try { h.Value.Remove(); } catch { }
+                    }
+                    else if (IsDroppableFirearm(dn))
+                    {
+                        try
+                        {
+                            EnsureWeaponPhysicalMagLimit(h.Value.As<CCSWeaponBase>());
+                            itemSvc?.DropActivePlayerWeapon(h.Value);
+                        }
+                        catch { }
+                    }
+                }
+            }
+        }
+        Server.NextFrame(() => SweepBlockedDropsNear(groundPos));
+        AddTimer(0.15f, () => SweepBlockedDropsNear(groundPos));
 
         if (raidPhase != RaidPhase.Active) return HookResult.Continue;
         if (!raidPlayers.TryGetValue(victim.SteamID, out RaidParticipant? rp) || !rp.Alive || rp.Extracted)
@@ -905,33 +1180,12 @@ public sealed partial class ItemSpawner
         rp.Alive = false;
         rp.Dead = true;
 
-        Vector deathPos = victim.PlayerPawn.Value?.AbsOrigin is { } o
-            ? new Vector(o.X, o.Y, o.Z + 18f)
-            : new Vector(0, 0, 128f);
-
         PlayerBlockInventory inv = GetInventory(victim);
 
-        // 1. Collect all non-Safe-Box items (Backpack + Pockets + Tactical Belt) and drop into world
-        List<GridItemInstance> toDrop = new();
-        toDrop.AddRange(inv.Backpack.Items);
-        toDrop.AddRange(inv.Pockets.Items);
-        toDrop.AddRange(inv.ChestRig.Items);
-
-        int droppedCount = 0;
-        int droppedValue = 0;
-        foreach (GridItemInstance item in toDrop.OrderByDescending(i => i.Spec.Value * Math.Max(1, i.Quantity)).Take(16))
-        {
-            droppedValue += item.Spec.Value * Math.Max(1, item.Quantity);
-            if (!PlayerBlockInventory.IsMediShot(item))
-            {
-                float ang = droppedCount * 0.85f;
-                float r = 18f + (droppedCount % 4) * 8f;
-                Vector pos = new(deathPos.X + MathF.Cos(ang) * r, deathPos.Y + MathF.Sin(ang) * r, deathPos.Z + 12f);
-                Vector vel = new(MathF.Cos(ang) * 65f, MathF.Sin(ang) * 65f, 85f);
-                if (TrySpawnWorldItem(item.Spec, pos, new QAngle(0, (ang * 57.3f) % 360f, 0), vel, out _))
-                    droppedCount++;
-            }
-        }
+        // 1. Spawn persistent searchable corpse container (Pockets + Chest Rig + Field Backpack) that stays until next round!
+        int corpseItems = inv.Pockets.Items.Count + inv.ChestRig.Items.Count + inv.Backpack.Items.Count;
+        int corpseVal = inv.Pockets.TotalValue + inv.ChestRig.TotalValue + inv.Backpack.TotalValue;
+        SpawnCorpseContainer(victim.PlayerName, groundPos, deathAng, inv);
 
         // 2. SAFE BOX (2x2) STAYS PROTECTED -> credit value directly to SSG Balance!
         int safeVal = inv.SafeBox.TotalValue;
@@ -946,22 +1200,16 @@ public sealed partial class ItemSpawner
         lastSyncedHealthshotCount[victim.Slot] = 0;
 
         int newBal = GetSsgBalance(victim.SteamID);
-        victim.PrintToChat($"\x02[KIA]\x01 Dropped {droppedCount} loot items (\x07${droppedValue:N0}\x01) from Backpack/Belt/Pockets.");
+        victim.PrintToChat($"\x02[KIA]\x01 Guns dropped; your body remains searchable ({corpseItems} items, \x07${corpseVal:N0}\x01 in Pockets/Rig/Bag) until next round.");
         if (safeVal > 0)
             victim.PrintToChat($"\x04[SAFE BOX PROTECTED]\x01 \x10+${safeVal:N0}\x01 credited straight to SSG Balance (\x04${newBal:N0}\x01)!");
         else
             victim.PrintToChat("\x08[SAFE BOX]\x01 Your 2x2 Safe Box was empty.");
 
-        Log($"RAID_DEATH steam={victim.SteamID} name={victim.PlayerName} dropped={droppedCount} dropVal={droppedValue} safeVal={safeVal}");
+        Log($"RAID_DEATH steam={victim.SteamID} name={victim.PlayerName} corpseItems={corpseItems} corpseVal={corpseVal} safeVal={safeVal}");
 
-        // Move dead player to Spectator (so they can spectate living duo partner!)
-        uint vRaw = victim.EntityHandle.Raw;
-        AddTimer(1.5f, () =>
-        {
-            if (!victim.IsValid || victim.EntityHandle.Raw != vRaw) return;
-            if (raidPhase == RaidPhase.Active)
-                MoveToSpectatorSafe(victim);
-        });
+        // Keep dead player on team (do NOT ChangeTeam to Spectator) so CS2 preserves their ragdoll body on the map until next round!
+        // With mp_forcecamera 0 & mp_respawn_on_death_ct 0, dead players automatically spectate teammates cleanly.
 
         CheckRaidCompletionCondition();
         return HookResult.Continue;
@@ -1201,6 +1449,9 @@ public sealed partial class ItemSpawner
 
         // Configure Spaceport Extraction FFA + Duo rules ([B] opens Inventory; self-HE enabled; native CS2 buying blocked)
         ApplySpaceportRaidCvars();
+        spaceportExposureVol = null;
+        spaceportTonemapCtrl = null;
+        ApplySpaceportExposure(spaceportMinExposure, spaceportMaxExposure);
         DisableIndoorWaterTriggers();
         RefreshTransmitSplitCache();
 
@@ -1385,6 +1636,9 @@ public sealed partial class ItemSpawner
     {
         ResetWorldState();
         DestroyActiveLevers();
+        ClearWorldContainers();
+        containerSpawnInProgress = false;
+        CloseAllContainerUis(destroyHud: true);
         CloseAllInventoryUis(destroyHud: true);
         CloseAllArmoryUis(destroyHud: true);
         CloseAllLobbyUis(destroyHud: true);
@@ -1438,6 +1692,7 @@ public sealed partial class ItemSpawner
             try { EnsureArmoryHud(out _); } catch { }
             try { EnsureLobbyHud(out _); } catch { }
             try { EnsureExtractHud(out _); } catch { }
+            try { EnsureContainerHud(out _); } catch { }
             RollAndSpawnBridgeState("reset_fallback");
             foreach (CCSPlayerController p in GetHumanPlayers())
             {

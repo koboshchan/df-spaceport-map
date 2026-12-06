@@ -34,11 +34,13 @@ public sealed partial class ItemSpawner
     {
         public required int SlotUid;
         public required ItemSelection Spec;
+        public GridContainerKind Section = GridContainerKind.Backpack;
         public int X;
         public int Y;
         public int W;
         public int H;
         public bool Revealed;
+        public bool Claimed;
     }
 
     private sealed class WorldContainerInstance
@@ -51,6 +53,8 @@ public sealed partial class ItemSpawner
         public required QAngle Ang;
         public bool IsOpen;
         public bool LootGenerated;
+        public bool IsCorpse;
+        public string CorpseOwnerName = "";
         public readonly List<ContainerItemSlot> Items = new();
         public int SearchingIndex = -1; // index into Items currently being searched
         public float NextRevealAt;
@@ -68,7 +72,19 @@ public sealed partial class ItemSpawner
         public string StatusMessage = "Searching container slots...";
     }
 
+    private sealed class SpaceportContainerSpawnDef
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = "";
+        [JsonPropertyName("x")] public float X { get; set; }
+        [JsonPropertyName("y")] public float Y { get; set; }
+        [JsonPropertyName("z")] public float Z { get; set; }
+        [JsonPropertyName("pitch")] public float Pitch { get; set; }
+        [JsonPropertyName("yaw")] public float Yaw { get; set; }
+        [JsonPropertyName("roll")] public float Roll { get; set; }
+    }
+
     private readonly Dictionary<string, ContainerTypeDef> containerDefs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<SpaceportContainerSpawnDef> spaceportContainerSpawns = new();
     private readonly List<WorldContainerInstance> worldContainers = new();
     private readonly Dictionary<int, ContainerSearchSession> containerSessions = new(); // playerSlot -> session
     private readonly Dictionary<int, HudDiffCache> containerHudCaches = new();
@@ -98,6 +114,7 @@ public sealed partial class ItemSpawner
         AddCommand("css_crefill", "Close and re-roll fresh loot in all containers", CmdContainerRefill);
         AddCommand("css_cstats", "Show container sizes, tiers, item counts, and values", CmdContainerStats);
         AddCommand("css_spawnalltiers", "Spawn one White, Green, Blue, Purple, Gold, and Red 3D item in front of you", CmdSpawnAllTiers);
+        AddCommand("css_spawncorpse", "Spawn a test searchable dead-operator body container in front of you", CmdSpawnTestCorpse);
     }
 
     private void LoadContainerDefs()
@@ -138,6 +155,15 @@ public sealed partial class ItemSpawner
                 }
             }
             Log($"CONTAINERS_DEFS loaded count={containerDefs.Count}");
+
+            spaceportContainerSpawns.Clear();
+            string spPath = Path.Combine(CatalogDirectory, "spaceport_containers.json");
+            if (File.Exists(spPath))
+            {
+                var spList = JsonSerializer.Deserialize<List<SpaceportContainerSpawnDef>>(File.ReadAllText(spPath));
+                if (spList != null) spaceportContainerSpawns.AddRange(spList);
+                Log($"SPACEPORT_CONTAINER_SPAWNS loaded count={spaceportContainerSpawns.Count}");
+            }
         }
         catch (Exception ex)
         {
@@ -265,49 +291,37 @@ public sealed partial class ItemSpawner
         if (containerSpawnInProgress) return;
 
         ClearWorldContainers();
-        Random rng = new();
-        var candidates = new List<(ContainerTypeDef Def, float X, float Y, float Z, int Priority)>();
-        var placedCoords = new List<(float X, float Y, float Z)>();
+        Queue<(ContainerTypeDef Def, float X, float Y, float Z, float Pitch, float Yaw, float Roll)> queue = new();
 
-        bool TooClose(float x, float y, float z)
+        if (spaceportContainerSpawns.Count > 0)
         {
-            foreach (var p in placedCoords)
+            // Spawn ALL exact Spaceport container positions & rotations (static baked props were stripped from the VMAP!)
+            foreach (var sp in spaceportContainerSpawns)
             {
-                float dx = p.X - x, dy = p.Y - y, dz = p.Z - z;
-                if (dx * dx + dy * dy + dz * dz < 42f * 42f) return true;
+                if (sp.Z < -400f || sp.Z > 2000f) continue;
+                if (IsPointInsideBrokenBridgeGap(sp.X, sp.Y, sp.Z)) continue;
+                if (!containerDefs.TryGetValue(sp.Id, out var def))
+                    def = containerDefs.Values.First();
+                queue.Enqueue((def, sp.X, sp.Y, sp.Z, sp.Pitch, sp.Yaw, sp.Roll));
             }
-            return false;
         }
-
-        void Consider(LootPointDef pt, string fallbackLabel)
+        else
         {
-            if (pt.Z < -400f || pt.Z > 2000f) return;
-            if (IsPointInsideBrokenBridgeGap(pt.X, pt.Y, pt.Z)) return;
-            if (TooClose(pt.X, pt.Y, pt.Z)) return;
-            string cid = MapSpaceportLabelToContainerId(string.IsNullOrWhiteSpace(pt.Label) ? fallbackLabel : pt.Label, rng);
-            if (!containerDefs.TryGetValue(cid, out var def))
-                def = containerDefs.Values.First();
-            int prio = def.Tier switch { "T0" => 0, "T1" => 1, "T2" => 2, "T3" => 3, _ => 4 };
-            candidates.Add((def, pt.X, pt.Y, pt.Z, prio));
-            placedCoords.Add((pt.X, pt.Y, pt.Z));
+            // Fallback if spaceport_containers.json is unavailable
+            Random rng = new();
+            foreach (var pt in lootSafePoints.Concat(lootGeneralPoints))
+            {
+                if (pt.Z < -400f || pt.Z > 2000f) continue;
+                if (IsPointInsideBrokenBridgeGap(pt.X, pt.Y, pt.Z)) continue;
+                string cid = MapSpaceportLabelToContainerId(pt.Label, rng);
+                if (!containerDefs.TryGetValue(cid, out var def))
+                    def = containerDefs.Values.First();
+                queue.Enqueue((def, pt.X, pt.Y, pt.Z + Math.Max(0f, def.ZOffset), 0f, 0f, 0f));
+                if (queue.Count >= 140) break;
+            }
         }
 
-        // Priority 1: All Spaceport Safes (T0)
-        foreach (var pt in lootSafePoints) Consider(pt, "c_safe");
-        // Priority 2: All 295 authentic Spaceport container locations
-        foreach (var pt in lootGeneralPoints) Consider(pt, pt.Label);
-
-        // Keep 100% of T0 & T1 containers, then randomly sample T2-T4 up to 140 total animated containers
-        const int maxSpaceportContainers = 140;
-        var chosen = candidates
-            .OrderBy(c => c.Priority <= 1 ? c.Priority : 2)
-            .ThenBy(_ => rng.Next())
-            .Take(maxSpaceportContainers)
-            .ToList();
-
-        Queue<(ContainerTypeDef Def, float X, float Y, float Z)> queue = new();
-        foreach (var c in chosen) queue.Enqueue((c.Def, c.X, c.Y, c.Z));
-
+        int totalQueued = queue.Count;
         containerSpawnInProgress = true;
         int curMatch = raidMatchId;
         int spawned = 0;
@@ -320,24 +334,22 @@ public sealed partial class ItemSpawner
                 return;
             }
             int n = 0;
-            while (n < 4 && queue.Count > 0)
+            while (n < 6 && queue.Count > 0)
             {
                 var item = queue.Dequeue();
-                float z = item.Z + 1f + Math.Max(0f, item.Def.ZOffset);
-                float yaw = (float)(rng.Next(0, 4) * 90);
-                if (SpawnWorldContainer(item.Def, new Vector(item.X, item.Y, z), new QAngle(0f, yaw, 0f)) != null)
+                if (SpawnWorldContainer(item.Def, new Vector(item.X, item.Y, item.Z), new QAngle(item.Pitch, item.Yaw, item.Roll)) != null)
                     spawned++;
                 n++;
             }
             if (queue.Count > 0)
             {
-                AddTimer(0.12f, SpawnNextBatch);
+                AddTimer(0.08f, SpawnNextBatch);
             }
             else
             {
                 containerSpawnInProgress = false;
                 RefreshTransmitSplitCache();
-                Log($"SPACEPORT_CONTAINERS_SPAWNED count={spawned} totalCandidates={candidates.Count} map={Server.MapName}");
+                Log($"SPACEPORT_CONTAINERS_SPAWNED count={spawned} totalQueued={totalQueued} map={Server.MapName}");
             }
         }
 
@@ -448,6 +460,104 @@ public sealed partial class ItemSpawner
         catch (Exception ex)
         {
             Log($"CONTAINER_SPAWN_ERR id={def.Id} {ex.Message}");
+            return null;
+        }
+    }
+
+    private WorldContainerInstance? SpawnCorpseContainer(string ownerName, Vector groundPos, QAngle ang, PlayerBlockInventory sourceInv)
+    {
+        try
+        {
+            ContainerTypeDef? baseDef = null;
+            foreach (string cand in new[] { "operational_bag", "travel_bag", "military_med_bag", "briefcase", "office_box" })
+            {
+                if (containerDefs.TryGetValue(cand, out baseDef)) break;
+            }
+            baseDef ??= containerDefs.Values.FirstOrDefault();
+            if (baseDef == null) return null;
+
+            string safeName = string.IsNullOrWhiteSpace(ownerName) ? "OPERATOR" : ownerName.Trim();
+            ContainerTypeDef corpseDef = new()
+            {
+                Id = "corpse_body",
+                Name = $"KIA — {safeName}",
+                Tier = "T1",
+                GridW = 6,
+                GridH = 9,
+                SearchTimePerItem = 0.60f,
+                Vmdl = baseDef.Vmdl,
+                ZOffset = 0f,
+            };
+
+            CDynamicProp? prop = Utilities.CreateEntityByName<CDynamicProp>("prop_dynamic_override");
+            if (prop == null) return null;
+
+            Vector pos = new(groundPos.X, groundPos.Y, groundPos.Z + 2f);
+            CEntityKeyValues kv = new();
+            kv.SetString("model", corpseDef.Vmdl);
+            kv.SetVector("origin", pos);
+            kv.SetAngle("angles", ang);
+            kv.SetInt("solid", (int)SolidType_t.SOLID_NONE);
+            kv.SetBool("use_animgraph", false);
+
+            prop.UseAnimGraph = false;
+            prop.Teleport(pos, ang, new Vector(0, 0, 0));
+            prop.Collision.SolidType = SolidType_t.SOLID_NONE;
+            prop.Collision.SolidFlags = 0;
+            prop.DispatchSpawn(kv);
+
+            prop.Teleport(pos, ang, new Vector(0, 0, 0));
+            prop.Collision.SolidType = SolidType_t.SOLID_NONE;
+            Utilities.SetStateChanged(prop, "CBaseModelEntity", "m_Collision");
+            try { prop.AcceptInput("SetIdleAnimationNotLooping", value: "idle_closed"); } catch { }
+
+            var inst = new WorldContainerInstance
+            {
+                Id = nextWorldContainerId++,
+                Def = corpseDef,
+                Prop = prop,
+                PropRaw = prop.EntityHandle.Raw,
+                Pos = pos,
+                Ang = ang,
+                IsOpen = false,
+                LootGenerated = true,
+                IsCorpse = true,
+                CorpseOwnerName = safeName,
+            };
+
+            // Copy Pockets, Chest Rig, and Field Backpack ONLY — Safe Box is NEVER lootable!
+            void CopySection(GridContainer src)
+            {
+                foreach (GridItemInstance gi in src.Items)
+                {
+                    int qty = Math.Max(1, gi.Quantity);
+                    for (int q = 0; q < qty; q++)
+                    {
+                        inst.Items.Add(new ContainerItemSlot
+                        {
+                            SlotUid = inst.NextSlotUid++,
+                            Spec = gi.Spec,
+                            Section = src.Kind,
+                            X = gi.X,
+                            Y = gi.Y,
+                            W = gi.W,
+                            H = gi.H,
+                            Revealed = false,
+                        });
+                    }
+                }
+            }
+            CopySection(sourceInv.Pockets);
+            CopySection(sourceInv.ChestRig);
+            CopySection(sourceInv.Backpack);
+
+            worldContainers.Add(inst);
+            Log($"CORPSE_SPAWN id={inst.Id} owner={safeName} items={inst.Items.Count} pkt={sourceInv.Pockets.Items.Count} rig={sourceInv.ChestRig.Items.Count} bag={sourceInv.Backpack.Items.Count} pos=({pos.X:0.0},{pos.Y:0.0},{pos.Z:0.0})");
+            return inst;
+        }
+        catch (Exception ex)
+        {
+            Log($"CORPSE_SPAWN_ERR owner={ownerName} {ex.Message}");
             return null;
         }
     }
@@ -617,15 +727,17 @@ public sealed partial class ItemSpawner
             if (c.Prop == null || !c.Prop.IsValid || c.Prop.EntityHandle.Raw != c.PropRaw) continue;
             float cx = c.Pos.X;
             float cy = c.Pos.Y;
-            float cz = c.Pos.Z + 26f;
+            float cz = c.Pos.Z + (c.IsCorpse ? 14f : 26f);
             float dx = cx - eyePos.X;
             float dy = cy - eyePos.Y;
             float dz = cz - eyePos.Z;
             float dist = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist > 135f || dist < 1f) continue;
+            float maxDist = c.IsCorpse ? 150f : 135f;
+            if (dist > maxDist || dist < 1f) continue;
             float dot = (dx * fx + dy * fy + dz * fz) / dist;
-            if (dot < 0.70f) continue;
-            float score = dist * (1.25f - dot);
+            float minDot = c.IsCorpse ? (dist <= 75f ? 0.35f : 0.58f) : 0.70f;
+            if (dot < minDot) continue;
+            float score = dist * (1.25f - dot) * (c.IsCorpse ? 0.85f : 1.0f);
             if (score < bestScore)
             {
                 bestScore = score;
@@ -808,6 +920,43 @@ public sealed partial class ItemSpawner
         }
     }
 
+    private static (int Cols, int Rows, int MaxSlots, bool SingleCellOnly) GetCorpseSectionBounds(GridContainerKind sec) => sec switch
+    {
+        GridContainerKind.Pockets => (4, 1, 4, true),
+        GridContainerKind.ChestRig => (4, 2, 8, false),
+        _ => (6, 9, 36, false),
+    };
+
+    private static bool CanPlaceInCorpseSection(WorldContainerInstance inst, GridContainerKind sec, int x, int y, int w, int h, int ignoreUid = -1)
+    {
+        var (cols, rows, maxSlots, singleOnly) = GetCorpseSectionBounds(sec);
+        if (singleOnly && (w != 1 || h != 1)) return false;
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > cols || y + h > rows) return false;
+        int secCount = 0;
+        foreach (var o in inst.Items)
+        {
+            if (o.Section != sec) continue;
+            secCount++;
+            if (o.SlotUid == ignoreUid) continue;
+            bool overlap = x < o.X + o.W && x + w > o.X && y < o.Y + o.H && y + h > o.Y;
+            if (overlap) return false;
+        }
+        if (ignoreUid < 0 && secCount >= maxSlots) return false;
+        return true;
+    }
+
+    private void RefreshAllContainerViewers(WorldContainerInstance inst, int? removedSlotUid = null)
+    {
+        if (containerHud == null || !containerHud.IsValid) return;
+        foreach (var viewer in containerSessions.Values.ToArray())
+        {
+            if (viewer.ContainerId != inst.Id || !viewer.Player.IsValid) continue;
+            if (removedSlotUid.HasValue && viewer.SelectedSlotUid == removedSlotUid.Value)
+                viewer.SelectedSlotUid = null;
+            RenderContainerSearchUi(containerHud, viewer.Player, viewer, inst);
+        }
+    }
+
     private static bool CanPlaceInContainer(WorldContainerInstance inst, int x, int y, int w, int h, int ignoreUid = -1)
     {
         if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > inst.Def.GridW || y + h > inst.Def.GridH) return false;
@@ -906,13 +1055,14 @@ public sealed partial class ItemSpawner
         }
         if (TryParseInvCellClick(id, out GridContainerKind dstKind, out int dstX, out int dstY))
         {
-            // A) Moving from RIGHT Container -> LEFT Inventory cell!
+            // A) Moving from RIGHT Container -> LEFT Inventory cell! (Atomic anti-dupe claim + broadcast to all viewers)
             if (session.SelectedSlotUid.HasValue)
             {
-                int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed);
+                int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed && !x.Claimed);
                 if (sidx >= 0)
                 {
                     var slot = inst.Items[sidx];
+                    slot.Claimed = true;
                     if (TryPlaceIntoInvAt(inv, slot.Spec, dstKind, dstX, dstY, out GridItemInstance? added) && added != null)
                     {
                         inst.Items.RemoveAt(sidx);
@@ -920,8 +1070,18 @@ public sealed partial class ItemSpawner
                         else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
                         if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
                         session.SelectedSlotUid = null;
+                        RefreshAllContainerViewers(inst, removedSlotUid: slot.SlotUid);
+                    }
+                    else
+                    {
+                        slot.Claimed = false;
                         RenderContainerSearchUi(containerHud, player, session, inst);
                     }
+                }
+                else
+                {
+                    session.SelectedSlotUid = null;
+                    RenderContainerSearchUi(containerHud, player, session, inst);
                 }
                 return true;
             }
@@ -966,7 +1126,12 @@ public sealed partial class ItemSpawner
                             int py = Math.Clamp(cy, 0, Math.Max(0, inst.Def.GridH - th));
                             if (CanPlaceInContainer(inst, px, py, tw, th))
                             {
-                                inv.GetContainer(selInv.Container).Items.Remove(selInv);
+                                if (!inv.GetContainer(selInv.Container).Items.Remove(selInv))
+                                {
+                                    session.SelectedInvUid = null;
+                                    RenderContainerSearchUi(containerHud, player, session, inst);
+                                    return true;
+                                }
                                 if (PlayerBlockInventory.IsMediShot(selInv)) SyncPlayerMediShots(player);
                                 inst.Items.Add(new ContainerItemSlot
                                 {
@@ -976,7 +1141,7 @@ public sealed partial class ItemSpawner
                                     Revealed = true,
                                 });
                                 session.SelectedInvUid = null;
-                                RenderContainerSearchUi(containerHud, player, session, inst);
+                                RefreshAllContainerViewers(inst);
                                 return true;
                             }
                         }
@@ -984,7 +1149,7 @@ public sealed partial class ItemSpawner
                 }
                 else if (session.SelectedSlotUid.HasValue)
                 {
-                    int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed);
+                    int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed && !x.Claimed);
                     if (sidx >= 0)
                     {
                         var slot = inst.Items[sidx];
@@ -994,7 +1159,7 @@ public sealed partial class ItemSpawner
                         {
                             slot.X = px; slot.Y = py;
                             session.SelectedSlotUid = null;
-                            RenderContainerSearchUi(containerHud, player, session, inst);
+                            RefreshAllContainerViewers(inst);
                         }
                     }
                 }
@@ -1002,17 +1167,138 @@ public sealed partial class ItemSpawner
             return true;
         }
 
-        // 4. Click on RIGHT container item slot cnt_i_0 .. cnt_i_15
+        // 3b. Click on RIGHT Corpse cell (dpkt_c_x_y, drig_c_x_y, dbag_c_x_y)
+        if (inst.IsCorpse)
+        {
+            static bool TryParseCorpseCellClick(string clickId, out GridContainerKind sec, out int cx, out int cy)
+            {
+                sec = GridContainerKind.Backpack; cx = 0; cy = 0;
+                string[] parts = clickId.Split('_');
+                if (parts.Length != 4 || parts[1] != "c") return false;
+                if (!int.TryParse(parts[2], out cx) || !int.TryParse(parts[3], out cy)) return false;
+                if (parts[0] == "dpkt") { sec = GridContainerKind.Pockets; return true; }
+                if (parts[0] == "drig") { sec = GridContainerKind.ChestRig; return true; }
+                if (parts[0] == "dbag") { sec = GridContainerKind.Backpack; return true; }
+                return false;
+            }
+            if (TryParseCorpseCellClick(id, out GridContainerKind cSec, out int ccx, out int ccy))
+            {
+                var (cols, rows, _, _) = GetCorpseSectionBounds(cSec);
+                if (session.SelectedInvUid.HasValue)
+                {
+                    GridItemInstance? selInv = inv.FindByInstanceId(session.SelectedInvUid.Value);
+                    if (selInv != null)
+                    {
+                        foreach (var (tw, th) in new[] { (selInv.W, selInv.H), (selInv.H, selInv.W) })
+                        {
+                            int px = Math.Clamp(ccx, 0, Math.Max(0, cols - tw));
+                            int py = Math.Clamp(ccy, 0, Math.Max(0, rows - th));
+                            if (CanPlaceInCorpseSection(inst, cSec, px, py, tw, th))
+                            {
+                                if (!inv.GetContainer(selInv.Container).Items.Remove(selInv))
+                                {
+                                    session.SelectedInvUid = null;
+                                    RenderContainerSearchUi(containerHud, player, session, inst);
+                                    return true;
+                                }
+                                if (PlayerBlockInventory.IsMediShot(selInv)) SyncPlayerMediShots(player);
+                                inst.Items.Add(new ContainerItemSlot
+                                {
+                                    SlotUid = inst.NextSlotUid++,
+                                    Spec = selInv.Spec,
+                                    Section = cSec,
+                                    X = px, Y = py, W = tw, H = th,
+                                    Revealed = true,
+                                });
+                                session.SelectedInvUid = null;
+                                RefreshAllContainerViewers(inst);
+                                return true;
+                            }
+                        }
+                    }
+                }
+                else if (session.SelectedSlotUid.HasValue)
+                {
+                    int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed && !x.Claimed);
+                    if (sidx >= 0)
+                    {
+                        var slot = inst.Items[sidx];
+                        int px = Math.Clamp(ccx, 0, Math.Max(0, cols - slot.W));
+                        int py = Math.Clamp(ccy, 0, Math.Max(0, rows - slot.H));
+                        if (CanPlaceInCorpseSection(inst, cSec, px, py, slot.W, slot.H, slot.SlotUid))
+                        {
+                            slot.Section = cSec;
+                            slot.X = px; slot.Y = py;
+                            session.SelectedSlotUid = null;
+                            RefreshAllContainerViewers(inst);
+                        }
+                    }
+                }
+                return true;
+            }
+
+            static bool TryParseCorpseItemClick(string clickId, out GridContainerKind sec, out int localIdx)
+            {
+                sec = GridContainerKind.Backpack; localIdx = -1;
+                if (clickId.StartsWith("dpkt_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out localIdx)) { sec = GridContainerKind.Pockets; return true; }
+                if (clickId.StartsWith("drig_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out localIdx)) { sec = GridContainerKind.ChestRig; return true; }
+                if (clickId.StartsWith("dbag_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out localIdx)) { sec = GridContainerKind.Backpack; return true; }
+                return false;
+            }
+            if (TryParseCorpseItemClick(id, out GridContainerKind iSec, out int localIdx))
+            {
+                int seen = 0;
+                int globalIdx = -1;
+                for (int gi = 0; gi < inst.Items.Count; gi++)
+                {
+                    if (inst.Items[gi].Section != iSec) continue;
+                    if (seen == localIdx) { globalIdx = gi; break; }
+                    seen++;
+                }
+                if (globalIdx >= 0)
+                {
+                    var slot = inst.Items[globalIdx];
+                    if (!slot.Revealed || slot.Claimed) return true;
+                    if (session.SelectedSlotUid == slot.SlotUid)
+                    {
+                        slot.Claimed = true;
+                        GridItemInstance? added = inv.TryAutoAdd(slot.Spec);
+                        if (added != null)
+                        {
+                            inst.Items.RemoveAt(globalIdx);
+                            if (inst.SearchingIndex > globalIdx) inst.SearchingIndex--;
+                            else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
+                            if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
+                            session.SelectedSlotUid = null;
+                            session.SelectedInvUid = null;
+                            RefreshAllContainerViewers(inst, removedSlotUid: slot.SlotUid);
+                            return true;
+                        }
+                        slot.Claimed = false;
+                    }
+                    else
+                    {
+                        session.SelectedInvUid = null;
+                        session.SelectedSlotUid = slot.SlotUid;
+                    }
+                    RenderContainerSearchUi(containerHud, player, session, inst);
+                }
+                return true;
+            }
+        }
+
+        // 4. Click on RIGHT container item slot cnt_i_0 .. cnt_i_15 (Atomic anti-dupe claim + broadcast to all viewers)
         if (id.StartsWith("cnt_i_", StringComparison.Ordinal) && int.TryParse(id.Substring(6), out int idx))
         {
             if (idx >= 0 && idx < inst.Items.Count)
             {
                 var slot = inst.Items[idx];
-                if (!slot.Revealed) return true;
+                if (!slot.Revealed || slot.Claimed) return true;
 
                 if (session.SelectedSlotUid == slot.SlotUid)
                 {
                     // Second click quick-loots directly into inventory!
+                    slot.Claimed = true;
                     GridItemInstance? added = inv.TryAutoAdd(slot.Spec);
                     if (added != null)
                     {
@@ -1022,7 +1308,10 @@ public sealed partial class ItemSpawner
                         if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
                         session.SelectedSlotUid = null;
                         session.SelectedInvUid = null;
+                        RefreshAllContainerViewers(inst, removedSlotUid: slot.SlotUid);
+                        return true;
                     }
+                    slot.Claimed = false;
                 }
                 else
                 {
@@ -1169,19 +1458,16 @@ public sealed partial class ItemSpawner
         RenderInvGrid(inv.SafeBox, "csaf_i", 4, 2, 2);
         RenderInvGrid(inv.Backpack, "cbag_i", 36, 6, 9);
 
-        // Set dynamic RIGHT container grid dimensions CW3..CW6 / CH3..CH7
-        for (int cw = 3; cw <= 6; cw++) SetCls("CntGrid", "CW" + cw, inst.Def.GridW == cw);
-        for (int ch = 3; ch <= 7; ch++) SetCls("CntGrid", "CH" + ch, inst.Def.GridH == ch);
+        // Toggle normal container vs dead-operator 3-section corpse container mode
+        SetCls(ContainerSearchRootId, "CorpseMode", inst.IsCorpse);
 
-        for (int i = 0; i < MaxContainerUiSlots; i++)
+        void RenderSearchableSlot(string pid, ContainerItemSlot? it, int globalIdx, int maxCols, int maxRows)
         {
-            string pid = $"cnt_i_{i}";
-            if (i < inst.Items.Count)
+            if (it != null)
             {
-                var it = inst.Items[i];
-                bool isSearching = !it.Revealed && i == inst.SearchingIndex;
-                for (int x = 0; x < 6; x++) SetCls(pid, "X" + x, it.X == x);
-                for (int y = 0; y < 7; y++) SetCls(pid, "Y" + y, it.Y == y);
+                bool isSearching = !it.Revealed && globalIdx == inst.SearchingIndex;
+                for (int x = 0; x < maxCols; x++) SetCls(pid, "X" + x, it.X == x);
+                for (int y = 0; y < maxRows; y++) SetCls(pid, "Y" + y, it.Y == y);
                 for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, it.W == w);
                 for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, it.H == h);
                 SetCls(pid, "Rot", it.Revealed && it.W != it.Spec.GridW);
@@ -1199,7 +1485,6 @@ public sealed partial class ItemSpawner
                 }
                 else
                 {
-                    // Zero rarity color leak while searching or unsearched!
                     SetQualityExclusive(pid, 0);
                     SetIconCls(pid, null);
                     SetCls(pid, "Sel", false);
@@ -1219,6 +1504,43 @@ public sealed partial class ItemSpawner
                 SetCls(pid, "Searching", false);
                 SetQualityExclusive(pid, 0);
                 SetIconCls(pid, null);
+            }
+        }
+
+        if (inst.IsCorpse)
+        {
+            void RenderCorpseSection(GridContainerKind sec, string prefix, string dimVar, int maxSlots, int maxCols, int maxRows)
+            {
+                List<(ContainerItemSlot Slot, int GlobalIdx)> list = new();
+                int usedCells = 0;
+                for (int gi = 0; gi < inst.Items.Count; gi++)
+                {
+                    if (inst.Items[gi].Section != sec) continue;
+                    list.Add((inst.Items[gi], gi));
+                    if (inst.Items[gi].Revealed) usedCells += inst.Items[gi].W * inst.Items[gi].H;
+                }
+                SetText(dimVar, $"{usedCells}/{maxCols * maxRows}");
+                for (int i = 0; i < maxSlots; i++)
+                {
+                    if (i < list.Count)
+                        RenderSearchableSlot($"{prefix}_{i}", list[i].Slot, list[i].GlobalIdx, maxCols, maxRows);
+                    else
+                        RenderSearchableSlot($"{prefix}_{i}", null, -1, maxCols, maxRows);
+                }
+            }
+            RenderCorpseSection(GridContainerKind.Pockets, "dpkt_i", "corpse_pkt", 4, 4, 1);
+            RenderCorpseSection(GridContainerKind.ChestRig, "drig_i", "corpse_rig", 8, 4, 2);
+            RenderCorpseSection(GridContainerKind.Backpack, "dbag_i", "corpse_bag", 36, 6, 9);
+        }
+        else
+        {
+            // Set dynamic RIGHT container grid dimensions CW3..CW6 / CH3..CH7
+            for (int cw = 3; cw <= 6; cw++) SetCls("CntGrid", "CW" + cw, inst.Def.GridW == cw);
+            for (int ch = 3; ch <= 7; ch++) SetCls("CntGrid", "CH" + ch, inst.Def.GridH == ch);
+
+            for (int i = 0; i < MaxContainerUiSlots; i++)
+            {
+                RenderSearchableSlot($"cnt_i_{i}", i < inst.Items.Count ? inst.Items[i] : null, i, 6, 7);
             }
         }
     }
@@ -1298,5 +1620,37 @@ public sealed partial class ItemSpawner
                 spawned++;
         }
         cmd.ReplyToCommand($"[AllTiers] Spawned {spawned} loose 3D items (White Q1 -> Red Q6) in front of you!");
+    }
+
+    private void CmdSpawnTestCorpse(CCSPlayerController? player, CommandInfo cmd)
+    {
+        if (player == null || !player.IsValid || player.PlayerPawn.Value is not { IsValid: true, AbsOrigin: not null } pawn)
+        {
+            cmd.ReplyToCommand("Alive human player required.");
+            return;
+        }
+        if (catalog == null) { cmd.ReplyToCommand("Catalog not loaded."); return; }
+        PlayerBlockInventory dummy = new();
+        dummy.TryAddMediShot(out _);
+        dummy.TryAddMediShot(out _);
+        List<ItemSelection> ready = catalog.GetReadySelections(registeredModels);
+        Random rng = new();
+        var oneByOne = ready.Where(x => x.GridW == 1 && x.GridH == 1).ToList();
+        if (oneByOne.Count > 0) dummy.TryAddTo(oneByOne[rng.Next(oneByOne.Count)], GridContainerKind.Pockets);
+        for (int i = 0; i < 3 && ready.Count > 0; i++)
+            dummy.TryAddTo(ready[rng.Next(ready.Count)], GridContainerKind.ChestRig);
+        for (int i = 0; i < 6 && ready.Count > 0; i++)
+            dummy.TryAddTo(ready[rng.Next(ready.Count)], GridContainerKind.Backpack);
+
+        QAngle eye = pawn.EyeAngles;
+        double yr = eye.Y * Math.PI / 180.0;
+        Vector sp = new(pawn.AbsOrigin.X + (float)Math.Cos(yr) * 64f, pawn.AbsOrigin.Y + (float)Math.Sin(yr) * 64f, pawn.AbsOrigin.Z);
+        var inst = SpawnCorpseContainer("TEST_OP", sp, new QAngle(0, eye.Y, 0), dummy);
+        if (inst == null)
+        {
+            cmd.ReplyToCommand("[Corpse] Failed to spawn test corpse container.");
+            return;
+        }
+        cmd.ReplyToCommand($"[Corpse] Spawned searchable body container #{inst.Id} ({inst.Items.Count} items across Pockets/Chest/Bag). Press [E] to search!");
     }
 }
