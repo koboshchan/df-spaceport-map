@@ -523,30 +523,8 @@ public sealed partial class ItemSpawner
 
     private string? GetContainerPromptHtml(CCSPlayerController player)
     {
-        if (containerSessions.ContainsKey(player.Slot) || invSessions.ContainsKey(player.Slot))
-            return null;
-        WorldContainerInstance? c = FindLookedContainer(player, out _);
-        if (c == null) return null;
-
-        string tierColor = c.Def.Tier switch
-        {
-            "T0" => "#FF5450",
-            "T1" => "#F5B82E",
-            "T2" => "#C06BFF",
-            "T3" => "#45A6FF",
-            _ => "#9FB4BA",
-        };
-        string nameEnc = WebUtility.HtmlEncode(c.Def.Name);
-        int rev = c.Items.Count(x => x.Revealed);
-        int total = c.Items.Count;
-        int revVal = c.Items.Where(x => x.Revealed).Sum(x => x.Spec.Value);
-        string stateInfo = !c.IsOpen
-            ? $"CLOSED  •  {c.Def.GridW}x{c.Def.GridH}  •  {c.Def.Tier}"
-            : (rev < total ? $"OPEN ({rev}/{total} searched)  •  {c.Def.GridW}x{c.Def.GridH}" : $"OPEN ({total} items • {RarityStyle.FormatCompactValue(revVal)})");
-        string action = !c.IsOpen ? "Search" : "Loot";
-        return $"<font color='#EAEBEB'>Press </font><font color='#0FF796'><b>[E]</b></font>" +
-               $"<font color='#EAEBEB'> to {action} </font><font color='{tierColor}'><b>{nameEnc}</b></font>" +
-               $"<br><font color='{tierColor}' class='fontSize-s'>{stateInfo}</font>";
+        // Center-screen HTML prompt suppressed per user preference; pressing [E] while looking at a container still opens it cleanly.
+        return null;
     }
 
     private void OpenContainerSearchUi(CCSPlayerController player, WorldContainerInstance inst)
@@ -685,9 +663,10 @@ public sealed partial class ItemSpawner
             }
         }
 
-        // 2. Drain throttled container HUD queue (2 calls / 3 ticks -> zero netchan overflow)
-        if (containerRenderQueues.Count > 0 && (Server.TickCount % 3) == 0)
+        // 2. Drain container HUD queue fast (20 calls / tick every tick -> <0.10s full update, zero stale colors or half-sized tiles!)
+        if (containerRenderQueues.Count > 0)
         {
+            const int MaxContainerCallsPerTick = 20;
             foreach (int slot in containerRenderQueues.Keys.ToArray())
             {
                 if (!containerRenderQueues.TryGetValue(slot, out var q) || q.Count == 0)
@@ -696,7 +675,7 @@ public sealed partial class ItemSpawner
                     continue;
                 }
                 int sent = 0;
-                while (sent < MaxInvCallsPerTick && q.Count > 0)
+                while (sent < MaxContainerCallsPerTick && q.Count > 0)
                 {
                     try { q.Dequeue()(); } catch { }
                     sent++;
@@ -704,6 +683,43 @@ public sealed partial class ItemSpawner
                 if (q.Count == 0) containerRenderQueues.Remove(slot);
             }
         }
+    }
+
+    private static bool CanPlaceInContainer(WorldContainerInstance inst, int x, int y, int w, int h, int ignoreUid = -1)
+    {
+        if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > inst.Def.GridW || y + h > inst.Def.GridH) return false;
+        if (ignoreUid < 0 && inst.Items.Count >= MaxContainerUiSlots) return false;
+        foreach (var o in inst.Items)
+        {
+            if (o.SlotUid == ignoreUid) continue;
+            bool overlap = x < o.X + o.W && x + w > o.X && y < o.Y + o.H && y + h > o.Y;
+            if (overlap) return false;
+        }
+        return true;
+    }
+
+    private static bool TryPlaceIntoInvAt(PlayerBlockInventory inv, ItemSelection spec, GridContainerKind kind, int cx, int cy, out GridItemInstance? placed)
+    {
+        placed = null;
+        GridContainer dst = inv.GetContainer(kind);
+        (int cw, int ch)[] orientations = spec.GridW == spec.GridH
+            ? new[] { (spec.GridW, spec.GridH) }
+            : new[] { (spec.GridW, spec.GridH), (spec.GridH, spec.GridW) };
+
+        // 1. Try exact clicked cell (cx, cy) — clamped inward if near right/bottom edge
+        foreach (var (tw, th) in orientations)
+        {
+            int px = Math.Clamp(cx, 0, Math.Max(0, dst.Cols - tw));
+            int py = Math.Clamp(cy, 0, Math.Max(0, dst.Rows - th));
+            if (dst.CanPlace(px, py, tw, th))
+            {
+                placed = inv.TryAddAt(spec, kind, px, py, tw, th);
+                if (placed != null) return true;
+            }
+        }
+        // 2. Fallback: any open spot in that clicked container
+        placed = inv.TryAddTo(spec, kind);
+        return placed != null;
     }
 
     private bool TryHandleContainerHudClick(CCSPlayerController player, CCSCustomHudLayout layout, string id)
@@ -715,12 +731,6 @@ public sealed partial class ItemSpawner
         if (id == "cnt_close" || id == "cnt_dim")
         {
             CloseContainerSearchUi(player);
-            return true;
-        }
-        if (id == "cnt_open_bag")
-        {
-            CloseContainerSearchUi(player);
-            OpenInventoryUi(player);
             return true;
         }
         if (!containerSessions.TryGetValue(player.Slot, out var session))
@@ -735,75 +745,149 @@ public sealed partial class ItemSpawner
 
         PlayerBlockInventory inv = GetInventory(player);
 
-        if (id == "cnt_toggle_lid")
+        // 1. Click on LEFT Operator Inventory item (cpkt_i_*, crig_i_*, csaf_i_*, cbag_i_*) -> select item
+        static bool TryParseInvItemClick(string clickId, out GridContainerKind kind, out int slotIdx)
         {
-            SetContainerOpenState(inst, !inst.IsOpen);
-            session.StatusMessage = inst.IsOpen ? "Played OPEN lid animation." : "Played CLOSE lid animation.";
-            RenderContainerSearchUi(containerHud, player, session, inst);
-            return true;
-        }
-
-        if (id == "cnt_take_all")
-        {
-            int taken = 0;
-            int failed = 0;
-            foreach (var item in inst.Items.Where(x => x.Revealed).ToList())
-            {
-                GridItemInstance? added = inv.TryAutoAdd(item.Spec);
-                if (added != null)
-                {
-                    inst.Items.Remove(item);
-                    if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
-                    taken++;
-                }
-                else failed++;
-            }
-            if (inst.SearchingIndex >= inst.Items.Count)
-                inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
-            session.SelectedSlotUid = null;
-            session.StatusMessage = taken > 0
-                ? $"Looted {taken} item(s) to inventory" + (failed > 0 ? $" ({failed} didn't fit)." : ".")
-                : (failed > 0 ? "Inventory full! Free up space or drop an item." : "Wait for items to finish searching first.");
-            RenderContainerSearchUi(containerHud, player, session, inst);
-            return true;
-        }
-
-        // Click on LEFT Operator Inventory slots (cpkt_i_*, crig_i_*, csaf_i_*, cbag_i_*)
-        static bool TryParseInvClick(string clickId, out GridContainerKind kind, out int slotIdx)
-        {
-            kind = GridContainerKind.Backpack;
-            slotIdx = -1;
+            kind = GridContainerKind.Backpack; slotIdx = -1;
             if (clickId.StartsWith("cpkt_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out slotIdx)) { kind = GridContainerKind.Pockets; return true; }
             if (clickId.StartsWith("crig_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out slotIdx)) { kind = GridContainerKind.ChestRig; return true; }
             if (clickId.StartsWith("csaf_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out slotIdx)) { kind = GridContainerKind.SafeBox; return true; }
             if (clickId.StartsWith("cbag_i_", StringComparison.Ordinal) && int.TryParse(clickId.Substring(7), out slotIdx)) { kind = GridContainerKind.Backpack; return true; }
             return false;
         }
-        if (TryParseInvClick(id, out GridContainerKind invKind, out int invIdx))
+        if (TryParseInvItemClick(id, out GridContainerKind invKind, out int invIdx))
         {
             var grid = inv.GetContainer(invKind);
             if (invIdx >= 0 && invIdx < grid.Items.Count)
             {
                 var gi = grid.Items[invIdx];
                 session.SelectedSlotUid = null;
-                session.SelectedInvUid = gi.InstanceId;
-                session.StatusMessage = $"Selected {gi.Spec.DisplayName} in {grid.DisplayName} — press TO SAFE or DROP 3D to free space.";
+                session.SelectedInvUid = session.SelectedInvUid == gi.InstanceId ? null : gi.InstanceId;
                 RenderContainerSearchUi(containerHud, player, session, inst);
             }
             return true;
         }
 
-        // Click on RIGHT container item slot cnt_i_0 .. cnt_i_15
+        // 2. Click on LEFT Operator Inventory cell (cpkt_c_x_y, crig_c_x_y, csaf_c_x_y, cbag_c_x_y) -> MOVE selected item there!
+        static bool TryParseInvCellClick(string clickId, out GridContainerKind kind, out int cx, out int cy)
+        {
+            kind = GridContainerKind.Backpack; cx = 0; cy = 0;
+            string[] parts = clickId.Split('_');
+            if (parts.Length != 4 || parts[1] != "c") return false;
+            if (!int.TryParse(parts[2], out cx) || !int.TryParse(parts[3], out cy)) return false;
+            if (parts[0] == "cpkt") { kind = GridContainerKind.Pockets; return true; }
+            if (parts[0] == "crig") { kind = GridContainerKind.ChestRig; return true; }
+            if (parts[0] == "csaf") { kind = GridContainerKind.SafeBox; return true; }
+            if (parts[0] == "cbag") { kind = GridContainerKind.Backpack; return true; }
+            return false;
+        }
+        if (TryParseInvCellClick(id, out GridContainerKind dstKind, out int dstX, out int dstY))
+        {
+            // A) Moving from RIGHT Container -> LEFT Inventory cell!
+            if (session.SelectedSlotUid.HasValue)
+            {
+                int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed);
+                if (sidx >= 0)
+                {
+                    var slot = inst.Items[sidx];
+                    if (TryPlaceIntoInvAt(inv, slot.Spec, dstKind, dstX, dstY, out GridItemInstance? added) && added != null)
+                    {
+                        inst.Items.RemoveAt(sidx);
+                        if (inst.SearchingIndex > sidx) inst.SearchingIndex--;
+                        else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
+                        if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
+                        session.SelectedSlotUid = null;
+                        RenderContainerSearchUi(containerHud, player, session, inst);
+                    }
+                }
+                return true;
+            }
+            // B) Moving from LEFT Inventory -> LEFT Inventory cell (rearrange between Pockets / Rig / Safe / Backpack)!
+            if (session.SelectedInvUid.HasValue)
+            {
+                GridItemInstance? selInv = inv.FindByInstanceId(session.SelectedInvUid.Value);
+                if (selInv != null)
+                {
+                    GridContainer dstGrid = inv.GetContainer(dstKind);
+                    int clampedX = Math.Clamp(dstX, 0, Math.Max(0, dstGrid.Cols - selInv.W));
+                    int clampedY = Math.Clamp(dstY, 0, Math.Max(0, dstGrid.Rows - selInv.H));
+                    bool moved = inv.TryMove(selInv, dstKind, clampedX, clampedY, out _);
+                    if (!moved && (clampedX != dstX || clampedY != dstY))
+                        moved = inv.TryMove(selInv, dstKind, dstX, dstY, out _);
+                    if (moved)
+                    {
+                        if (PlayerBlockInventory.IsMediShot(selInv)) SyncPlayerMediShots(player);
+                        session.SelectedInvUid = null;
+                        RenderContainerSearchUi(containerHud, player, session, inst);
+                    }
+                }
+                return true;
+            }
+            return true;
+        }
+
+        // 3. Click on RIGHT Container cell (cnt_c_x_y) -> move selected item (from Inventory or Container) into Container!
+        if (id.StartsWith("cnt_c_", StringComparison.Ordinal))
+        {
+            string[] parts = id.Split('_');
+            if (parts.Length == 4 && int.TryParse(parts[2], out int cx) && int.TryParse(parts[3], out int cy))
+            {
+                if (session.SelectedInvUid.HasValue)
+                {
+                    GridItemInstance? selInv = inv.FindByInstanceId(session.SelectedInvUid.Value);
+                    if (selInv != null)
+                    {
+                        foreach (var (tw, th) in new[] { (selInv.W, selInv.H), (selInv.H, selInv.W) })
+                        {
+                            int px = Math.Clamp(cx, 0, Math.Max(0, inst.Def.GridW - tw));
+                            int py = Math.Clamp(cy, 0, Math.Max(0, inst.Def.GridH - th));
+                            if (CanPlaceInContainer(inst, px, py, tw, th))
+                            {
+                                inv.GetContainer(selInv.Container).Items.Remove(selInv);
+                                if (PlayerBlockInventory.IsMediShot(selInv)) SyncPlayerMediShots(player);
+                                inst.Items.Add(new ContainerItemSlot
+                                {
+                                    SlotUid = inst.NextSlotUid++,
+                                    Spec = selInv.Spec,
+                                    X = px, Y = py, W = tw, H = th,
+                                    Revealed = true,
+                                });
+                                session.SelectedInvUid = null;
+                                RenderContainerSearchUi(containerHud, player, session, inst);
+                                return true;
+                            }
+                        }
+                    }
+                }
+                else if (session.SelectedSlotUid.HasValue)
+                {
+                    int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed);
+                    if (sidx >= 0)
+                    {
+                        var slot = inst.Items[sidx];
+                        int px = Math.Clamp(cx, 0, Math.Max(0, inst.Def.GridW - slot.W));
+                        int py = Math.Clamp(cy, 0, Math.Max(0, inst.Def.GridH - slot.H));
+                        if (CanPlaceInContainer(inst, px, py, slot.W, slot.H, slot.SlotUid))
+                        {
+                            slot.X = px; slot.Y = py;
+                            session.SelectedSlotUid = null;
+                            RenderContainerSearchUi(containerHud, player, session, inst);
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        // 4. Click on RIGHT container item slot cnt_i_0 .. cnt_i_15
         if (id.StartsWith("cnt_i_", StringComparison.Ordinal) && int.TryParse(id.Substring(6), out int idx))
         {
             if (idx >= 0 && idx < inst.Items.Count)
             {
                 var slot = inst.Items[idx];
-                if (!slot.Revealed)
-                {
-                    session.StatusMessage = "Still searching that slot...";
-                }
-                else if (session.SelectedSlotUid == slot.SlotUid)
+                if (!slot.Revealed) return true;
+
+                if (session.SelectedSlotUid == slot.SlotUid)
                 {
                     // Second click quick-loots directly into inventory!
                     GridItemInstance? added = inv.TryAutoAdd(slot.Spec);
@@ -815,130 +899,18 @@ public sealed partial class ItemSpawner
                         if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
                         session.SelectedSlotUid = null;
                         session.SelectedInvUid = null;
-                        session.StatusMessage = $"Quick-looted {slot.Spec.DisplayName} -> {inv.GetContainer(added.Container).DisplayName}.";
-                    }
-                    else
-                    {
-                        session.StatusMessage = "Inventory full! Click an item on the left and press DROP 3D.";
                     }
                 }
                 else
                 {
                     session.SelectedInvUid = null;
                     session.SelectedSlotUid = slot.SlotUid;
-                    session.StatusMessage = $"Selected {slot.Spec.DisplayName} — click again to quick-loot or press << TO BAG / << TO SAFE.";
                 }
                 RenderContainerSearchUi(containerHud, player, session, inst);
             }
             return true;
         }
 
-        // Action buttons for selected LEFT inventory item (move to Safe or Drop 3D to free space!)
-        if (session.SelectedInvUid.HasValue)
-        {
-            GridItemInstance? invItem = inv.FindByInstanceId(session.SelectedInvUid.Value);
-            if (invItem != null)
-            {
-                if (id == "cnt_take_safe" && invItem.Container != GridContainerKind.SafeBox)
-                {
-                    if (inv.TryAddTo(invItem.Spec, GridContainerKind.SafeBox) != null)
-                    {
-                        inv.GetContainer(invItem.Container).Items.Remove(invItem);
-                        session.SelectedInvUid = null;
-                        session.StatusMessage = $"Moved {invItem.Spec.DisplayName} into 2x2 Safe Box!";
-                    }
-                    else session.StatusMessage = "Does not fit in 2x2 Safe Box.";
-                    RenderContainerSearchUi(containerHud, player, session, inst);
-                    return true;
-                }
-                if (id == "cnt_drop_world")
-                {
-                    CCSPlayerPawn? pawn = player.PlayerPawn.Value;
-                    if (pawn != null && pawn.IsValid && pawn.AbsOrigin != null)
-                    {
-                        QAngle eye = pawn.EyeAngles;
-                        double pr = eye.X * Math.PI / 180.0;
-                        double yr = eye.Y * Math.PI / 180.0;
-                        float fx = (float)(Math.Cos(pr) * Math.Cos(yr));
-                        float fy = (float)(Math.Cos(pr) * Math.Sin(yr));
-                        float fz = (float)(-Math.Sin(pr));
-                        Vector sp = new(pawn.AbsOrigin.X + pawn.ViewOffset.X + fx * 48f, pawn.AbsOrigin.Y + pawn.ViewOffset.Y + fy * 48f, pawn.AbsOrigin.Z + pawn.ViewOffset.Z + fz * 20f - 4f);
-                        Vector vel = new(fx * 115f, fy * 115f, Math.Max(30f, fz * 85f + 40f));
-                        if (TrySpawnWorldItem(invItem.Spec, sp, new QAngle(0, (eye.Y + 180f) % 360f, 0), vel, out string err))
-                        {
-                            inv.GetContainer(invItem.Container).Items.Remove(invItem);
-                            if (PlayerBlockInventory.IsMediShot(invItem)) SyncPlayerMediShots(player);
-                            session.SelectedInvUid = null;
-                            session.StatusMessage = $"Dropped {invItem.Spec.DisplayName} from inventory as 3D prop!";
-                        }
-                        else session.StatusMessage = "Drop failed: " + err;
-                    }
-                    RenderContainerSearchUi(containerHud, player, session, inst);
-                    return true;
-                }
-            }
-        }
-
-        // Action buttons for selected revealed item
-        if (session.SelectedSlotUid.HasValue)
-        {
-            int sidx = inst.Items.FindIndex(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed);
-            if (sidx >= 0)
-            {
-                var slot = inst.Items[sidx];
-                if (id == "cnt_take_bag")
-                {
-                    GridItemInstance? added = inv.TryAutoAdd(slot.Spec);
-                    if (added != null)
-                    {
-                        inst.Items.RemoveAt(sidx);
-                        if (inst.SearchingIndex > sidx) inst.SearchingIndex--;
-                        else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
-                        if (PlayerBlockInventory.IsMediShot(added)) SyncPlayerMediShots(player);
-                        session.SelectedSlotUid = null;
-                        session.StatusMessage = $"Moved {slot.Spec.DisplayName} -> {inv.GetContainer(added.Container).DisplayName}.";
-                    }
-                    else session.StatusMessage = "Inventory full! Free up space or drop an item.";
-                }
-                else if (id == "cnt_take_safe")
-                {
-                    if (inv.TryAddTo(slot.Spec, GridContainerKind.SafeBox) != null)
-                    {
-                        inst.Items.RemoveAt(sidx);
-                        if (inst.SearchingIndex > sidx) inst.SearchingIndex--;
-                        else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
-                        session.SelectedSlotUid = null;
-                        session.StatusMessage = $"Secured {slot.Spec.DisplayName} in 2x2 Safe Box!";
-                    }
-                    else session.StatusMessage = "Does not fit in 2x2 Safe Box.";
-                }
-                else if (id == "cnt_drop_world")
-                {
-                    CCSPlayerPawn? pawn = player.PlayerPawn.Value;
-                    if (pawn != null && pawn.IsValid && pawn.AbsOrigin != null)
-                    {
-                        QAngle eye = pawn.EyeAngles;
-                        double pr = eye.X * Math.PI / 180.0;
-                        double yr = eye.Y * Math.PI / 180.0;
-                        float fx = (float)(Math.Cos(pr) * Math.Cos(yr));
-                        float fy = (float)(Math.Cos(pr) * Math.Sin(yr));
-                        float fz = (float)(-Math.Sin(pr));
-                        Vector sp = new(pawn.AbsOrigin.X + pawn.ViewOffset.X + fx * 48f, pawn.AbsOrigin.Y + pawn.ViewOffset.Y + fy * 48f, pawn.AbsOrigin.Z + pawn.ViewOffset.Z + fz * 20f - 4f);
-                        Vector vel = new(fx * 115f, fy * 115f, Math.Max(30f, fz * 85f + 40f));
-                        if (TrySpawnWorldItem(slot.Spec, sp, new QAngle(0, (eye.Y + 180f) % 360f, 0), vel, out string err))
-                        {
-                            inst.Items.RemoveAt(sidx);
-                            if (inst.SearchingIndex > sidx) inst.SearchingIndex--;
-                            else if (inst.SearchingIndex >= inst.Items.Count) inst.SearchingIndex = inst.Items.FindIndex(x => !x.Revealed);
-                            session.SelectedSlotUid = null;
-                            session.StatusMessage = $"Dropped {slot.Spec.DisplayName} as 3D physics prop!";
-                        }
-                        else session.StatusMessage = "Drop failed: " + err;
-                    }
-                }
-                RenderContainerSearchUi(containerHud, player, session, inst);
-            }
-        }
         return true;
     }
 
@@ -947,8 +919,10 @@ public sealed partial class ItemSpawner
         PlayerBlockInventory inv = GetInventory(player);
         if (!containerHudCaches.TryGetValue(player.Slot, out var cache))
             cache = containerHudCaches[player.Slot] = new HudDiffCache();
-        if (!containerRenderQueues.TryGetValue(player.Slot, out var queue))
-            queue = containerRenderQueues[player.Slot] = new Queue<Action>();
+        // Clear any stale un-sent queue from a previous frame BEFORE queuing fresh diffs;
+        // because cache is ONLY updated inside execution, the cache always matches what the client ACTUALLY received!
+        var queue = new Queue<Action>();
+        containerRenderQueues[player.Slot] = queue;
 
         nint hudH = hud.Handle;
         nint plH = player.Handle;
@@ -958,55 +932,83 @@ public sealed partial class ItemSpawner
         void SetText(string k, string v)
         {
             if (cache.LastTexts.TryGetValue(k, out string? prev) && string.Equals(prev, v, StringComparison.Ordinal)) return;
-            cache.LastTexts[k] = v;
             string ck = k, cv = v;
             queue.Enqueue(() =>
             {
                 if (containerHud != null && containerHud.IsValid && containerHud.EntityHandle.Raw == hudRaw && player.IsValid && player.EntityHandle.Raw == plRaw)
+                {
                     NativeAPI.SetDialogVariableStringForPlayer(hudH, plH, ContainerSearchRootId, ck, cv);
+                    cache.LastTexts[ck] = cv;
+                }
             });
         }
         void SetCls(string panel, string cls, bool val)
         {
             var key = (panel, cls);
             if (cache.LastClasses.TryGetValue(key, out bool prev)) { if (prev == val) return; }
-            else if (!val) { cache.LastClasses[key] = false; return; }
-            cache.LastClasses[key] = val;
+            else if (!val) return;
             string cp = panel, cc = cls; bool cv = val;
             queue.Enqueue(() =>
             {
                 if (containerHud != null && containerHud.IsValid && containerHud.EntityHandle.Raw == hudRaw && player.IsValid && player.EntityHandle.Raw == plRaw)
+                {
                     NativeAPI.SetHasClassForPlayer(hudH, plH, cp, cc, cv);
+                    cache.LastClasses[(cp, cc)] = cv;
+                }
             });
+        }
+        void SetQualityExclusive(string panel, int activeQ)
+        {
+            // ALWAYS clear old Q classes BEFORE enabling activeQ so CSS cascade never leaves a stale higher Q!
+            for (int q = 1; q <= 6; q++)
+                if (q != activeQ) SetCls(panel, "Q" + q, false);
+            if (activeQ >= 1 && activeQ <= 6)
+                SetCls(panel, "Q" + activeQ, true);
         }
         void SetIconCls(string panel, string? iconClass)
         {
             if (cache.AppliedIconClasses.TryGetValue(panel, out string? prev) && prev != iconClass)
             {
-                SetCls(panel, prev, false);
-                cache.AppliedIconClasses.Remove(panel);
+                string oldCls = prev;
+                queue.Enqueue(() =>
+                {
+                    if (containerHud != null && containerHud.IsValid && containerHud.EntityHandle.Raw == hudRaw && player.IsValid && player.EntityHandle.Raw == plRaw)
+                    {
+                        NativeAPI.SetHasClassForPlayer(hudH, plH, panel, oldCls, false);
+                        if (cache.AppliedIconClasses.TryGetValue(panel, out string? cur) && cur == oldCls)
+                            cache.AppliedIconClasses.Remove(panel);
+                    }
+                });
             }
             if (!string.IsNullOrEmpty(iconClass))
             {
-                SetCls(panel, iconClass, true);
+                if (!cache.AppliedIconClasses.TryGetValue(panel, out string? cur) || cur != iconClass)
+                {
+                    string newCls = iconClass;
+                    queue.Enqueue(() =>
+                    {
+                        if (containerHud != null && containerHud.IsValid && containerHud.EntityHandle.Raw == hudRaw && player.IsValid && player.EntityHandle.Raw == plRaw)
+                        {
+                            NativeAPI.SetHasClassForPlayer(hudH, plH, panel, newCls, true);
+                            cache.AppliedIconClasses[panel] = newCls;
+                        }
+                    });
+                }
                 SetCls(panel, "HasIcon", true);
-                cache.AppliedIconClasses[panel] = iconClass;
             }
-            else SetCls(panel, "HasIcon", false);
+            else
+            {
+                SetCls(panel, "HasIcon", false);
+            }
         }
 
-        int revCount = inst.Items.Count(x => x.Revealed);
-        int totCount = inst.Items.Count;
         int revValue = inst.Items.Where(x => x.Revealed).Sum(x => x.Spec.Value);
-        int bagValue = inv.TotalValue;
-
         SetText("cnt_title", inst.Def.Name.ToUpperInvariant());
-        SetText("cnt_sub", $"TIER {inst.Def.Tier}  //  {inst.Def.GridW}x{inst.Def.GridH}  •  {inst.Def.SearchTimePerItem:0.00}s / SLOT");
-        SetText("inv_bag_val", bagValue.ToString("N0"));
         SetText("cnt_value", revValue.ToString("N0"));
-        SetText("cnt_prog", revCount < totCount ? $"SEARCH {revCount}/{totCount}" : (totCount == 0 ? "EMPTY" : $"{totCount}/{totCount}"));
-        SetText("cnt_tier_badge", $"{inst.Def.Tier}  •  {inst.Def.GridW}x{inst.Def.GridH}  •  {(inst.IsOpen ? "LID OPEN" : "LID CLOSED")}");
-        SetText("inv_summary", $"{inv.TotalWeight:0.0} / 45 KG  •  CLICK ITEM TO DROP OR MOVE TO SAFE");
+        SetText("inv_pkt", $"{inv.Pockets.UsedCells}/{inv.Pockets.TotalCells}");
+        SetText("inv_rig", $"{inv.ChestRig.UsedCells}/{inv.ChestRig.TotalCells}");
+        SetText("inv_saf", $"{inv.SafeBox.UsedCells}/{inv.SafeBox.TotalCells}");
+        SetText("inv_bag", $"{inv.Backpack.UsedCells}/{inv.Backpack.TotalCells}");
 
         // Render LEFT Operator Inventory grids (Pockets 4x1, Rig 4x2, Safe 2x2, Backpack 6x9)
         void RenderInvGrid(GridContainer grid, string prefix, int maxSlots, int maxCols, int maxRows)
@@ -1017,23 +1019,23 @@ public sealed partial class ItemSpawner
                 if (i < grid.Items.Count)
                 {
                     var gi = grid.Items[i];
-                    SetCls(pid, "show", true);
-                    SetCls(pid, "Sel", session.SelectedInvUid == gi.InstanceId);
                     for (int x = 0; x < maxCols; x++) SetCls(pid, "X" + x, gi.X == x);
                     for (int y = 0; y < maxRows; y++) SetCls(pid, "Y" + y, gi.Y == y);
                     for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, gi.W == w);
                     for (int h = 1; h <= 4; h++) SetCls(pid, "H" + h, gi.H == h);
-                    int qCls = RarityStyle.ClampQualityClass(gi.Spec.Quality);
-                    for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, qCls == q);
+                    SetQualityExclusive(pid, RarityStyle.ClampQualityClass(gi.Spec.Quality));
                     SetIconCls(pid, gi.Spec.IconClass);
                     SetText(pid + "_name", gi.Spec.DisplayName);
                     SetText(pid + "_tag", gi.Spec.CategoryTag);
                     SetText(pid + "_val", RarityStyle.FormatCompactValue(gi.Spec.Value));
+                    SetCls(pid, "Sel", session.SelectedInvUid == gi.InstanceId);
+                    SetCls(pid, "show", true);
                 }
                 else
                 {
                     SetCls(pid, "show", false);
                     SetCls(pid, "Sel", false);
+                    SetQualityExclusive(pid, 0);
                     SetIconCls(pid, null);
                 }
             }
@@ -1054,10 +1056,6 @@ public sealed partial class ItemSpawner
             {
                 var it = inst.Items[i];
                 bool isSearching = !it.Revealed && i == inst.SearchingIndex;
-                SetCls(pid, "show", true);
-                SetCls(pid, "Unsearched", !it.Revealed && !isSearching);
-                SetCls(pid, "Searching", isSearching);
-                SetCls(pid, "Sel", it.Revealed && session.SelectedSlotUid == it.SlotUid);
                 for (int x = 0; x < 6; x++) SetCls(pid, "X" + x, it.X == x);
                 for (int y = 0; y < 7; y++) SetCls(pid, "Y" + y, it.Y == y);
                 for (int w = 1; w <= 4; w++) SetCls(pid, "W" + w, it.W == w);
@@ -1065,22 +1063,28 @@ public sealed partial class ItemSpawner
 
                 if (it.Revealed)
                 {
-                    int qCls = RarityStyle.ClampQualityClass(it.Spec.Quality);
-                    for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, qCls == q);
+                    SetCls(pid, "Unsearched", false);
+                    SetCls(pid, "Searching", false);
+                    SetQualityExclusive(pid, RarityStyle.ClampQualityClass(it.Spec.Quality));
                     SetIconCls(pid, it.Spec.IconClass);
                     SetText(pid + "_name", it.Spec.DisplayName);
                     SetText(pid + "_tag", it.Spec.CategoryTag);
                     SetText(pid + "_val", RarityStyle.FormatCompactValue(it.Spec.Value));
+                    SetCls(pid, "Sel", session.SelectedSlotUid == it.SlotUid);
                 }
                 else
                 {
                     // Zero rarity color leak while searching or unsearched!
-                    for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, false);
+                    SetQualityExclusive(pid, 0);
                     SetIconCls(pid, null);
+                    SetCls(pid, "Sel", false);
+                    SetCls(pid, "Unsearched", !isSearching);
+                    SetCls(pid, "Searching", isSearching);
                     SetText(pid + "_name", isSearching ? "SCANNING..." : "");
                     SetText(pid + "_tag", isSearching ? "..." : "?");
                     SetText(pid + "_val", "");
                 }
+                SetCls(pid, "show", true);
             }
             else
             {
@@ -1088,63 +1092,10 @@ public sealed partial class ItemSpawner
                 SetCls(pid, "Sel", false);
                 SetCls(pid, "Unsearched", false);
                 SetCls(pid, "Searching", false);
-                for (int q = 1; q <= 6; q++) SetCls(pid, "Q" + q, false);
+                SetQualityExclusive(pid, 0);
                 SetIconCls(pid, null);
             }
         }
-
-        // Inline selected item strip (supports either RIGHT container item OR LEFT inventory item!)
-        var selCnt = session.SelectedSlotUid.HasValue
-            ? inst.Items.FirstOrDefault(x => x.SlotUid == session.SelectedSlotUid.Value && x.Revealed)
-            : null;
-        var selInv = (selCnt == null && session.SelectedInvUid.HasValue)
-            ? inv.FindByInstanceId(session.SelectedInvUid.Value)
-            : null;
-
-        if (selCnt != null)
-        {
-            int qCls = RarityStyle.ClampQualityClass(selCnt.Spec.Quality);
-            for (int q = 1; q <= 6; q++) SetCls("CntInspector", "Q" + q, qCls == q);
-            SetIconCls("CntInspector", selCnt.Spec.IconClass);
-            SetText("csel_rarity", RarityStyle.TierLabel(selCnt.Spec.Quality));
-            SetText("csel_cat", $"CONTAINER  •  {InferItemCategory(selCnt.Spec).ToUpperInvariant()}");
-            SetText("csel_name", selCnt.Spec.DisplayName);
-            SetText("csel_meta", $"{selCnt.W}x{selCnt.H}  •  {selCnt.Spec.WeightKg:0.0} kg  •  ${selCnt.Spec.Value:N0}  •  Double-click to quick-loot");
-            SetCls("cnt_take_bag", "Dis", false);
-            SetCls("cnt_take_safe", "Dis", selCnt.W > 2 || selCnt.H > 2);
-            SetCls("cnt_drop_world", "Dis", false);
-        }
-        else if (selInv != null)
-        {
-            int qCls = RarityStyle.ClampQualityClass(selInv.Spec.Quality);
-            for (int q = 1; q <= 6; q++) SetCls("CntInspector", "Q" + q, qCls == q);
-            SetIconCls("CntInspector", selInv.Spec.IconClass);
-            SetText("csel_rarity", RarityStyle.TierLabel(selInv.Spec.Quality));
-            SetText("csel_cat", $"YOUR {inv.GetContainer(selInv.Container).DisplayName.ToUpperInvariant()}");
-            SetText("csel_name", selInv.Spec.DisplayName);
-            SetText("csel_meta", $"{selInv.W}x{selInv.H}  •  {selInv.Spec.WeightKg:0.0} kg  •  ${selInv.Spec.Value:N0}  •  Press DROP 3D to make room");
-            SetCls("cnt_take_bag", "Dis", true);
-            SetCls("cnt_take_safe", "Dis", selInv.Container == GridContainerKind.SafeBox || selInv.W > 2 || selInv.H > 2);
-            SetCls("cnt_drop_world", "Dis", false);
-        }
-        else
-        {
-            for (int q = 1; q <= 6; q++) SetCls("CntInspector", "Q" + q, false);
-            SetIconCls("CntInspector", null);
-            SetText("csel_rarity", inst.Items.Any(x => !x.Revealed) ? "SCANNING" : "READY");
-            SetText("csel_cat", inst.Def.Name.ToUpperInvariant());
-            SetText("csel_name", inst.Items.Any(x => x.Revealed) ? "SELECT ANY ITEM (LEFT OR RIGHT)" : "SEARCHING CONTAINER SLOTS...");
-            SetText("csel_meta", "Click a revealed item on the right to loot, or an item on the left to drop 3D");
-            SetCls("cnt_take_bag", "Dis", true);
-            SetCls("cnt_take_safe", "Dis", true);
-            SetCls("cnt_drop_world", "Dis", true);
-        }
-
-        SetText("cnt_status", session.StatusMessage);
-        SetText("inv_pkt", $"{inv.Pockets.UsedCells}/{inv.Pockets.TotalCells}");
-        SetText("inv_rig", $"{inv.ChestRig.UsedCells}/{inv.ChestRig.TotalCells}");
-        SetText("inv_saf", $"{inv.SafeBox.UsedCells}/{inv.SafeBox.TotalCells}");
-        SetText("inv_bag", $"{inv.Backpack.UsedCells}/{inv.Backpack.TotalCells}");
     }
 
     private void CmdContainerOpen(CCSPlayerController? player, CommandInfo cmd)

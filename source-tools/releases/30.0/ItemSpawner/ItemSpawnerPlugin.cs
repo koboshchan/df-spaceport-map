@@ -30,7 +30,7 @@ public sealed partial class ItemSpawner : BasePlugin
     private const string InvLiteHudResource = "panorama/layout/custom_game/raid_inv_lite.vxml_c";
     private const string InvLiteRootId = "InvLiteRoot";
     private const int MaxWorldItems = 128;
-    private const int MaxInvCallsPerTick = 2;
+    private const int MaxInvCallsPerTick = 16;
 
     private sealed class WorldLootItem
     {
@@ -369,6 +369,15 @@ public sealed partial class ItemSpawner : BasePlugin
         if (lastBuyKeyAt.TryGetValue(player.Slot, out float prev) && (now - prev) < 0.25f)
             return HookResult.Handled;
         lastBuyKeyAt[player.Slot] = now;
+
+        // If Container Search UI is currently open, pressing [B] closes it cleanly!
+        bool cntOpen = containerSessions.ContainsKey(player.Slot) ||
+                       (containerHud != null && containerHud.IsValid && NativeAPI.IsInputCaptureEnabled(containerHud.Handle, player.Handle));
+        if (cntOpen)
+        {
+            CloseContainerSearchUi(player);
+            return HookResult.Handled;
+        }
 
         if (invOpen)
             CloseInventoryUi(player);
