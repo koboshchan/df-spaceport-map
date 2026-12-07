@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
@@ -58,7 +59,8 @@ public sealed partial class ItemSpawner
     private readonly Dictionary<ulong, SsgUserBinding> ssgBindings = new();
     private readonly Dictionary<ulong, SsgLinkUiState> ssgLinkStates = new();
     private readonly HashSet<ulong> ssgLinkInFlight = new();
-    private readonly HttpClient ssgHttp = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private readonly HttpClient ssgHttp = new() { Timeout = TimeSpan.FromSeconds(25) };
+    private readonly SemaphoreSlim ssgMoneyGate = new(1, 1);
 
     private static string? SsgApiOrigin => Environment.GetEnvironmentVariable("SSG_API_ORIGIN")?.Trim().TrimEnd('/');
     private static string? SsgClientId => Environment.GetEnvironmentVariable("SSG_CLIENT_ID")?.Trim();
@@ -452,9 +454,136 @@ public sealed partial class ItemSpawner
         });
     }
 
+    private static bool IsRetryableSsgStatus(int statusCode) =>
+        statusCode is 408 or 429 or 500 or 502 or 503 or 504;
+
+    private async Task SendSsgMoneyWithRetryAsync(
+        bool isDebit,
+        ulong steamId,
+        string appUserId,
+        long amountCents,
+        string safeKey,
+        string safeDesc,
+        string safeRef)
+    {
+        string kind = isDebit ? "DEBIT" : "CREDIT";
+        string path = isDebit
+            ? $"/api/v1/users/{Uri.EscapeDataString(appUserId)}/debits"
+            : $"/api/v1/users/{Uri.EscapeDataString(appUserId)}/credits";
+
+        int[] backoffMs = { 1000, 2000, 4000, 6000, 8000, 10000 };
+        int maxAttempts = backoffMs.Length + 1;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            if (pluginUnloaded) return;
+
+            bool shouldRetry = false;
+            int delayMs = attempt <= backoffMs.Length ? backoffMs[attempt - 1] : 5000;
+
+            await ssgMoneyGate.WaitAsync();
+            try
+            {
+                using HttpRequestMessage req = CreateSsgRequest(HttpMethod.Post, path, safeKey);
+                if (isDebit)
+                {
+                    req.Content = JsonContent.Create(new
+                    {
+                        amount_cents = amountCents,
+                        description = safeDesc,
+                        external_reference = safeRef,
+                    });
+                }
+                else
+                {
+                    req.Content = JsonContent.Create(new
+                    {
+                        amount_cents = amountCents,
+                        description = safeDesc,
+                        external_reference = safeRef,
+                        credit_reason = "mint",
+                    });
+                }
+
+                using HttpResponseMessage resp = await ssgHttp.SendAsync(req);
+                string body = await resp.Content.ReadAsStringAsync();
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    long? updatedCents = null;
+                    try
+                    {
+                        using JsonDocument doc = JsonDocument.Parse(body);
+                        if (doc.RootElement.TryGetProperty("available_cents", out var acEl) && acEl.TryGetInt64(out long ac))
+                            updatedCents = ac;
+                    }
+                    catch { }
+
+                    Server.NextFrame(() =>
+                    {
+                        if (updatedCents.HasValue)
+                        {
+                            ssgBalances[steamId] = (int)Math.Clamp(updatedCents.Value / 100L, 0, int.MaxValue);
+                            RefreshOpenLobbyAndShopForSteam(steamId);
+                        }
+                        Log($"SSG_{kind}_OK steam={steamId} cents={amountCents} key={safeKey} attempt={attempt}");
+                    });
+                    return;
+                }
+
+                int status = (int)resp.StatusCode;
+                var err = ParseSsgError(body);
+                if (IsRetryableSsgStatus(status) && attempt < maxAttempts)
+                {
+                    if (err.RetryAfterSeconds > 0)
+                        delayMs = Math.Max(delayMs, err.RetryAfterSeconds * 1000);
+                    shouldRetry = true;
+                    Log($"SSG_{kind}_RETRY steam={steamId} attempt={attempt}/{maxAttempts} status={status} code={err.Code} waitMs={delayMs} key={safeKey}");
+                }
+                else
+                {
+                    Server.NextFrame(() =>
+                    {
+                        Log($"SSG_{kind}_FAIL steam={steamId} status={status} code={err.Code} msg={err.Message} key={safeKey}");
+                        CCSPlayerController? p = GetHumanPlayers().FirstOrDefault(x => x.SteamID == steamId);
+                        if (p != null) RefreshSsgBalanceForPlayer(p, autoStartLinkIfUnlinked: false);
+                    });
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (attempt < maxAttempts)
+                {
+                    shouldRetry = true;
+                    Log($"SSG_{kind}_RETRY_EX steam={steamId} attempt={attempt}/{maxAttempts} waitMs={delayMs} key={safeKey} err={ex.Message}");
+                }
+                else
+                {
+                    Server.NextFrame(() =>
+                    {
+                        Log($"SSG_{kind}_ERR steam={steamId} key={safeKey} {ex.Message}");
+                        CCSPlayerController? p = GetHumanPlayers().FirstOrDefault(x => x.SteamID == steamId);
+                        if (p != null) RefreshSsgBalanceForPlayer(p, autoStartLinkIfUnlinked: false);
+                    });
+                    return;
+                }
+            }
+            finally
+            {
+                ssgMoneyGate.Release();
+            }
+
+            if (shouldRetry)
+            {
+                await Task.Delay(delayMs);
+            }
+        }
+    }
+
     /// <summary>
     /// Direct SSG debit (no deposit/cash-in step). Updates local cache immediately and
-    /// posts idempotent debit to SSG App API v1 using the player's pairwise app_user_id.
+    /// posts serialized idempotent debit to SSG App API v1 with automatic retry on 503/timeout.
     /// </summary>
     private bool TryDebitSsgDirect(ulong steamId, int dollars, string reason, string idempotencyKey)
     {
@@ -475,61 +604,13 @@ public sealed partial class ItemSpawner
         Log($"SSG_DEBIT mode=live steam={steamId} appUser={appUserId} dollars={dollars} bal={current - dollars} key={safeKey}");
 
         long amountCents = (long)dollars * 100L;
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                using HttpRequestMessage req = CreateSsgRequest(HttpMethod.Post, $"/api/v1/users/{Uri.EscapeDataString(appUserId)}/debits", safeKey);
-                req.Content = JsonContent.Create(new
-                {
-                    amount_cents = amountCents,
-                    description = safeDesc,
-                    external_reference = safeRef,
-                });
-                using HttpResponseMessage resp = await ssgHttp.SendAsync(req);
-                string body = await resp.Content.ReadAsStringAsync();
-                long? updatedCents = null;
-                if (resp.IsSuccessStatusCode)
-                {
-                    try
-                    {
-                        using JsonDocument doc = JsonDocument.Parse(body);
-                        if (doc.RootElement.TryGetProperty("available_cents", out var acEl) && acEl.TryGetInt64(out long ac))
-                            updatedCents = ac;
-                    }
-                    catch { }
-                }
-                Server.NextFrame(() =>
-                {
-                    if (resp.IsSuccessStatusCode)
-                    {
-                        if (updatedCents.HasValue)
-                        {
-                            ssgBalances[steamId] = (int)Math.Clamp(updatedCents.Value / 100L, 0, int.MaxValue);
-                            RefreshOpenLobbyAndShopForSteam(steamId);
-                        }
-                        Log($"SSG_DEBIT_OK steam={steamId} cents={amountCents} key={safeKey}");
-                    }
-                    else
-                    {
-                        var err = ParseSsgError(body);
-                        Log($"SSG_DEBIT_FAIL steam={steamId} status={(int)resp.StatusCode} code={err.Code} msg={err.Message}");
-                        CCSPlayerController? p = GetHumanPlayers().FirstOrDefault(x => x.SteamID == steamId);
-                        if (p != null) RefreshSsgBalanceForPlayer(p, autoStartLinkIfUnlinked: false);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                Server.NextFrame(() => Log($"SSG_DEBIT_ERR steam={steamId} {ex.Message}"));
-            }
-        });
+        _ = Task.Run(() => SendSsgMoneyWithRetryAsync(true, steamId, appUserId, amountCents, safeKey, safeDesc, safeRef));
         return true;
     }
 
     /// <summary>
     /// Direct SSG credit (extraction / Safe Box payout straight into total SSG balance).
-    /// Uses credit_reason="mint" and pairwise app_user_id per SSG App API v1 spec.
+    /// Serialized + auto-retried with identical Idempotency-Key on 503/timeout.
     /// </summary>
     private void CreditSsgDirect(ulong steamId, int dollars, string reason, string idempotencyKey)
     {
@@ -550,56 +631,7 @@ public sealed partial class ItemSpawner
         Log($"SSG_CREDIT mode=live steam={steamId} appUser={appUserId} dollars={dollars} bal={next} key={safeKey}");
 
         long amountCents = (long)dollars * 100L;
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                using HttpRequestMessage req = CreateSsgRequest(HttpMethod.Post, $"/api/v1/users/{Uri.EscapeDataString(appUserId)}/credits", safeKey);
-                req.Content = JsonContent.Create(new
-                {
-                    amount_cents = amountCents,
-                    description = safeDesc,
-                    external_reference = safeRef,
-                    credit_reason = "mint",
-                });
-                using HttpResponseMessage resp = await ssgHttp.SendAsync(req);
-                string body = await resp.Content.ReadAsStringAsync();
-                long? updatedCents = null;
-                if (resp.IsSuccessStatusCode)
-                {
-                    try
-                    {
-                        using JsonDocument doc = JsonDocument.Parse(body);
-                        if (doc.RootElement.TryGetProperty("available_cents", out var acEl) && acEl.TryGetInt64(out long ac))
-                            updatedCents = ac;
-                    }
-                    catch { }
-                }
-                Server.NextFrame(() =>
-                {
-                    if (resp.IsSuccessStatusCode)
-                    {
-                        if (updatedCents.HasValue)
-                        {
-                            ssgBalances[steamId] = (int)Math.Clamp(updatedCents.Value / 100L, 0, int.MaxValue);
-                            RefreshOpenLobbyAndShopForSteam(steamId);
-                        }
-                        Log($"SSG_CREDIT_OK steam={steamId} cents={amountCents} key={safeKey}");
-                    }
-                    else
-                    {
-                        var err = ParseSsgError(body);
-                        Log($"SSG_CREDIT_FAIL steam={steamId} status={(int)resp.StatusCode} code={err.Code} msg={err.Message}");
-                        CCSPlayerController? p = GetHumanPlayers().FirstOrDefault(x => x.SteamID == steamId);
-                        if (p != null) RefreshSsgBalanceForPlayer(p, autoStartLinkIfUnlinked: false);
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                Server.NextFrame(() => Log($"SSG_CREDIT_ERR steam={steamId} {ex.Message}"));
-            }
-        });
+        _ = Task.Run(() => SendSsgMoneyWithRetryAsync(false, steamId, appUserId, amountCents, safeKey, safeDesc, safeRef));
     }
 
     private void RegisterSsgWalletCommands()

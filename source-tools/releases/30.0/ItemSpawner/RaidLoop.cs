@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -149,6 +150,7 @@ public sealed partial class ItemSpawner
     private readonly List<LootPointDef> lootGeneralPoints = new();
 
     // CheckTransmit anti-overflow packet splitter & server-only entity stripper
+    private readonly Dictionary<ulong, (CDynamicProp Relay, CDynamicProp Glow)> teammateGlows = new();
     private readonly List<int> serverOnlyTriggerIndices = new();
     private readonly List<int> splitWave1Indices = new();
     private readonly List<int> splitWave2Indices = new();
@@ -217,6 +219,7 @@ public sealed partial class ItemSpawner
 
     private void ShutdownRaidLoop()
     {
+        DestroyAllTeammateGlows();
         DestroyBridgeEntities();
         DestroyActiveLevers();
         CloseAllLobbyUis(destroyHud: true);
@@ -226,6 +229,7 @@ public sealed partial class ItemSpawner
 
     private void OnRaidMapStart()
     {
+        DestroyAllTeammateGlows();
         DestroyBridgeEntities();
         bridgeStateInitialized = false;
         DestroyActiveLevers();
@@ -295,6 +299,7 @@ public sealed partial class ItemSpawner
 
     private void OnRaidMapEnd()
     {
+        DestroyAllTeammateGlows();
         DestroyBridgeEntities();
         bridgeStateInitialized = false;
         DestroyActiveLevers();
@@ -647,6 +652,26 @@ public sealed partial class ItemSpawner
                 }
             }
 
+            // 3. Duo teammate cyan bonemerge highlight: transmit ONLY to your Duo squadmate (never self or enemies!)
+            if (teammateGlows.Count > 0)
+            {
+                ulong viewerSid = player.SteamID;
+                foreach (var kv in teammateGlows)
+                {
+                    (CDynamicProp relay, CDynamicProp glow) = kv.Value;
+                    if (viewerSid != 0 && AreDuoTeammates(viewerSid, kv.Key))
+                    {
+                        if (relay.IsValid) info.TransmitEntities.Add((int)relay.Index);
+                        if (glow.IsValid) info.TransmitEntities.Add((int)glow.Index);
+                    }
+                    else
+                    {
+                        if (glow.IsValid) info.TransmitEntities.Remove((int)glow.Index);
+                        if (relay.IsValid) info.TransmitEntities.Remove((int)relay.Index);
+                    }
+                }
+            }
+
             if (transmitSplitLoggedSlots.Add(slot))
             {
                 Log($"TRANSMIT_SPLIT_ACTIVE slot={slot} tick={nowTick} strippedTriggers={strippedTriggers} deferredW1={deferredWave1} deferredW2={deferredWave2} deferredLoot={deferredLoot}");
@@ -799,6 +824,7 @@ public sealed partial class ItemSpawner
 
                         TryCallDeltaOpsApplyOrDefault(p.Slot);
                         SyncPlayerMediShots(p);
+                        EnsureTeammateGlowForPlayer(p);
                     }
                     Log($"RAID_ROUND_RECOVER match={raidMatchId} phase={raidPhase} levers={activeLevers.Count(l => l.Prop != null && l.Prop.IsValid)}");
                 }
@@ -824,6 +850,7 @@ public sealed partial class ItemSpawner
         if (p != null && p.IsValid && !p.IsBot && p.SteamID != 0)
         {
             ulong sid = p.SteamID;
+            DestroyTeammateGlow(sid);
             pendingDuoInvites.Remove(sid);
             if (raidPlayers.TryGetValue(sid, out RaidParticipant? rp))
             {
@@ -888,6 +915,78 @@ public sealed partial class ItemSpawner
     // -------------------------------------------------------------------------
     // DUO SQUAD HELPERS & ZERO FRIENDLY FIRE
     // -------------------------------------------------------------------------
+
+    private void EnsureTeammateGlowForPlayer(CCSPlayerController player)
+    {
+        if (!player.IsValid || player.IsBot || player.SteamID == 0 || !player.PawnIsAlive) return;
+        ulong sid = player.SteamID;
+        DestroyTeammateGlow(sid);
+
+        if (!raidPlayers.TryGetValue(sid, out RaidParticipant? rp)) return;
+        if (GetSquadMembers(rp.SquadId).Count < 2) return;
+
+        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
+        if (pawn == null || !pawn.IsValid) return;
+
+        try
+        {
+            string modelName = pawn.CBodyComponent?.SceneNode?.GetSkeletonInstance()?.ModelState.ModelName ?? "";
+            if (string.IsNullOrWhiteSpace(modelName))
+                modelName = "characters/models/ctm_sas/ctm_sas.vmdl";
+
+            CDynamicProp? relay = Utilities.CreateEntityByName<CDynamicProp>("prop_dynamic");
+            CDynamicProp? glow = Utilities.CreateEntityByName<CDynamicProp>("prop_dynamic");
+            if (relay == null || !relay.IsValid || glow == null || !glow.IsValid)
+            {
+                try { if (relay != null && relay.IsValid) relay.Remove(); } catch { }
+                try { if (glow != null && glow.IsValid) glow.Remove(); } catch { }
+                return;
+            }
+
+            relay.Spawnflags = 256u;
+            relay.RenderMode = RenderMode_t.kRenderNone;
+            relay.SetModel(modelName);
+            relay.DispatchSpawn();
+            relay.AcceptInput("FollowEntity", pawn, relay, "!activator");
+
+            glow.Spawnflags = 256u;
+            glow.Render = Color.FromArgb(1, 255, 255, 255);
+            glow.SetModel(modelName);
+            glow.DispatchSpawn();
+            glow.AcceptInput("FollowEntity", relay, glow, "!activator");
+
+            glow.Glow.GlowColorOverride = Color.FromArgb(255, 40, 215, 255);
+            glow.Glow.GlowRange = 50000;
+            glow.Glow.GlowRangeMin = 0;
+            glow.Glow.GlowTeam = -1;
+            glow.Glow.GlowType = 3;
+            glow.Glow.Glowing = true;
+            Utilities.SetStateChanged(glow, "CBaseModelEntity", "m_Glow");
+
+            teammateGlows[sid] = (relay, glow);
+            Log($"TEAMMATE_GLOW_SPAWN steam={sid} squad={rp.SquadId} relay={relay.Index} glow={glow.Index}");
+        }
+        catch (Exception ex)
+        {
+            Log($"TEAMMATE_GLOW_ERR steam={sid} {ex.Message}");
+        }
+    }
+
+    private void DestroyTeammateGlow(ulong steamId)
+    {
+        if (teammateGlows.Remove(steamId, out var pair))
+        {
+            try { if (pair.Glow.IsValid) pair.Glow.Remove(); } catch { }
+            try { if (pair.Relay.IsValid) pair.Relay.Remove(); } catch { }
+        }
+    }
+
+    private void DestroyAllTeammateGlows()
+    {
+        foreach (ulong sid in teammateGlows.Keys.ToList())
+            DestroyTeammateGlow(sid);
+        teammateGlows.Clear();
+    }
 
     private bool AreDuoTeammates(ulong a, ulong b)
     {
@@ -1179,6 +1278,7 @@ public sealed partial class ItemSpawner
 
         rp.Alive = false;
         rp.Dead = true;
+        DestroyTeammateGlow(victim.SteamID);
 
         PlayerBlockInventory inv = GetInventory(victim);
 
@@ -1499,7 +1599,28 @@ public sealed partial class ItemSpawner
             ulong sid = p.SteamID;
             assignedSquadSpawns[sid] = (targetPos, targetAng);
             if (stagedDeployCarts.Remove(sid, out ArmoryCart? staged))
-                activeRaidLoadouts[sid] = staged.Clone();
+            {
+                int stagedTotal = staged.TotalCost();
+                if (stagedTotal > 0)
+                {
+                    string deployKey = $"deploy-{raidMatchId}-{sid}";
+                    if (TryDebitSsgDirect(sid, stagedTotal, $"Spaceport Raid #{raidMatchId} Loadout (${stagedTotal:N0})", deployKey))
+                    {
+                        activeRaidLoadouts[sid] = staged.Clone();
+                        int newBal = GetSsgBalance(sid);
+                        p.PrintToChat($"\x04[SSG Wallet]\x01 Raid started — deducted \x10${stagedTotal:N0}\x01 for loadout (Balance: \x04${newBal:N0}\x01).");
+                    }
+                    else
+                    {
+                        activeRaidLoadouts.Remove(sid);
+                        p.PrintToChat($"\x02[SSG Wallet]\x01 Could not deduct \x10${stagedTotal:N0}\x01 at raid start (balance ${GetSsgBalance(sid):N0}) — deploying light.");
+                    }
+                }
+                else
+                {
+                    activeRaidLoadouts.Remove(sid);
+                }
+            }
 
             p.ChangeTeam(CsTeam.CounterTerrorist);
             uint pRaw = p.EntityHandle.Raw;
@@ -1528,6 +1649,7 @@ public sealed partial class ItemSpawner
                     }
                     TryCallDeltaOpsApplyOrDefault(p.Slot);
                     SyncPlayerMediShots(p);
+                    EnsureTeammateGlowForPlayer(p);
                 });
             });
         }
@@ -1634,6 +1756,7 @@ public sealed partial class ItemSpawner
 
     private void ReturnToLobbyPhase()
     {
+        DestroyAllTeammateGlows();
         ResetWorldState();
         DestroyActiveLevers();
         ClearWorldContainers();
@@ -1923,28 +2046,34 @@ public sealed partial class ItemSpawner
     {
         CloseInventoryUi(player);
         CloseArmoryUi(player);
+        DestroyTeammateGlow(player.SteamID);
 
         PlayerBlockInventory inv = GetInventory(player);
         int lootValue = inv.TotalValue;
         int itemCount = inv.AllContainers.Sum(c => c.Items.Count);
 
+        // Credit carried guns + remaining paid mags AND remove all weapons BEFORE MoveToSpectatorSafe so zero guns drop!
+        (int gunValue, int ammoValue, int gunCount) = EvaluateAndStripExtractedWeapons(player);
+        int totalPayout = lootValue + gunValue + ammoValue;
+
         rp.Alive = false;
         rp.Extracted = true;
-        rp.ExtractedValue = lootValue;
+        rp.ExtractedValue = totalPayout;
 
-        if (lootValue > 0)
+        if (totalPayout > 0)
         {
-            CreditSsgDirect(player.SteamID, lootValue, $"Spaceport Extraction Payout (${lootValue:N0})", $"extract-{raidMatchId}-{player.SteamID}");
+            CreditSsgDirect(player.SteamID, totalPayout, $"Spaceport Extraction Payout (Loot ${lootValue:N0}, Gear ${gunValue + ammoValue:N0})", $"extract-{raidMatchId}-{player.SteamID}");
         }
 
         inv.Clear();
         lastSyncedHealthshotCount[player.Slot] = 0;
 
         int newBal = GetSsgBalance(player.SteamID);
-        player.PrintToCenter($"EXTRACTED! +${lootValue:N0} CREDITED TO SSG BALANCE");
-        player.PrintToChat($"\x04★ [EXTRACTION SUCCESSFUL]\x01 Extracted {itemCount} items worth \x10+${lootValue:N0}\x01 straight to SSG Balance (\x04${newBal:N0}\x01)!");
-        Server.PrintToChatAll($"\x04[EXTRACTED]\x01 \x10{player.PlayerName}\x01 successfully extracted with \x04${lootValue:N0}\x01!");
-        Log($"RAID_EXTRACT steam={player.SteamID} name={player.PlayerName} items={itemCount} value={lootValue} newBal={newBal}");
+        player.PrintToCenter($"EXTRACTED! +${totalPayout:N0} CREDITED TO SSG BALANCE");
+        string gearNote = gunCount > 0 ? $" + {gunCount} gun(s) (\x10${gunValue:N0}\x01 + \x10${ammoValue:N0}\x01 mags)" : "";
+        player.PrintToChat($"\x04★ [EXTRACTION SUCCESSFUL]\x01 Extracted {itemCount} loot (\x10${lootValue:N0}\x01){gearNote} = \x10+${totalPayout:N0}\x01 straight to SSG Balance (\x04${newBal:N0}\x01)!");
+        Server.PrintToChatAll($"\x04[EXTRACTED]\x01 \x10{player.PlayerName}\x01 successfully extracted with \x04${totalPayout:N0}\x01!");
+        Log($"RAID_EXTRACT steam={player.SteamID} name={player.PlayerName} items={itemCount} lootVal={lootValue} gunCount={gunCount} gunVal={gunValue} ammoVal={ammoValue} total={totalPayout} newBal={newBal}");
 
         MoveToSpectatorSafe(player);
     }

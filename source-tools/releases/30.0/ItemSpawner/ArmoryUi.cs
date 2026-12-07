@@ -661,6 +661,21 @@ public sealed partial class ItemSpawner
             return;
         }
 
+        lastConfirmedCarts[player.SteamID] = cart.Clone();
+
+        if (inSpectatorPrep)
+        {
+            // Deduct SSG right when the game starts (BeginDeployPhase), NOT early in Prep!
+            stagedDeployCarts[player.SteamID] = cart.Clone();
+            cart.Message = $"LOADOUT LOCKED IN — ${total:N0} WILL DEDUCT WHEN RAID STARTS...";
+            player.PrintToChat($"\x04[Armory]\x01 Loadout staged (\x10${total:N0}\x01 will be deducted when raid starts).");
+            Log($"SHOP_STAGE_SPECTATOR steam={player.SteamID} total={total} bal={balance} p1={cart.Primary1} p2={cart.Primary2} ps={cart.Sidearm} ar={cart.Armor} meds={cart.MediShots}");
+            OnPlayerPrepConfirmed(player);
+            if (raidPhase == RaidPhase.Prep && shopHud != null && shopHud.IsValid && shopSessions.ContainsKey(player.Slot))
+                RenderArmoryUi(shopHud, player, session);
+            return;
+        }
+
         string idempKey = $"armory-{raidMatchId}-{player.SteamID}-{Environment.TickCount64}";
         if (!TryDebitSsgDirect(player.SteamID, total, $"Spaceport Armory Loadout (${total:N0})", idempKey))
         {
@@ -669,23 +684,95 @@ public sealed partial class ItemSpawner
             return;
         }
 
-        lastConfirmedCarts[player.SteamID] = cart.Clone();
         int newBal = GetSsgBalance(player.SteamID);
-
-        if (inSpectatorPrep)
-        {
-            stagedDeployCarts[player.SteamID] = cart.Clone();
-            cart.Message = "LOADOUT LOCKED IN — WAITING FOR OTHER PLAYERS TO DEPLOY...";
-            player.PrintToChat($"\x04[Armory]\x01 Loadout staged for Deploy (\x10${total:N0}\x01 charged, SSG Balance: \x04${newBal:N0}\x01).");
-            Log($"SHOP_STAGE_SPECTATOR steam={player.SteamID} total={total} newBal={newBal} p1={cart.Primary1} p2={cart.Primary2} ps={cart.Sidearm} ar={cart.Armor} meds={cart.MediShots}");
-            OnPlayerPrepConfirmed(player);
-            if (raidPhase == RaidPhase.Prep && shopHud != null && shopHud.IsValid && shopSessions.ContainsKey(player.Slot))
-                RenderArmoryUi(shopHud, player, session);
-            return;
-        }
-
         DeliverConfirmedCart(player, cart, total, newBal);
         CloseArmoryUi(player);
+    }
+
+    private static ArmoryItemDef? ResolveArmoryWeaponDef(CBasePlayerWeapon weapon)
+    {
+        try
+        {
+            int defIndex = weapon.AttributeManager?.Item?.ItemDefinitionIndex ?? 0;
+            string? overrideId = defIndex switch
+            {
+                60 => "m4a1_silencer",
+                61 => "usp_silencer",
+                63 => "cz75a",
+                64 => "revolver",
+                23 => "mp5sd",
+                _ => null,
+            };
+            if (overrideId != null && ArmoryById.TryGetValue(overrideId, out ArmoryItemDef? byDef))
+                return byDef;
+
+            string dn = weapon.DesignerName ?? "";
+            foreach (ArmoryItemDef item in ArmoryCatalog)
+            {
+                if ((item.Category == "primary" || item.Category == "pistol") &&
+                    string.Equals(item.DesignerName, dn, StringComparison.OrdinalIgnoreCase))
+                {
+                    return item;
+                }
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>
+    /// Computes exact credit for carried guns + remaining paid mags and immediately strips
+    /// all weapons BEFORE MoveToSpectatorSafe so no guns fall onto the extraction helipad.
+    /// </summary>
+    private (int GunValue, int AmmoValue, int GunCount) EvaluateAndStripExtractedWeapons(CCSPlayerController player)
+    {
+        int gunValue = 0;
+        int ammoValue = 0;
+        int gunCount = 0;
+        if (!player.IsValid || !player.PawnIsAlive) return (0, 0, 0);
+
+        CCSPlayerPawn? pawn = player.PlayerPawn.Value;
+        CPlayer_WeaponServices? ws = pawn?.WeaponServices;
+        if (ws == null) return (0, 0, 0);
+
+        List<CBasePlayerWeapon> toRemove = new();
+        foreach (CHandle<CBasePlayerWeapon> h in ws.MyWeapons)
+        {
+            if (!h.IsValid || h.Value == null || !h.Value.IsValid) continue;
+            CBasePlayerWeapon w = h.Value;
+            toRemove.Add(w);
+
+            ArmoryItemDef? def = ResolveArmoryWeaponDef(w);
+            if (def == null) continue;
+
+            gunCount++;
+            gunValue += def.Price;
+
+            CCSWeaponBase? wb = w.As<CCSWeaponBase>();
+            CCSWeaponBaseVData? vdata = wb?.VData;
+            bool asClips = vdata?.ReserveAmmoAsClips ?? true;
+            int maxClip = Math.Max(1, (vdata != null && vdata.MaxClip1 > 0) ? vdata.MaxClip1 : Math.Max(1, def.MagSize));
+            int clip1 = Math.Clamp(w.Clip1, 0, maxClip);
+            int reserveRaw = Math.Max(0, w.ReserveAmmo[0]);
+
+            // Base gun price includes 1 loaded mag; credit exact remaining paid mags (including partial clip!)
+            double reserveMags = asClips ? reserveRaw : (double)reserveRaw / maxClip;
+            double totalMagsLeft = ((double)clip1 / maxClip) + reserveMags;
+            double paidMagsLeft = Math.Max(0.0, totalMagsLeft - 1.0);
+            int magCredit = (int)Math.Round(paidMagsLeft * def.MagPrice);
+            ammoValue += Math.Max(0, magCredit);
+
+            Log($"EXTRACT_WEAPON steam={player.SteamID} gun={def.Id} price={def.Price} clip={clip1}/{maxClip} reserve={reserveRaw} asClips={asClips} paidMags={paidMagsLeft:0.00} ammoVal={magCredit}");
+        }
+
+        // Remove all carried weapons before moving player to Spectator so zero guns drop to the ground!
+        try { player.RemoveWeapons(); } catch { }
+        foreach (CBasePlayerWeapon w in toRemove)
+        {
+            try { if (w.IsValid) w.Remove(); } catch { }
+        }
+
+        return (gunValue, ammoValue, gunCount);
     }
 
     private void DeliverConfirmedCart(CCSPlayerController player, ArmoryCart cart, int chargedTotal, int newBal)
