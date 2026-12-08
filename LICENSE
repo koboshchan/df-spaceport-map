@@ -1,3 +1,42 @@
-No new license grant is made by this source collection.
+# Licensing
 
-Existing game content, trademarks and third-party code remain subject to their respective owners' rights and original license terms. Native SDKs, game assets, codec libraries and extraction keys are not included in this collection. Consult the original upstream licenses before reuse. This notice does not relicense existing repository content.
+This repository contains two distinct categories of material with separate copyright and licensing terms:
+
+1. **Original Code, Scripts, Tools, UI & Documentation — MIT License**
+2. **Delta Force Map Data & Derived Game Assets — Proprietary / Copyright of Original IP Owners**
+
+---
+
+## 1. MIT License (Original Code, Scripts, Tools, UI & Documentation)
+
+Applies to all original code, build and packaging scripts (`scripts/`), standalone tools (`tools/`), custom Panorama XML/CSS UI layouts (`maps/*/panorama/`), configuration schemas, and documentation (`docs/`, `README.md`) authored for this project.
+
+MIT License
+
+Copyright (c) 2026 koboshchan and DFCS contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 2. Third-Party Map Data & Game Assets (Not Covered by MIT)
+
+All Delta Force map geometry, level data, meshes, physics hulls, textures, materials, shaders, animations, item/container models, icons, audio, and derived map assets stored under `maps/` (including `maps/spaceport/source/`, `maps/spaceport/addon/`, `maps/spaceport/models/`, `maps/spaceport/generated/`, `maps/spaceport/build/`, and `maps/spaceport/data/` game extracts) are **Copyright (c) Team Jade / TiMi Studio Group / Tencent Games** (and the respective Delta Force intellectual property holders). All rights reserved.
+
+These game assets and derived map data are **not** licensed under the MIT License, and no new license grant is made over third-party proprietary game content, trademarks, SDKs, or external tools. Counter-Strike 2, Source 2, and Steam are trademarks of Valve Corporation.

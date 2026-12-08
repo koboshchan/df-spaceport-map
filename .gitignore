@@ -7,9 +7,9 @@
 *.mdmp
 *.pyc
 __pycache__/
-map_build/**/addon/
-map_build/**/analysis/
-
-# Source-tool local scratch only; build scripts remain eligible.
-source-tools/__pycache__/
-source-tools/.scratch/
+bin/
+obj/
+maps/**/out/
+maps/**/stage_*/
+tools/**/__pycache__/
+tools/**/.scratch/

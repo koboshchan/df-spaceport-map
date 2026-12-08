@@ -1,0 +1,51 @@
+<root><styles><include src="s2r://panorama/styles/custom_game/raid_ammo_wheel.vcss_c" /></styles>
+<Panel class="Screen" hittest="false">
+  <Panel id="AmmoWheelRoot" class="Root" hittest="false">
+    <Panel class="CalPill" hittest="false">
+      <Panel class="CalDot" hittest="false" />
+      <Label class="CalTxt" text="{s:aw_caliber}" hittest="false" />
+    </Panel>
+
+    <Panel class="WheelBox" hittest="false">
+      <Panel class="CenterRing" hittest="false" />
+
+      <Panel class="SegLayer SegLv3" hittest="false" />
+      <Panel class="SegLayer SegLv4" hittest="false" />
+      <Panel class="SegLayer SegLv5" hittest="false" />
+
+      <Button id="aw_lv3" class="HitBtn HitLv3">
+        <Panel class="SegTxt" hittest="false">
+          <Label class="TierNm BlueNm" text="{s:aw_3_lbl}" hittest="false" />
+          <Label class="TierCnt" text="{s:aw_3_cnt}" hittest="false" />
+          <Label class="TierDmg BlueDmg" text="LV3 BLUE" hittest="false" />
+        </Panel>
+      </Button>
+
+      <Button id="aw_lv4" class="HitBtn HitLv4">
+        <Panel class="SegTxt" hittest="false">
+          <Label class="TierNm PurpNm" text="{s:aw_4_lbl}" hittest="false" />
+          <Label class="TierCnt" text="{s:aw_4_cnt}" hittest="false" />
+          <Label class="TierDmg PurpDmg" text="LV4 PURP" hittest="false" />
+        </Panel>
+      </Button>
+
+      <Button id="aw_lv5" class="HitBtn HitLv5">
+        <Panel class="SegTxt" hittest="false">
+          <Label class="TierNm GoldNm" text="{s:aw_5_lbl}" hittest="false" />
+          <Label class="TierCnt GoldCnt" text="{s:aw_5_cnt}" hittest="false" />
+          <Label class="TierDmg GoldDmg" text="LV5 GOLD" hittest="false" />
+        </Panel>
+      </Button>
+
+      <Button id="aw_awp" class="AwpBtn">
+        <Panel class="AwpBg" hittest="false" />
+        <Panel class="AwpTxt" hittest="false">
+          <Label class="TierNm GoldNm" text=".338 MAG" hittest="false" />
+          <Label class="TierCnt GoldCnt" text="{s:aw_a_cnt}" hittest="false" />
+          <Label class="TierDmg GoldDmg" text="LV6 RED" hittest="false" />
+        </Panel>
+      </Button>
+    </Panel>
+  </Panel>
+</Panel>
+</root>

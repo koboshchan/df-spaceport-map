@@ -2,7 +2,7 @@ namespace RaidZipline;
 public enum PortDecision { Wait, Ready, Reject }
 public static class PrivatePortPolicy
 {
- public static bool MapAllowed(string map)=>map is "df_spaceport_v261" or "df_spaceport_v262" or "df_spaceport_v263" or "df_spaceport_v264" or "df_spaceport_v266" or "df_spaceport_v268_twopart" or "df_spaceport_v269_twopart" or "df_spaceport_v270_twopart_axis" or "df_spaceport_release27_0" or "df_spaceport_release28_0" || (map.StartsWith("df_spaceport_release") && !map.Contains("_part") && !map.EndsWith(".vpk"));
+ public static bool MapAllowed(string map)=>map is "df_spaceport_v261" or "df_spaceport_v262" or "df_spaceport_v263" or "df_spaceport_v264" or "df_spaceport_v266" or "df_spaceport_v268_twopart" or "df_spaceport_v269_twopart" or "df_spaceport_v270_twopart_axis" or "df_spaceport_release27_0" or "df_spaceport_release28_0" || ((map.StartsWith("df_spaceport_release", StringComparison.OrdinalIgnoreCase) || map.StartsWith("kobosh_dfcs_spaceport", StringComparison.OrdinalIgnoreCase)) && !map.Contains("_part") && !map.EndsWith(".vpk"));
  public const int MaxAttempts=60;
  public static bool IsPrivateLaunch(string commandLine)
  {

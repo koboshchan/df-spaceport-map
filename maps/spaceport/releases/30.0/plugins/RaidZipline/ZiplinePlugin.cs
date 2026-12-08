@@ -43,6 +43,7 @@ public sealed class ZiplinePlugin:BasePlugin
  static bool IsDynamicBridgeMap()
  {
   var map=Server.MapName??"";
+  if(map.StartsWith("kobosh_dfcs_spaceport",StringComparison.OrdinalIgnoreCase))return true;
   if(!map.StartsWith("df_spaceport_release",StringComparison.OrdinalIgnoreCase))return false;
   var rest=map.Substring("df_spaceport_release".Length);
   int us=rest.IndexOf('_');

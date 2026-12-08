@@ -1,0 +1,59 @@
+.Screen{width:100%;height:100%;z-index:99998;}
+.Root{width:340px;height:390px;horizontal-align:center;vertical-align:center;visibility:collapse;flow-children:none;}
+.Root.show{visibility:visible;}
+
+/* Top caliber pill (NO bottom bar per user request) */
+.CalPill{horizontal-align:center;y:0px;height:30px;padding:0px 14px;background-color:#0e1013ee;border:1px solid #343a46;border-radius:4px;flow-children:right;}
+.CalDot{width:7px;height:7px;border-radius:50%;background-color:#E5A93B;vertical-align:center;margin-right:9px;}
+.Root.TierLv3 .CalDot{background-color:#539BF5;}
+.Root.TierLv4 .CalDot{background-color:#A875E8;}
+.Root.TierLv5 .CalDot{background-color:#E5A93B;}
+.CalTxt{font-size:12px;font-weight:bold;color:#f2f4f8;letter-spacing:1.4px;vertical-align:center;}
+
+/* 3-Segment Split Tactical Ring centered directly around crosshair (center = y:195px) */
+.WheelBox{width:300px;height:300px;horizontal-align:center;y:45px;flow-children:none;}
+.CenterRing{width:128px;height:128px;horizontal-align:center;vertical-align:center;background-image:url("s2r://panorama/images/custom_game/aw_center_ring.vtex");background-size:100% 100%;}
+
+.SegLayer{width:300px;height:300px;background-size:100% 100%;}
+.SegLv3{background-image:url("s2r://panorama/images/custom_game/aw_lv3_idle.vtex");}
+.SegLv4{background-image:url("s2r://panorama/images/custom_game/aw_lv4_idle.vtex");}
+.SegLv5{background-image:url("s2r://panorama/images/custom_game/aw_lv5_idle.vtex");}
+
+.Root.TierLv3 .SegLv3{background-image:url("s2r://panorama/images/custom_game/aw_lv3_active.vtex");}
+.Root.TierLv4 .SegLv4{background-image:url("s2r://panorama/images/custom_game/aw_lv4_active.vtex");}
+.Root.TierLv5 .SegLv5{background-image:url("s2r://panorama/images/custom_game/aw_lv5_active.vtex");}
+
+.Root.EmptyLv3 .SegLv3,.Root.EmptyLv3 .HitLv3{opacity:0.42;}
+.Root.EmptyLv4 .SegLv4,.Root.EmptyLv4 .HitLv4{opacity:0.42;}
+.Root.EmptyLv5 .SegLv5,.Root.EmptyLv5 .HitLv5{opacity:0.42;}
+
+/* Non-overlapping clickable hitboxes for Top-Left (Lv3), Top-Right (Lv4), Bottom (Lv5) */
+.HitBtn{flow-children:none;}
+.HitLv3{x:0px;y:0px;width:150px;height:192px;}
+.HitLv4{x:150px;y:0px;width:150px;height:192px;}
+.HitLv5{x:40px;y:192px;width:220px;height:108px;}
+
+.SegTxt{width:92px;height:74px;flow-children:down;}
+.HitLv3 .SegTxt{x:14px;y:62px;}
+.HitLv4 .SegTxt{x:44px;y:62px;}
+.HitLv5 .SegTxt{horizontal-align:center;y:22px;}
+
+.TierNm{horizontal-align:center;font-size:10px;font-weight:bold;letter-spacing:1.1px;}
+.BlueNm{color:#8cc0ff;}
+.PurpNm{color:#cdaaf9;}
+.GoldNm{color:#E5A93B;}
+
+.TierCnt{horizontal-align:center;font-size:24px;font-weight:bold;color:#ffffff;margin-top:1px;margin-bottom:1px;}
+.GoldCnt{color:#fff6dc;}
+
+.TierDmg{horizontal-align:center;font-size:9px;font-weight:bold;letter-spacing:0.8px;}
+.BlueDmg{color:#539BF5;}
+.PurpDmg{color:#A875E8;}
+.GoldDmg{color:#E5A93B;}
+
+/* AWP single-tier mode */
+.AwpBtn{width:300px;height:300px;horizontal-align:center;vertical-align:center;visibility:collapse;flow-children:none;}
+.Root.AwpMode .SegLayer,.Root.AwpMode .HitBtn{visibility:collapse;}
+.Root.AwpMode .AwpBtn{visibility:visible;}
+.AwpBg{width:300px;height:300px;background-image:url("s2r://panorama/images/custom_game/aw_full_awp.vtex");background-size:100% 100%;}
+.AwpTxt{width:110px;height:86px;x:184px;vertical-align:center;flow-children:down;}

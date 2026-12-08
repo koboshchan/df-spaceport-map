@@ -1,13 +1,69 @@
-DF Spaceport map sources and rebuild scripts.
+# DFCS Map Sources (`dfcs-map`)
 
-**Release 27.0 (`df_spaceport_release27_0`, 2026-12-01)**: See [docs/release-27.0/README.md](docs/release-27.0/README.md) and `source-tools/releases/27.0/` for the completed physics compaction (`752 -> 269 MB`) + 466 breakable Voronoi windows, all 517 SM5 DXBC layered Spaceport materials, all 198 re-exported Red 3D loot models/shaders, atomic VPK packer with orphan pruning, `ItemSpawner v0.9.2` (bind-free Dual Primary), and `DeltaOps v1.4.0` (6-operator abilities).
+Source 2 map sources, Panorama UI layouts, container/loot data, and automated VPK build pipelines for porting **Delta Force** extraction maps into **Counter-Strike 2** — paired with the [koboshchan/dfcs](https://github.com/koboshchan/dfcs) server plugins.
 
-The organized pipeline collection lives in scripts/. It covers extraction, conversion, placement, terrain, skeletal items, foliage investigation, collision/PHYS helpers, packaging, QA, radar, rope/surface audits and inactive plugin sources. Start with docs/pipeline/README.md and its provenance manifest.
+> [!NOTE]
+> **Active map:** Spaceport (`kobosh_dfcs_spaceport` for production / Workshop, `kobosh_dfcs_spaceport_dev_<hash>` for dev builds). Compiled `.vpk` binaries are excluded from Git and generated locally via `scripts/spaceport/pack_r30_dev_update.py`.
 
-These are sanitized source templates, not a one-command rebuild. scripts/config.example.json contains empty environment-specific settings; scripts/render_template.py renders a reviewed template outside the checkout without executing it. No game assets, keys or binaries were added by this collection.
+## Why This Repo Exists
 
-Only stable inactive snapshots were collected. The active v269/v270 foliage correction and its build folders were excluded. Historical foliage basis candidates and the original v268 installer recovery bug are explicitly marked, not represented as current working code. Python syntax and project XML were checked, but extraction, native compilation, visual parity and installation were not rerun.
+Porting a UE4 extraction map like Delta Force Spaceport into CS2's 2,040 MiB single-VPK Workshop ceiling requires solving problems standard Hammer workflows do not handle out of the box:
 
-Existing source staging documentation is in docs/source-staging.md. The previous baseline release README is preserved in docs/legacy-baseline.md; its coordinate conventions belong to that historical baseline and must not be substituted for the native-coordinate rebuild.
+- **UE4-to-Source 2 physics & lighting preservation** — Rebuilt per-model collision hulls (`world_physics.vmdl_c`) merged with baked 4K lightmaps (`700 KB` `vmap_c`, 1,385 worldnodes) without breaking static lighting or inflating VPK size.
+- **Native map-name aliasing without 211 MB duplication** — Compiles per-build `maps/<name>/world.vrman_c` and `world_physics.vrman_c` manifests so dev and production builds load cleanly under distinct map names.
+- **Verified atomic VPK packing** — Every pack runs byte-for-byte SHA-256 verification (`tools/pack-replace/`), `Source2Viewer-CLI --vpk_verify`, and a zero-missing-RERL gate before deployment.
+- **Authentic Spaceport gameplay assets** — 47 animated containers (300 spawns), 25 real DF ammo box models/icons, dynamic intact/broken bridge geometry, and custom Panorama HUDs (`raid_shop`, `raid_inventory`, `raid_container_search`, `raid_ammo_wheel`, `raid_lobby`).
 
-The pre-existing source/, source-tools/, map_pipeline/ and map_build/ trees remain in place. This change does not deploy a map or modify live server/client files. LICENSE is a rights notice, not a new grant over proprietary game content or third-party libraries.
+## Repository Layout
+
+| Directory | Contents |
+| --- | --- |
+| `maps/spaceport/` | Spaceport map sources (`source/`, `addon/`, `models/`, `generated/`, `build/`, `releases/`), custom Panorama XML/CSS UI (`panorama/`), and static gameplay/spawn JSON specs (`data/`). |
+| `scripts/` | Active Spaceport build/pack/UI scripts (`scripts/spaceport/`), modular extraction/conversion/QA templates (`scripts/*/`), and legacy pipeline scripts (`scripts/legacy-pipeline/`). |
+| `tools/` | Standalone helper utilities including the C# VPK patcher (`tools/pack-replace/`) and source-sync scripts (`tools/source-sync/`). |
+| `docs/` | Release notes (`docs/release-27.0/`, `docs/release-28.0/`, `docs/release-30.0/`), pipeline provenance (`docs/pipeline/`), and staging guides. |
+
+## Prerequisites
+
+- **Counter-Strike 2 Workshop Tools** (`resourcecompiler.exe` from Steam CS2 install)
+- **Python 3.11+** (for packaging, UI generation, and RERL verification scripts)
+- **.NET 10 SDK** (to build `tools/pack-replace/PackReplace.csproj`)
+- **Source2Viewer-CLI** (for `--vpk_verify` post-pack validation)
+
+## Building & Packing Spaceport
+
+1. **Build the VPK patcher tool:**
+
+   ```powershell
+   dotnet build tools/pack-replace/PackReplace.csproj -c Release
+   ```
+
+2. **Compile updated Panorama UI files (example: Armory & Search UI):**
+
+   ```powershell
+   & "$CS2_GAME\bin\win64\resourcecompiler.exe" `
+     -game "<path-to-game-single>" `
+     -i "<path-to-content>\panorama\layout\custom_game\raid_shop.xml" `
+        "<path-to-content>\panorama\styles\custom_game\raid_shop.css" `
+        "<path-to-content>\panorama\styles\custom_game\raid_container_search.css"
+   ```
+
+3. **Pack and verify a Spaceport VPK:**
+
+   ```powershell
+   # Development build (displays kobosh_dfcs_spaceport_dev_<hash> on CS2 loading screen)
+   python scripts/spaceport/pack_r30_dev_update.py --map-name kobosh_dfcs_spaceport_dev_<hash>
+
+   # Production / Workshop build (displays kobosh_dfcs_spaceport)
+   python scripts/spaceport/pack_r30_dev_update.py --map-name kobosh_dfcs_spaceport
+   ```
+
+> [!IMPORTANT]
+> **Asset Rights Notice:** Original scripts, tools, Panorama UI source, and documentation in this repository are MIT-licensed. Delta Force map geometry, textures, models, icons, and derived game assets under `maps/` remain the copyright of Team Jade / TiMi Studio Group / Tencent Games and are excluded from the MIT grant. See `LICENSE` for full terms.
+
+## Related Documentation
+
+- [Spaceport Release 30.0 Notes](docs/release-30.0/README.md) — Current physics, container, ammo, and Armory UI architecture
+- [Pipeline Overview & Provenance](docs/pipeline/README.md) — Modular extraction, conversion, and QA templates
+- [Source Staging Guide](docs/source-staging.md) — How raw Source 2 assets are staged without Git LFS
+- [DFCS Server Plugins (`koboshchan/dfcs`)](https://github.com/koboshchan/dfcs) — CounterStrikeSharp gameplay, inventory, ballistics, and wallet plugins

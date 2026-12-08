@@ -1,5 +1,10 @@
-
-# New source workflow uses ordinary Git, never automatic LFS.
-source-tools/** -filter -diff -merge text=auto
-
-source/** -filter -diff -merge -text
+# Ordinary Git storage for map assets and build tools (no automatic LFS)
+scripts/** text=auto
+tools/** -filter -diff -merge text=auto
+docs/** text=auto
+maps/*/panorama/** text=auto
+maps/*/data/** text=auto
+maps/*/source/** -filter -diff -merge -text
+maps/*/addon/** -filter -diff -merge -text
+maps/*/build/** -filter -diff -merge -text
+maps/*/models/** -filter -diff -merge -text

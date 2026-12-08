@@ -1,0 +1,291 @@
+
+.Screen{width:100%;height:100%;z-index:99999;}
+.Root{width:100%;height:100%;visibility:collapse;}
+.Root.show{visibility:visible;}
+.Dim{width:100%;height:100%;background-color:#050608cc;}
+.Win{width:1600px;height:900px;horizontal-align:center;vertical-align:center;background-color:#0e1013fa;border:1px solid #282c33;flow-children:down;}
+
+.Hd{width:100%;height:58px;background-color:#141619;border-bottom:1px solid #282c33;padding:0px 28px;flow-children:none;}
+.HdBar{width:4px;height:24px;background-color:#E5A93B;vertical-align:center;margin-right:14px;}
+.Title{font-size:20px;font-weight:bold;color:#f3f4f6;letter-spacing:2px;vertical-align:center;}
+.Sub{font-size:11px;font-weight:bold;color:#7e8591;letter-spacing:1.4px;vertical-align:center;margin-left:14px;}
+.HdRight{horizontal-align:right;vertical-align:center;flow-children:right;}
+.StatBox{height:36px;background-color:#111316;border:1px solid #282c33;padding:0px 14px;margin-right:8px;vertical-align:center;flow-children:right;}
+.StatK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1.2px;vertical-align:center;margin-right:8px;}
+.StatV{font-size:15px;font-weight:bold;color:#eceef0;vertical-align:center;}
+.ValAmb{color:#E5A93B;}
+.ValGrn{color:#76C893;}
+.Root.OverBudget .StatRem{background-color:#221215;border:1px solid #E05252aa;}
+.Root.OverBudget .StatRem .StatK{color:#f08888;}
+.Root.OverBudget .StatRem .StatV{color:#E05252;}
+.CloseBtn{height:36px;width:118px;vertical-align:center;background-color:#1c1f24;border:1px solid #353a43;margin-left:6px;}
+.CloseBtn:hover{background-color:#2c181a;border:1px solid #E05252;}
+.CloseBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#d6dae2;letter-spacing:1.2px;}
+.Root.PreGame .CloseBtn{visibility:collapse;}
+.Root.LockedIn .ConfirmBtn{background-color:#248f59;border:1px solid #76C893;}
+.Root.LockedIn .ConfirmBtn:hover{background-color:#248f59;border:1px solid #76C893;}
+
+.Main{width:100%;height:842px;flow-children:right;}
+.Left{width:1124px;height:842px;padding:18px 26px 20px 26px;background-color:#0e1013;flow-children:down;}
+.Right{width:476px;height:842px;padding:18px 22px 20px 22px;background-color:#13161a;border-left:1px solid #262b33;flow-children:down;}
+
+.Tabs{width:100%;height:38px;margin-bottom:12px;flow-children:right;}
+.Tab{height:38px;padding:0px 18px;margin-right:8px;background-color:#16191e;border:1px solid #282d36;}
+.Tab:hover{background-color:#1e2229;border:1px solid #4a5260;}
+.Tab Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#828996;letter-spacing:1.4px;}
+.Root.TabRif .TabBtnRif,.Root.TabMid .TabBtnMid,.Root.TabPis .TabBtnPis,.Root.TabSup .TabBtnSup{background-color:#242016;border:1px solid #E5A93B;}
+.Root.TabRif .TabBtnRif Label,.Root.TabMid .TabBtnMid Label,.Root.TabPis .TabBtnPis Label,.Root.TabSup .TabBtnSup Label{color:#E5A93B;}
+
+.SecHead{width:100%;height:24px;border-bottom:1px solid #22262e;margin-bottom:8px;flow-children:right;}
+.SecMedGap{margin-top:8px;}
+.SecT{font-size:11px;font-weight:bold;color:#a0a7b4;letter-spacing:1.6px;vertical-align:center;}
+.SecSub{font-size:11px;font-weight:bold;color:#6c7380;vertical-align:center;horizontal-align:right;}
+
+.CatPane{width:100%;height:582px;flow-children:down;visibility:collapse;}
+.Root.TabRif .PaneRif,.Root.TabMid .PaneMid,.Root.TabPis .PanePis,.Root.TabSup .PaneSup{visibility:visible;}
+
+.WRow4{width:100%;height:106px;margin-bottom:9px;flow-children:right;}
+.WTile{width:261px;height:106px;margin-right:9px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.WTileLast{margin-right:0px;}
+.WTile:hover,.EqTile:hover{background-color:#1e222a;border:1px solid #555e6e;}
+.WTile.Sel,.EqTile.Sel{background-color:#1f1c14;border:1px solid #E5A93B;}
+.WTAccent{width:3px;height:100%;background-color:#E5A93B;visibility:collapse;}
+.Sel .WTAccent{visibility:visible;}
+.WTTop{width:100%;height:24px;padding:7px 11px 0px 11px;flow-children:right;}
+.WTNm{font-size:13px;font-weight:bold;color:#eceef0;}
+.WTChk{horizontal-align:right;font-size:10px;font-weight:bold;color:#E5A93B;letter-spacing:1px;visibility:collapse;}
+.Sel .WTChk{visibility:visible;}
+.WTImgBox{width:100%;height:56px;y:24px;}
+.WTImg{horizontal-align:center;vertical-align:center;wash-color:#cfd3da;}
+.Sel .WTImg{wash-color:#E5A93B;}
+.WTBot{width:100%;height:24px;vertical-align:bottom;padding:0px 11px 6px 11px;flow-children:right;}
+.WTPr{font-size:12px;font-weight:bold;color:#828996;}
+.Sel .WTPr{color:#E5A93B;}
+.WTCat{horizontal-align:right;font-size:10px;font-weight:bold;color:#5a606b;letter-spacing:1px;}
+
+/* AMMO & MEDS Tab: 3x3 Caliber Cards + Enhanced Injector */
+.CalRow{width:1072px;height:118px;margin-bottom:9px;flow-children:right;}
+.CalCard{width:349px;height:118px;margin-right:12px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.CalLast{margin-right:0px;}
+.CalCard.InLoadout{border:1px solid #568268;}
+.CalAccent{width:3px;height:100%;background-color:#76C893;visibility:collapse;}
+.CalCard.InLoadout .CalAccent{visibility:visible;}
+.CalTop{width:349px;height:66px;padding:9px 10px 0px 10px;flow-children:right;}
+.CalIcBox{width:50px;height:50px;background-color:#0e1014;border:1px solid #242931;margin-right:10px;}
+.CalIc{width:44px;height:44px;horizontal-align:center;vertical-align:center;}
+.CalInfo{width:268px;height:54px;flow-children:down;}
+.CalHead{width:100%;height:19px;flow-children:right;}
+.CalNm{font-size:13px;font-weight:bold;color:#f0f2f5;}
+.CalMatch{horizontal-align:right;font-size:9px;font-weight:bold;color:#76C893;background-color:#16261c;border:1px solid #76C89388;padding:1px 6px;visibility:collapse;}
+.CalCard.InLoadout .CalMatch{visibility:visible;}
+.CalGuns{font-size:10px;color:#828996;margin-top:1px;}
+.CalPack{font-size:10px;font-weight:bold;color:#666e7c;margin-top:1px;}
+
+.ATRow{width:329px;height:40px;x:10px;y:69px;flow-children:right;}
+.ATBtn{width:105px;height:40px;margin-right:7px;background-color:#111418;border:1px solid #2e3440;flow-children:none;}
+.ATLast{margin-right:0px;}
+.ATFull{width:329px;margin-right:0px;background-color:#1c1113;border:1px solid #E05252aa;}
+.ATBar{width:100%;height:3px;background-color:#539BF5;}
+.AT3 .ATBar{background-color:#539BF5;}
+.AT4 .ATBar{background-color:#A875E8;}
+.AT5 .ATBar{background-color:#E5A93B;}
+.AT6 .ATBar{background-color:#E05252;}
+.AT3:hover,.AT3.HasCart{background-color:#142236;border:1px solid #539BF5;}
+.AT4:hover,.AT4.HasCart{background-color:#261a36;border:1px solid #A875E8;}
+.AT5:hover,.AT5.HasCart{background-color:#2a2212;border:1px solid #E5A93B;}
+.AT6:hover,.AT6.HasCart{background-color:#2e1416;border:1px solid #E05252;}
+.ATNm{x:6px;y:6px;font-size:10px;font-weight:bold;color:#d2d7e0;}
+.AT3.HasCart .ATNm{color:#8cc0ff;}
+.AT4.HasCart .ATNm{color:#d5b4ff;}
+.AT5.HasCart .ATNm{color:#f2c260;}
+.ATBot{width:100%;height:16px;y:22px;padding:0px 6px;flow-children:right;}
+.ATPr{font-size:10px;font-weight:bold;color:#969eaa;}
+.ATAdd{horizontal-align:right;font-size:9px;font-weight:bold;color:#8cc0ff;}
+.AT4 .ATAdd{color:#d5b4ff;}
+.AT5 .ATAdd{color:#f2c260;}
+.HasCart .ATAdd{color:#ffffff;font-size:10px;}
+.ATNm6{x:10px;y:12px;font-size:11px;font-weight:bold;color:#ff8a8a;}
+.ATAdd6{horizontal-align:right;margin-right:10px;y:12px;font-size:11px;font-weight:bold;color:#eceef0;}
+
+.MedCard{width:528px;height:68px;background-color:#181c1a;border:1px solid #76C893aa;flow-children:right;}
+.MedAccent{width:4px;height:100%;background-color:#76C893;}
+.MedIcBox{width:50px;height:50px;vertical-align:center;margin-left:12px;background-color:#0e1014;border:1px solid #2c3a32;}
+.MedIc{width:44px;height:44px;horizontal-align:center;vertical-align:center;}
+.MedInfo{width:352px;vertical-align:center;margin-left:12px;flow-children:down;}
+.MedNm{font-size:14px;font-weight:bold;color:#f0f4f2;}
+.MedSub{font-size:11px;color:#9aaea2;margin-top:2px;}
+.MedAddBtn{width:82px;height:36px;vertical-align:center;horizontal-align:right;margin-right:14px;background-color:#162a1e;border:1px solid #76C893;}
+.MedAddBtn:hover{background-color:#1f3d2b;}
+.MedAddBtn Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#76C893;letter-spacing:1px;}
+
+/* Bottom Left: Delta Force Armor Lv4/Lv5/Lv6 */
+.SubRow{width:100%;height:142px;margin-top:8px;flow-children:right;}
+.SubEq{width:1072px;height:142px;flow-children:down;}
+.EqRow3{width:1072px;height:106px;flow-children:right;}
+.EqTile{width:348px;height:102px;margin-right:14px;background-color:#16191e;border:1px solid #262b33;flow-children:none;}
+.EqLast{margin-right:0px;}
+.EqQ4{border-bottom:2px solid #A875E8;}
+.EqQ5{border-bottom:2px solid #E5A93B;}
+.EqQ6{border-bottom:2px solid #E05252;}
+.EqTile .WTImgBox{height:48px;y:22px;}
+
+/* Right Panel: Full-Height Scrollable Unified Supply Cart */
+.CartScroll{width:432px;height:540px;overflow:squish scroll;flow-children:down;padding-right:4px;}
+.CRRow{width:420px;height:52px;margin-bottom:6px;background-color:#181b20;border:1px solid #282d36;flow-children:right;visibility:collapse;}
+.CRRow.show{visibility:visible;}
+.CRAccent{width:3px;height:100%;background-color:#E5A93B;}
+.CRRow.KindArm4 .CRAccent,.CRRow.KindLv4 .CRAccent{background-color:#A875E8;}
+.CRRow.KindLv3 .CRAccent{background-color:#539BF5;}
+.CRRow.KindArm5 .CRAccent,.CRRow.KindLv5 .CRAccent,.CRRow.KindGun .CRAccent{background-color:#E5A93B;}
+.CRRow.KindArm6 .CRAccent,.CRRow.KindLv6 .CRAccent{background-color:#E05252;}
+.CRRow.KindMed .CRAccent{background-color:#76C893;}
+
+.CRIcBox{width:38px;height:38px;vertical-align:center;margin-left:8px;margin-right:10px;background-color:#111317;border:1px solid #232830;}
+.CRIcon{width:32px;height:32px;horizontal-align:center;vertical-align:center;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}
+
+.CRMid{width:170px;vertical-align:center;flow-children:down;}
+.CRNm{font-size:12px;font-weight:bold;color:#eceef0;}
+.CRSub{font-size:10px;font-weight:bold;color:#828996;margin-top:1px;}
+.CRRow.KindLv3 .CRSub{color:#539BF5;}
+.CRRow.KindLv4 .CRSub{color:#A875E8;}
+.CRRow.KindLv5 .CRSub{color:#E5A93B;}
+.CRRow.KindLv6 .CRSub{color:#E05252;}
+.CRRow.KindMed .CRSub{color:#76C893;}
+
+.CRStep{width:118px;height:28px;vertical-align:center;flow-children:right;visibility:collapse;}
+.CRRow.HasStepper .CRStep{visibility:visible;}
+.StBtn{width:26px;height:26px;background-color:#22262e;border:1px solid #383e48;vertical-align:center;}
+.StBtn:hover{background-color:#2e3440;border:1px solid #E5A93B;}
+.StBtn Label{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#eceef0;}
+.StQty{width:64px;text-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#E5A93B;}
+
+.CRTot{horizontal-align:right;vertical-align:center;margin-right:10px;font-size:12px;font-weight:bold;color:#76C893;}
+.CRRow.KindGun .CRTot,.CRRow.KindArm4 .CRTot,.CRRow.KindArm5 .CRTot,.CRRow.KindArm6 .CRTot{color:#E5A93B;}
+
+.CRRem{width:24px;height:24px;vertical-align:center;margin-right:8px;background-color:#261618;border:1px solid #b44a4a;}
+.CRRem:hover{background-color:#3d1d21;border:1px solid #E05252;}
+.CRRem Label{horizontal-align:center;vertical-align:center;font-size:10px;font-weight:bold;color:#e06060;}
+.CRRow.HasStepper .CRRem{visibility:collapse;}
+
+.PresetRow{width:432px;height:34px;margin-top:10px;flow-children:right;}
+.PreBtn{width:fill-parent-flow(1.0);height:34px;margin-right:10px;background-color:#181b20;border:1px solid #2d323c;}
+.PreBtnR{margin-right:0px;}
+.PreBtn:hover{background-color:#222730;border:1px solid #E5A93B;}
+.PreBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#a0a7b4;letter-spacing:1.1px;}
+
+.Summary{width:432px;margin-top:10px;border-top:1px solid #282d36;padding-top:10px;flow-children:down;}
+.SumLine{width:100%;height:20px;margin-bottom:3px;flow-children:right;}
+.SumLK{font-size:11px;color:#828996;}
+.SumLV{font-size:12px;font-weight:bold;color:#cfd3da;horizontal-align:right;}
+.SumTot{height:26px;margin-top:4px;margin-bottom:8px;}
+.SumTotK{font-size:14px;font-weight:bold;color:#eceef0;vertical-align:center;}
+.SumTotV{font-size:17px;font-weight:bold;color:#E5A93B;horizontal-align:right;vertical-align:center;}
+.Root.OverBudget .SumTotV{color:#E05252;}
+.SumShort{height:20px;margin-bottom:8px;visibility:collapse;}
+.Root.OverBudget .SumShort{visibility:visible;}
+.SumShortK{font-size:11px;font-weight:bold;color:#E05252;letter-spacing:0.6px;vertical-align:center;}
+.SumShortV{font-size:13px;font-weight:bold;color:#ff6b6b;horizontal-align:right;vertical-align:center;}
+.ConfirmBtn{width:432px;height:46px;background-color:#2eb872;border:1px solid #48d68d;}
+.ConfirmBtn:hover{background-color:#38cc81;border:1px solid #6ae6a5;}
+.ConfirmBtn Label{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#07150d;letter-spacing:1.6px;}
+.Root.OverBudget .ConfirmBtn{background-color:#23272f;border:1px solid #353b47;opacity:0.6;}
+.Root.OverBudget .ConfirmBtn:hover{background-color:#23272f;border:1px solid #353b47;}
+.Root.OverBudget .ConfirmBtn Label{color:#7a818f;}
+.Z_ak47{height:62%;width:height-percentage(276.56%);}
+.Z_armor_helmet{height:58%;width:height-percentage(152.34%);}
+.Z_aug{height:62%;width:height-percentage(236.98%);}
+.Z_awp{height:62%;width:height-percentage(342.19%);}
+.Z_bizon{height:62%;width:height-percentage(281.25%);}
+.Z_cz75a{height:58%;width:height-percentage(149.61%);}
+.Z_deagle{height:58%;width:height-percentage(158.59%);}
+.Z_elite{height:58%;width:height-percentage(213.28%);}
+.Z_famas{height:62%;width:height-percentage(243.23%);}
+.Z_fiveseven{height:58%;width:height-percentage(121.88%);}
+.Z_g3sg1{height:62%;width:height-percentage(291.41%);}
+.Z_galilar{height:62%;width:height-percentage(282.03%);}
+.Z_glock{height:58%;width:height-percentage(140.23%);}
+.Z_healthshot{height:58%;width:height-percentage(137.50%);}
+.Z_hkp2000{height:58%;width:height-percentage(100.52%);}
+.Z_kevlar{height:58%;width:height-percentage(81.25%);}
+.Z_m249{height:62%;width:height-percentage(301.82%);}
+.Z_m4a1{height:62%;width:height-percentage(245.64%);}
+.Z_m4a1_silencer{height:62%;width:height-percentage(301.56%);}
+.Z_mac10{height:62%;width:height-percentage(139.45%);}
+.Z_mag7{height:62%;width:height-percentage(210.94%);}
+.Z_mp5sd{height:62%;width:height-percentage(236.60%);}
+.Z_mp7{height:62%;width:height-percentage(153.52%);}
+.Z_mp9{height:62%;width:height-percentage(230.08%);}
+.Z_negev{height:62%;width:height-percentage(254.58%);}
+.Z_nova{height:62%;width:height-percentage(313.28%);}
+.Z_p250{height:58%;width:height-percentage(117.97%);}
+.Z_p90{height:62%;width:height-percentage(213.67%);}
+.Z_revolver{height:58%;width:height-percentage(164.06%);}
+.Z_sawedoff{height:62%;width:height-percentage(264.84%);}
+.Z_scar20{height:62%;width:height-percentage(306.25%);}
+.Z_sg556{height:62%;width:height-percentage(280.21%);}
+.Z_ssg08{height:62%;width:height-percentage(311.72%);}
+.Z_tec9{height:58%;width:height-percentage(163.67%);}
+.Z_ump45{height:62%;width:height-percentage(260.94%);}
+.Z_usp_silencer{height:58%;width:height-percentage(216.41%);}
+.Z_xm1014{height:62%;width:height-percentage(305.86%);}
+.CRRow.IC_w_galilar .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_galilar.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_famas .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_famas.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_ak47 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_ak47.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_m4a1 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_m4a1.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_m4a1_silencer .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_m4a1_silencer.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_sg556 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_sg556.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_aug .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_aug.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_ssg08 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_ssg08.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_awp .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_awp.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_g3sg1 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_g3sg1.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_scar20 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_scar20.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_mac10 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_mac10.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_mp9 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_mp9.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_mp7 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_mp7.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_mp5sd .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_mp5sd.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_ump45 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_ump45.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_p90 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_p90.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_bizon .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_bizon.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_nova .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_nova.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_xm1014 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_xm1014.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_mag7 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_mag7.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_sawedoff .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_sawedoff.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_negev .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_negev.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_m249 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_m249.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_glock .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_glock.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_usp_silencer .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_usp_silencer.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_hkp2000 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_hkp2000.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_p250 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_p250.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_fiveseven .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_fiveseven.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_tec9 .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_tec9.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_cz75a .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_cz75a.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_deagle .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_deagle.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_elite .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_elite.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_w_revolver .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_revolver.vsvg");wash-color:#d8dce4;}
+.CRRow.IC_armor .CRIcon{background-image:url("s2r://panorama/images/custom_game/i_armor_helmet.vsvg");wash-color:#E5A93B;}
+.CRRow.IC_med .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_843b24a61a6c23ae.vtex");}
+.CRRow.IC_ammo_556x45_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q3.vtex");}
+.CRRow.IC_ammo_556x45_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q4.vtex");}
+.CRRow.IC_ammo_556x45_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q5.vtex");}
+.CRRow.IC_ammo_762x39_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q3.vtex");}
+.CRRow.IC_ammo_762x39_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q4.vtex");}
+.CRRow.IC_ammo_762x39_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q5.vtex");}
+.CRRow.IC_ammo_762x51_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q3.vtex");}
+.CRRow.IC_ammo_762x51_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q4.vtex");}
+.CRRow.IC_ammo_762x51_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q5.vtex");}
+.CRRow.IC_ammo_9x19_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q3.vtex");}
+.CRRow.IC_ammo_9x19_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q4.vtex");}
+.CRRow.IC_ammo_9x19_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q5.vtex");}
+.CRRow.IC_ammo_45acp_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q3.vtex");}
+.CRRow.IC_ammo_45acp_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q4.vtex");}
+.CRRow.IC_ammo_45acp_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q5.vtex");}
+.CRRow.IC_ammo_57x28_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q3.vtex");}
+.CRRow.IC_ammo_57x28_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q4.vtex");}
+.CRRow.IC_ammo_57x28_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q5.vtex");}
+.CRRow.IC_ammo_357_50_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q3.vtex");}
+.CRRow.IC_ammo_357_50_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q4.vtex");}
+.CRRow.IC_ammo_357_50_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q5.vtex");}
+.CRRow.IC_ammo_12g_q3 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q3.vtex");}
+.CRRow.IC_ammo_12g_q4 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q4.vtex");}
+.CRRow.IC_ammo_12g_q5 .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q5.vtex");}
+.CRRow.IC_ammo_338mag_std .CRIcon{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_338mag_std.vtex");}

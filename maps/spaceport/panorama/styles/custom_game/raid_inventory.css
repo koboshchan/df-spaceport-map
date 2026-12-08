@@ -1,0 +1,1092 @@
+
+.Screen{width:100%;height:100%;z-index:99999;}
+.Root{width:100%;height:100%;visibility:collapse;}
+.Root.show{visibility:visible;}
+.Dim{width:100%;height:100%;background-color:#050608cc;}
+.Win{width:1600px;height:820px;horizontal-align:center;vertical-align:center;background-color:#0e1013fa;border:1px solid #282c33;flow-children:down;}
+
+.Hd{width:100%;height:56px;background-color:#141619;border-bottom:1px solid #282c33;padding:0px 28px;flow-children:right;}
+.HdRight{horizontal-align:right;vertical-align:center;flow-children:right;}
+.StatBox{height:36px;background-color:#111316;border:1px solid #282c33;padding:0px 14px;margin-right:8px;vertical-align:center;flow-children:right;}
+.StatK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1.2px;vertical-align:center;margin-right:8px;}
+.StatV{font-size:15px;font-weight:bold;color:#eceef0;vertical-align:center;}
+.ValAmb{color:#E5A93B;}
+.ValGrn{color:#76C893;}
+.CloseBtn{height:36px;width:118px;vertical-align:center;background-color:#1c1f24;border:1px solid #353a43;margin-left:6px;}
+.CloseBtn:hover{background-color:#2c181a;border:1px solid #E05252;}
+.CloseBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#d6dae2;letter-spacing:1.2px;}
+
+.Body{width:100%;height:762px;flow-children:right;}
+.ColLeft{width:436px;height:762px;background-color:#101215;border-right-width:1px;border-right-color:#242830;border-style:solid;padding:22px 24px;flow-children:down;}
+.ColCenter{width:534px;height:762px;background-color:#0c0e11;border-right-width:1px;border-right-color:#242830;border-style:solid;padding:20px 26px;flow-children:down;}
+.ColRight{width:630px;height:762px;background-color:#101215;padding:22px 26px;flow-children:down;}
+.GridGap{margin-top:26px;}
+
+.SecHead{width:100%;height:28px;border-bottom:1px solid #22262e;margin-bottom:10px;flow-children:right;}
+.SecGap{margin-top:18px;}
+.SecT{font-size:11px;font-weight:bold;color:#a0a7b4;letter-spacing:1.6px;vertical-align:center;}
+.XBadge{font-size:10px;font-weight:bold;color:#76C893;background-color:#16241c;border:1px solid #76C89366;padding:2px 7px;margin-left:8px;vertical-align:center;}
+.SecSub{font-size:11px;font-weight:bold;color:#6c7380;vertical-align:center;horizontal-align:right;}
+
+/* Pockets: 4 separate 1x1 boxes */
+.PktWrap{width:384px;height:88px;flow-children:none;}
+.PktCell{width:88px;height:88px;background-color:#090b0d;border:1px solid #2a2f38;flow-children:none;}
+.PktCell:hover{background-color:#181c22;border:1px solid #E5A93B;}
+
+/* Grids */
+.GridWrap{background-color:#090b0d;border:1px solid #2a2f38;flow-children:none;}
+.GWrapRig{width:386px;height:194px;}
+.GWrapSaf{width:194px;height:194px;background-color:#14120c;border:1px solid #E5A93B77;}
+.GWrapBag{width:482px;height:722px;}
+
+.Cell96{width:96px;height:96px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}
+.Cell96:hover{background-color:#181c22;border:1px solid #E5A93B;}
+.GWrapSaf .Cell96{border:1px solid #2b2415;background-color:#13110c;}
+.GWrapSaf .Cell96:hover{border:1px solid #E5A93B;}
+
+.Cell80{width:80px;height:80px;border:1px solid #1b1f26;background-color:#0a0c0f;flow-children:none;}
+.Cell80:hover{background-color:#181c22;border:1px solid #E5A93B;}
+.CellDot{width:3px;height:3px;horizontal-align:center;vertical-align:center;background-color:#ffffff12;}
+
+.SafeRow{width:386px;height:194px;flow-children:right;}
+.SafeCard{width:178px;height:194px;margin-left:14px;background-color:#151410;border:1px solid #E5A93B44;padding:14px;flow-children:down;}
+.SafeH{font-size:10px;font-weight:bold;color:#E5A93B;letter-spacing:1.3px;}
+.SafeP{font-size:11px;color:#9b978a;margin-top:10px;}
+.SafeK{font-size:10px;font-weight:bold;color:#827c6c;letter-spacing:1px;margin-top:34px;}
+.SafeV{font-size:21px;font-weight:bold;color:#E5A93B;margin-top:2px;}
+
+.OpStrip{width:386px;height:66px;margin-top:58px;background-color:#15181d;border:1px solid #242830;padding:12px 16px;flow-children:right;}
+.OpL{vertical-align:center;flow-children:down;}
+.OpR{horizontal-align:right;vertical-align:center;flow-children:down;}
+.OpK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1px;}
+.OpV{font-size:14px;font-weight:bold;color:#eceef0;margin-top:2px;}
+
+/* Backpack Header */
+.BagHead{width:482px;height:32px;border-bottom:1px solid #22262e;margin-bottom:10px;flow-children:right;}
+.BagHeadR{horizontal-align:right;vertical-align:center;flow-children:right;}
+.BagUsage{font-size:11px;font-weight:bold;color:#7e8591;vertical-align:center;margin-right:12px;}
+.SortBtn{height:26px;padding:0px 12px;background-color:#242016;border:1px solid #E5A93B;vertical-align:center;}
+.SortBtn:hover{background-color:#38301b;}
+.SortBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#E5A93B;letter-spacing:1.2px;}
+
+/* Showcase Item Inspector */
+.Insp{width:578px;height:440px;background-color:#15181d;border:1px solid #2b3038;flow-children:down;}
+.InspTop{width:100%;height:3px;background-color:#444b57;}
+.Insp.Q1 .InspTop{background-color:#9D9D9D;}
+.Insp.Q2 .InspTop{background-color:#76C893;}
+.Insp.Q3 .InspTop{background-color:#539BF5;}
+.Insp.Q4 .InspTop{background-color:#A875E8;}
+.Insp.Q5 .InspTop{background-color:#E5A93B;}
+.Insp.Q6 .InspTop{background-color:#E05252;}
+.InspBody{width:100%;height:437px;padding:20px 22px;flow-children:down;}
+
+.InspStage{width:100%;height:190px;background-color:#0d0f12;border:1px solid #242830;}
+.InspArt{width:150px;height:150px;horizontal-align:center;vertical-align:center;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}
+.InspName{font-size:24px;font-weight:bold;color:#f3f4f6;margin-top:16px;}
+
+.InspStats{width:100%;height:64px;margin-top:14px;flow-children:right;}
+.IStat{width:174px;height:64px;margin-right:8px;background-color:#101216;border:1px solid #242830;padding:10px 14px;flow-children:down;}
+.IStatFull{width:100%;margin-right:0px;}
+.IStatK{font-size:10px;font-weight:bold;color:#747b87;letter-spacing:1.1px;}
+.IStatV{font-size:18px;font-weight:bold;color:#eceef0;margin-top:4px;}
+
+.ActRow{width:100%;height:46px;margin-top:14px;flow-children:right;}
+.ActRowGun{margin-top:10px;}
+.ActBtn{width:172px;height:46px;margin-right:11px;background-color:#1c2026;border:1px solid #353b45;}
+.ActHalf{width:261px;margin-right:12px;}
+.ActLast{margin-right:0px;}
+.ActBlue{background-color:#15202b;border:1px solid #539BF5aa;}
+.ActBlue:hover{background-color:#1f3245;border:1px solid #539BF5;}
+.ActBlue Label{color:#7cc0ff;}
+.ActBtn:hover{background-color:#272d36;border:1px solid #eceef0;}
+.ActBtn Label{horizontal-align:center;vertical-align:center;font-size:12px;font-weight:bold;color:#e8ebef;letter-spacing:1.2px;}
+.ActAmb{background-color:#262115;border:1px solid #E5A93B;}
+.ActAmb:hover{background-color:#3a3019;}
+.ActAmb Label{color:#E5A93B;}
+.ActDanger{margin-right:0px;background-color:#261618;border:1px solid #E05252aa;}
+.ActDanger:hover{background-color:#3d1d21;border:1px solid #E05252;}
+.ActDanger Label{color:#E05252;}
+.ActBtn.Dis{opacity:0.30;}
+.ActSplitBtn{visibility:collapse;}
+.Insp.AmmoSel .ActRotBtn{visibility:collapse;}
+.Insp.AmmoSel .ActSplitBtn{visibility:visible;}
+.ActGrn{background-color:#15261e;border:1px solid #76C893aa;}
+.ActGrn:hover{background-color:#1d382b;border:1px solid #76C893;}
+.ActGrn Label{color:#76C893;}
+.ActUnloadBtn{visibility:collapse;width:172px;margin-right:9px;}
+.Insp.GunSel .ActGunSlot{width:172px;margin-right:9px;}
+.Insp.GunSel .ActGunSlot.ActLast{margin-right:0px;}
+.Insp.GunSel .ActUnloadBtn{visibility:visible;}
+
+/* Ammo Split Slider Modal */
+.SpOverlay{width:100%;height:100%;visibility:collapse;z-index:100000;}
+.Root.SplitOpen .SpOverlay{visibility:visible;}
+.SpDim{width:100%;height:100%;background-color:#050608cc;}
+.SpCard{width:520px;height:316px;horizontal-align:center;vertical-align:center;background-color:#13161bfa;border:1px solid #E5A93B99;flow-children:down;}
+.SpTop{width:100%;height:46px;background-color:#181c22;border-bottom:1px solid #2b313c;padding:0px 20px;flow-children:right;}
+.SpTitle{font-size:13px;font-weight:bold;color:#E5A93B;letter-spacing:1.6px;vertical-align:center;}
+.SpSub{horizontal-align:right;font-size:11px;font-weight:bold;color:#cfd4dc;vertical-align:center;}
+.SpBody{width:100%;height:270px;padding:18px 24px;flow-children:down;}
+.SpPreview{width:100%;height:74px;flow-children:right;}
+.SpBox{width:214px;height:74px;background-color:#0d0f13;border:1px solid #282e38;padding:10px 14px;flow-children:down;}
+.SpBoxR{border:1px solid #E5A93B77;background-color:#17140d;}
+.SpBoxK{font-size:10px;font-weight:bold;color:#7a818c;letter-spacing:1.2px;}
+.SpBoxV{font-size:22px;font-weight:bold;color:#f3f4f6;margin-top:4px;}
+.SpArrow{width:44px;text-align:center;vertical-align:center;font-size:22px;font-weight:bold;color:#6c7380;}
+
+.SpSliderWrap{width:472px;height:36px;margin-top:16px;flow-children:none;}
+.SpTrack{width:472px;height:10px;vertical-align:center;background-color:#0b0d10;border:1px solid #303744;border-radius:5px;flow-children:none;}
+.SpFill{height:100%;background-color:#E5A93B;border-radius:4px;width:50%;}
+.SpThumb{width:16px;height:24px;vertical-align:center;background-color:#f6f7f9;border:2px solid #E5A93B;border-radius:3px;x:228px;}
+.SpTicks{width:472px;height:36px;flow-children:right;}
+.SpTick{width:23px;height:36px;background-color:#00000000;}
+.SpTick:hover{background-color:#E5A93B1c;}
+
+.Sp0 .SpFill{width:0px;}   .Sp0 .SpThumb{x:0px;}
+.Sp1 .SpFill{width:24px;}  .Sp1 .SpThumb{x:16px;}
+.Sp2 .SpFill{width:47px;}  .Sp2 .SpThumb{x:39px;}
+.Sp3 .SpFill{width:71px;}  .Sp3 .SpThumb{x:63px;}
+.Sp4 .SpFill{width:94px;}  .Sp4 .SpThumb{x:86px;}
+.Sp5 .SpFill{width:118px;} .Sp5 .SpThumb{x:110px;}
+.Sp6 .SpFill{width:142px;} .Sp6 .SpThumb{x:134px;}
+.Sp7 .SpFill{width:165px;} .Sp7 .SpThumb{x:157px;}
+.Sp8 .SpFill{width:189px;} .Sp8 .SpThumb{x:181px;}
+.Sp9 .SpFill{width:212px;} .Sp9 .SpThumb{x:204px;}
+.Sp10 .SpFill{width:236px;} .Sp10 .SpThumb{x:228px;}
+.Sp11 .SpFill{width:260px;} .Sp11 .SpThumb{x:252px;}
+.Sp12 .SpFill{width:283px;} .Sp12 .SpThumb{x:275px;}
+.Sp13 .SpFill{width:307px;} .Sp13 .SpThumb{x:299px;}
+.Sp14 .SpFill{width:330px;} .Sp14 .SpThumb{x:322px;}
+.Sp15 .SpFill{width:354px;} .Sp15 .SpThumb{x:346px;}
+.Sp16 .SpFill{width:378px;} .Sp16 .SpThumb{x:370px;}
+.Sp17 .SpFill{width:401px;} .Sp17 .SpThumb{x:393px;}
+.Sp18 .SpFill{width:425px;} .Sp18 .SpThumb{x:417px;}
+.Sp19 .SpFill{width:448px;} .Sp19 .SpThumb{x:440px;}
+.Sp20 .SpFill{width:472px;} .Sp20 .SpThumb{x:456px;}
+
+.SpFineRow{width:100%;height:34px;margin-top:12px;flow-children:right;}
+.SpStepBtn{width:58px;height:34px;margin-right:6px;background-color:#1a1e24;border:1px solid #303744;}
+.SpStepBtn:hover{background-color:#262c35;border:1px solid #E5A93B;}
+.SpStepBtn Label{horizontal-align:center;vertical-align:center;font-size:11px;font-weight:bold;color:#e8ebef;}
+.SpHalfBtn{width:88px;background-color:#211d13;border:1px solid #E5A93B88;}
+.SpHalfBtn Label{color:#E5A93B;}
+.SpStepLast{margin-right:0px;}
+
+.SpActRow{width:100%;height:44px;margin-top:18px;flow-children:right;}
+.SpBtnHalf{width:230px;height:44px;margin-right:12px;}
+
+/* Storage Capacity Breakdown */
+.SumCard{width:578px;height:142px;margin-top:72px;background-color:#14171c;border:1px solid #242830;padding:14px 18px;flow-children:down;}
+.SumH{font-size:10px;font-weight:bold;color:#828996;letter-spacing:1.5px;margin-bottom:10px;}
+.SumRow{width:100%;height:42px;margin-bottom:8px;flow-children:right;}
+.SumRowB{margin-bottom:0px;}
+.SumCell{width:267px;height:42px;margin-right:8px;background-color:#0f1115;border:1px solid #20242b;padding:0px 14px;flow-children:right;}
+.SumCellR{margin-right:0px;}
+.SumK{font-size:11px;font-weight:bold;color:#828996;vertical-align:center;}
+.SumV{font-size:13px;font-weight:bold;color:#eceef0;vertical-align:center;horizontal-align:right;}
+
+.Ftr{width:100%;height:34px;background-color:#121417;border-top:1px solid #242830;padding:0px 28px;flow-children:right;}
+.FtrL{font-size:11px;font-weight:bold;color:#737a86;vertical-align:center;letter-spacing:0.6px;}
+.FtrR{font-size:11px;font-weight:bold;color:#6c7380;vertical-align:center;horizontal-align:right;letter-spacing:1px;}
+
+/* Block Items */
+.Blk{visibility:collapse;background-color:#181b20;border:1px solid #3b414c;flow-children:none;}
+.Blk.show{visibility:visible;}
+.BlkFill{width:100%;height:100%;background-color:#9D9D9D14;}
+.BlkBar{width:100%;height:2px;vertical-align:bottom;background-color:#9D9D9D;}
+.BlkArt{width:82%;height:76%;horizontal-align:center;vertical-align:center;background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}
+.Blk.Rot .BlkArt{transform:rotateZ(90deg);background-size:contain;background-repeat:no-repeat;background-position:50% 50%;}
+.GWrapBag .Blk.Rot.H1 .BlkArt{width:58px;}
+.GWrapBag .Blk.Rot.H2 .BlkArt{width:124px;}
+.GWrapBag .Blk.Rot.H3 .BlkArt{width:190px;}
+.GWrapBag .Blk.Rot.H4 .BlkArt{width:256px;}
+.GWrapBag .Blk.Rot.H5 .BlkArt{width:322px;}
+.GWrapBag .Blk.Rot.H6 .BlkArt{width:388px;}
+.GWrapBag .Blk.Rot.W1 .BlkArt{height:58px;}
+.GWrapBag .Blk.Rot.W2 .BlkArt{height:124px;}
+.GWrapBag .Blk.Rot.W3 .BlkArt{height:190px;}
+.GWrapBag .Blk.Rot.W4 .BlkArt{height:256px;}
+.GWrapBag .Blk.Rot.W5 .BlkArt{height:322px;}
+.GWrapBag .Blk.Rot.W6 .BlkArt{height:388px;}
+.GWrapRig .Blk.Rot.H1 .BlkArt,.GWrapSaf .Blk.Rot.H1 .BlkArt{width:72px;}
+.GWrapRig .Blk.Rot.H2 .BlkArt,.GWrapSaf .Blk.Rot.H2 .BlkArt{width:150px;}
+.GWrapRig .Blk.Rot.H3 .BlkArt,.GWrapSaf .Blk.Rot.H3 .BlkArt{width:228px;}
+.GWrapRig .Blk.Rot.H4 .BlkArt,.GWrapSaf .Blk.Rot.H4 .BlkArt{width:306px;}
+.GWrapRig .Blk.Rot.W1 .BlkArt,.GWrapSaf .Blk.Rot.W1 .BlkArt{height:72px;}
+.GWrapRig .Blk.Rot.W2 .BlkArt,.GWrapSaf .Blk.Rot.W2 .BlkArt{height:150px;}
+.GWrapRig .Blk.Rot.W3 .BlkArt,.GWrapSaf .Blk.Rot.W3 .BlkArt{height:228px;}
+.GWrapRig .Blk.Rot.W4 .BlkArt,.GWrapSaf .Blk.Rot.W4 .BlkArt{height:306px;}
+.BlkScrim{width:100%;height:100%;background-color:#0b0d1058;}
+.Blk.HasIcon .BlkTag{visibility:collapse;}
+
+.Blk.Q1{border:1px solid #9D9D9D77;} .Blk.Q1 .BlkFill{background-color:#9D9D9D16;} .Blk.Q1 .BlkBar{background-color:#9D9D9D;}
+.Blk.Q2{border:1px solid #76C893aa;} .Blk.Q2 .BlkFill{background-color:#76C8931a;} .Blk.Q2 .BlkBar{background-color:#76C893;}
+.Blk.Q3{border:1px solid #539BF5aa;} .Blk.Q3 .BlkFill{background-color:#539BF518;} .Blk.Q3 .BlkBar{background-color:#539BF5;}
+.Blk.Q4{border:1px solid #A875E8aa;} .Blk.Q4 .BlkFill{background-color:#A875E81a;} .Blk.Q4 .BlkBar{background-color:#A875E8;}
+.Blk.Q5{border:1px solid #E5A93Bbb;} .Blk.Q5 .BlkFill{background-color:#E5A93B1c;} .Blk.Q5 .BlkBar{background-color:#E5A93B;}
+.Blk.Q6{border:1px solid #E05252cc;} .Blk.Q6 .BlkFill{background-color:#E0525222;} .Blk.Q6 .BlkBar{background-color:#E05252;}
+.Blk.Sel{border:2px solid #E5A93B;}
+
+.BlkNm{x:6px;y:5px;width:86%;font-size:11px;font-weight:bold;color:#eff1f4;}
+.Blk.W1 .BlkNm{font-size:10px;}
+.BlkDim{horizontal-align:right;y:5px;margin-right:5px;font-size:9px;font-weight:bold;color:#8b929e;}
+.Blk.W1 .BlkDim{visibility:collapse;}
+.BlkTag{horizontal-align:center;vertical-align:center;font-size:14px;font-weight:bold;color:#ffffff22;letter-spacing:1.4px;}
+.BlkVal{x:6px;vertical-align:bottom;margin-bottom:5px;font-size:10px;font-weight:bold;color:#E5A93B;}
+.BlkQty{horizontal-align:right;vertical-align:bottom;margin-right:5px;margin-bottom:5px;font-size:10px;font-weight:bold;color:#dfe3e8;}
+.PktCell.PX0{x:0px;y:0px;}
+.PktWrap .Blk.X0{x:2px;y:2px;width:84px;height:84px;}
+.PktCell.PX1{x:98px;y:0px;}
+.PktWrap .Blk.X1{x:100px;y:2px;width:84px;height:84px;}
+.PktCell.PX2{x:196px;y:0px;}
+.PktWrap .Blk.X2{x:198px;y:2px;width:84px;height:84px;}
+.PktCell.PX3{x:294px;y:0px;}
+.PktWrap .Blk.X3{x:296px;y:2px;width:84px;height:84px;}
+.Cell96.CX0{x:0px;}
+.GWrapRig .Blk.X0,.GWrapSaf .Blk.X0{x:2px;}
+.Cell96.CX1{x:96px;}
+.GWrapRig .Blk.X1,.GWrapSaf .Blk.X1{x:98px;}
+.Cell96.CX2{x:192px;}
+.GWrapRig .Blk.X2,.GWrapSaf .Blk.X2{x:194px;}
+.Cell96.CX3{x:288px;}
+.GWrapRig .Blk.X3,.GWrapSaf .Blk.X3{x:290px;}
+.Cell96.CY0{y:0px;}
+.GWrapRig .Blk.Y0,.GWrapSaf .Blk.Y0{y:2px;}
+.Cell96.CY1{y:96px;}
+.GWrapRig .Blk.Y1,.GWrapSaf .Blk.Y1{y:98px;}
+.GWrapRig .Blk.W1,.GWrapSaf .Blk.W1{width:92px;}
+.GWrapRig .Blk.W2,.GWrapSaf .Blk.W2{width:188px;}
+.GWrapRig .Blk.W3,.GWrapSaf .Blk.W3{width:284px;}
+.GWrapRig .Blk.W4,.GWrapSaf .Blk.W4{width:380px;}
+.GWrapRig .Blk.H1,.GWrapSaf .Blk.H1{height:92px;}
+.GWrapRig .Blk.H2,.GWrapSaf .Blk.H2{height:188px;}
+.GWrapRig .Blk.H3,.GWrapSaf .Blk.H3{height:284px;}
+.GWrapRig .Blk.H4,.GWrapSaf .Blk.H4{height:380px;}
+.Cell80.BX0{x:0px;}
+.GWrapBag .Blk.X0{x:2px;}
+.Cell80.BX1{x:80px;}
+.GWrapBag .Blk.X1{x:82px;}
+.Cell80.BX2{x:160px;}
+.GWrapBag .Blk.X2{x:162px;}
+.Cell80.BX3{x:240px;}
+.GWrapBag .Blk.X3{x:242px;}
+.Cell80.BX4{x:320px;}
+.GWrapBag .Blk.X4{x:322px;}
+.Cell80.BX5{x:400px;}
+.GWrapBag .Blk.X5{x:402px;}
+.Cell80.BY0{y:0px;}
+.GWrapBag .Blk.Y0{y:2px;}
+.Cell80.BY1{y:80px;}
+.GWrapBag .Blk.Y1{y:82px;}
+.Cell80.BY2{y:160px;}
+.GWrapBag .Blk.Y2{y:162px;}
+.Cell80.BY3{y:240px;}
+.GWrapBag .Blk.Y3{y:242px;}
+.Cell80.BY4{y:320px;}
+.GWrapBag .Blk.Y4{y:322px;}
+.Cell80.BY5{y:400px;}
+.GWrapBag .Blk.Y5{y:402px;}
+.Cell80.BY6{y:480px;}
+.GWrapBag .Blk.Y6{y:482px;}
+.Cell80.BY7{y:560px;}
+.GWrapBag .Blk.Y7{y:562px;}
+.Cell80.BY8{y:640px;}
+.GWrapBag .Blk.Y8{y:642px;}
+.GWrapBag .Blk.W1{width:76px;}
+.GWrapBag .Blk.W2{width:156px;}
+.GWrapBag .Blk.W3{width:236px;}
+.GWrapBag .Blk.W4{width:316px;}
+.GWrapBag .Blk.W5{width:396px;}
+.GWrapBag .Blk.W6{width:476px;}
+.GWrapBag .Blk.H1{height:76px;}
+.GWrapBag .Blk.H2{height:156px;}
+.GWrapBag .Blk.H3{height:236px;}
+.GWrapBag .Blk.H4{height:316px;}
+.GWrapBag .Blk.H5{height:396px;}
+.GWrapBag .Blk.H6{height:476px;}
+.Blk.IC_0 .BlkArt,.Insp.IC_0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_0.vtex");}
+.Blk.IC_1 .BlkArt,.Insp.IC_1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_1.vtex");}
+.Blk.IC_10 .BlkArt,.Insp.IC_10 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_10.vtex");}
+.Blk.IC_100 .BlkArt,.Insp.IC_100 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_100.vtex");}
+.Blk.IC_101 .BlkArt,.Insp.IC_101 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_101.vtex");}
+.Blk.IC_102 .BlkArt,.Insp.IC_102 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_102.vtex");}
+.Blk.IC_103 .BlkArt,.Insp.IC_103 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_103.vtex");}
+.Blk.IC_104 .BlkArt,.Insp.IC_104 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_104.vtex");}
+.Blk.IC_105 .BlkArt,.Insp.IC_105 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_105.vtex");}
+.Blk.IC_106 .BlkArt,.Insp.IC_106 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_106.vtex");}
+.Blk.IC_107 .BlkArt,.Insp.IC_107 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_107.vtex");}
+.Blk.IC_108 .BlkArt,.Insp.IC_108 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_108.vtex");}
+.Blk.IC_109 .BlkArt,.Insp.IC_109 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_109.vtex");}
+.Blk.IC_11 .BlkArt,.Insp.IC_11 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_11.vtex");}
+.Blk.IC_110 .BlkArt,.Insp.IC_110 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_110.vtex");}
+.Blk.IC_111 .BlkArt,.Insp.IC_111 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_111.vtex");}
+.Blk.IC_112 .BlkArt,.Insp.IC_112 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_112.vtex");}
+.Blk.IC_113 .BlkArt,.Insp.IC_113 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_113.vtex");}
+.Blk.IC_114 .BlkArt,.Insp.IC_114 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_114.vtex");}
+.Blk.IC_115 .BlkArt,.Insp.IC_115 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_115.vtex");}
+.Blk.IC_116 .BlkArt,.Insp.IC_116 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_116.vtex");}
+.Blk.IC_117 .BlkArt,.Insp.IC_117 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_117.vtex");}
+.Blk.IC_118 .BlkArt,.Insp.IC_118 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_118.vtex");}
+.Blk.IC_119 .BlkArt,.Insp.IC_119 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_119.vtex");}
+.Blk.IC_12 .BlkArt,.Insp.IC_12 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_12.vtex");}
+.Blk.IC_120 .BlkArt,.Insp.IC_120 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_120.vtex");}
+.Blk.IC_121 .BlkArt,.Insp.IC_121 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_121.vtex");}
+.Blk.IC_122 .BlkArt,.Insp.IC_122 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_122.vtex");}
+.Blk.IC_123 .BlkArt,.Insp.IC_123 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_123.vtex");}
+.Blk.IC_124 .BlkArt,.Insp.IC_124 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_124.vtex");}
+.Blk.IC_125 .BlkArt,.Insp.IC_125 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_125.vtex");}
+.Blk.IC_126 .BlkArt,.Insp.IC_126 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_126.vtex");}
+.Blk.IC_127 .BlkArt,.Insp.IC_127 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_127.vtex");}
+.Blk.IC_128 .BlkArt,.Insp.IC_128 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_128.vtex");}
+.Blk.IC_129 .BlkArt,.Insp.IC_129 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_129.vtex");}
+.Blk.IC_13 .BlkArt,.Insp.IC_13 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_13.vtex");}
+.Blk.IC_130 .BlkArt,.Insp.IC_130 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_130.vtex");}
+.Blk.IC_131 .BlkArt,.Insp.IC_131 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_131.vtex");}
+.Blk.IC_132 .BlkArt,.Insp.IC_132 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_132.vtex");}
+.Blk.IC_133 .BlkArt,.Insp.IC_133 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_133.vtex");}
+.Blk.IC_134 .BlkArt,.Insp.IC_134 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_134.vtex");}
+.Blk.IC_135 .BlkArt,.Insp.IC_135 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_135.vtex");}
+.Blk.IC_136 .BlkArt,.Insp.IC_136 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_136.vtex");}
+.Blk.IC_137 .BlkArt,.Insp.IC_137 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_137.vtex");}
+.Blk.IC_138 .BlkArt,.Insp.IC_138 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_138.vtex");}
+.Blk.IC_139 .BlkArt,.Insp.IC_139 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_139.vtex");}
+.Blk.IC_14 .BlkArt,.Insp.IC_14 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_14.vtex");}
+.Blk.IC_140 .BlkArt,.Insp.IC_140 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_140.vtex");}
+.Blk.IC_141 .BlkArt,.Insp.IC_141 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_141.vtex");}
+.Blk.IC_142 .BlkArt,.Insp.IC_142 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_142.vtex");}
+.Blk.IC_143 .BlkArt,.Insp.IC_143 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_143.vtex");}
+.Blk.IC_144 .BlkArt,.Insp.IC_144 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_144.vtex");}
+.Blk.IC_145 .BlkArt,.Insp.IC_145 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_145.vtex");}
+.Blk.IC_146 .BlkArt,.Insp.IC_146 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_146.vtex");}
+.Blk.IC_147 .BlkArt,.Insp.IC_147 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_147.vtex");}
+.Blk.IC_148 .BlkArt,.Insp.IC_148 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_148.vtex");}
+.Blk.IC_149 .BlkArt,.Insp.IC_149 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_149.vtex");}
+.Blk.IC_15 .BlkArt,.Insp.IC_15 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_15.vtex");}
+.Blk.IC_150 .BlkArt,.Insp.IC_150 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_150.vtex");}
+.Blk.IC_151 .BlkArt,.Insp.IC_151 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_151.vtex");}
+.Blk.IC_152 .BlkArt,.Insp.IC_152 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_152.vtex");}
+.Blk.IC_153 .BlkArt,.Insp.IC_153 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_153.vtex");}
+.Blk.IC_154 .BlkArt,.Insp.IC_154 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_154.vtex");}
+.Blk.IC_155 .BlkArt,.Insp.IC_155 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_155.vtex");}
+.Blk.IC_156 .BlkArt,.Insp.IC_156 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_156.vtex");}
+.Blk.IC_157 .BlkArt,.Insp.IC_157 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_157.vtex");}
+.Blk.IC_158 .BlkArt,.Insp.IC_158 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_158.vtex");}
+.Blk.IC_159 .BlkArt,.Insp.IC_159 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_159.vtex");}
+.Blk.IC_16 .BlkArt,.Insp.IC_16 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_16.vtex");}
+.Blk.IC_160 .BlkArt,.Insp.IC_160 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_160.vtex");}
+.Blk.IC_161 .BlkArt,.Insp.IC_161 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_161.vtex");}
+.Blk.IC_162 .BlkArt,.Insp.IC_162 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_162.vtex");}
+.Blk.IC_163 .BlkArt,.Insp.IC_163 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_163.vtex");}
+.Blk.IC_164 .BlkArt,.Insp.IC_164 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_164.vtex");}
+.Blk.IC_165 .BlkArt,.Insp.IC_165 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_165.vtex");}
+.Blk.IC_166 .BlkArt,.Insp.IC_166 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_166.vtex");}
+.Blk.IC_167 .BlkArt,.Insp.IC_167 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_167.vtex");}
+.Blk.IC_168 .BlkArt,.Insp.IC_168 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_168.vtex");}
+.Blk.IC_169 .BlkArt,.Insp.IC_169 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_169.vtex");}
+.Blk.IC_17 .BlkArt,.Insp.IC_17 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_17.vtex");}
+.Blk.IC_170 .BlkArt,.Insp.IC_170 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_170.vtex");}
+.Blk.IC_171 .BlkArt,.Insp.IC_171 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_171.vtex");}
+.Blk.IC_172 .BlkArt,.Insp.IC_172 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_172.vtex");}
+.Blk.IC_173 .BlkArt,.Insp.IC_173 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_173.vtex");}
+.Blk.IC_174 .BlkArt,.Insp.IC_174 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_174.vtex");}
+.Blk.IC_175 .BlkArt,.Insp.IC_175 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_175.vtex");}
+.Blk.IC_176 .BlkArt,.Insp.IC_176 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_176.vtex");}
+.Blk.IC_177 .BlkArt,.Insp.IC_177 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_177.vtex");}
+.Blk.IC_178 .BlkArt,.Insp.IC_178 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_178.vtex");}
+.Blk.IC_179 .BlkArt,.Insp.IC_179 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_179.vtex");}
+.Blk.IC_18 .BlkArt,.Insp.IC_18 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_18.vtex");}
+.Blk.IC_180 .BlkArt,.Insp.IC_180 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_180.vtex");}
+.Blk.IC_181 .BlkArt,.Insp.IC_181 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_181.vtex");}
+.Blk.IC_182 .BlkArt,.Insp.IC_182 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_182.vtex");}
+.Blk.IC_183 .BlkArt,.Insp.IC_183 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_183.vtex");}
+.Blk.IC_184 .BlkArt,.Insp.IC_184 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_184.vtex");}
+.Blk.IC_185 .BlkArt,.Insp.IC_185 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_185.vtex");}
+.Blk.IC_186 .BlkArt,.Insp.IC_186 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_186.vtex");}
+.Blk.IC_187 .BlkArt,.Insp.IC_187 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_187.vtex");}
+.Blk.IC_188 .BlkArt,.Insp.IC_188 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_188.vtex");}
+.Blk.IC_189 .BlkArt,.Insp.IC_189 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_189.vtex");}
+.Blk.IC_19 .BlkArt,.Insp.IC_19 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_19.vtex");}
+.Blk.IC_190 .BlkArt,.Insp.IC_190 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_190.vtex");}
+.Blk.IC_191 .BlkArt,.Insp.IC_191 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_191.vtex");}
+.Blk.IC_192 .BlkArt,.Insp.IC_192 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_192.vtex");}
+.Blk.IC_193 .BlkArt,.Insp.IC_193 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_193.vtex");}
+.Blk.IC_194 .BlkArt,.Insp.IC_194 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_194.vtex");}
+.Blk.IC_195 .BlkArt,.Insp.IC_195 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_195.vtex");}
+.Blk.IC_196 .BlkArt,.Insp.IC_196 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_196.vtex");}
+.Blk.IC_197 .BlkArt,.Insp.IC_197 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_197.vtex");}
+.Blk.IC_198 .BlkArt,.Insp.IC_198 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_198.vtex");}
+.Blk.IC_199 .BlkArt,.Insp.IC_199 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_199.vtex");}
+.Blk.IC_2 .BlkArt,.Insp.IC_2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_2.vtex");}
+.Blk.IC_20 .BlkArt,.Insp.IC_20 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_20.vtex");}
+.Blk.IC_200 .BlkArt,.Insp.IC_200 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_200.vtex");}
+.Blk.IC_201 .BlkArt,.Insp.IC_201 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_201.vtex");}
+.Blk.IC_202 .BlkArt,.Insp.IC_202 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_202.vtex");}
+.Blk.IC_203 .BlkArt,.Insp.IC_203 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_203.vtex");}
+.Blk.IC_204 .BlkArt,.Insp.IC_204 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_204.vtex");}
+.Blk.IC_205 .BlkArt,.Insp.IC_205 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_205.vtex");}
+.Blk.IC_206 .BlkArt,.Insp.IC_206 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_206.vtex");}
+.Blk.IC_207 .BlkArt,.Insp.IC_207 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_207.vtex");}
+.Blk.IC_208 .BlkArt,.Insp.IC_208 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_208.vtex");}
+.Blk.IC_209 .BlkArt,.Insp.IC_209 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_209.vtex");}
+.Blk.IC_21 .BlkArt,.Insp.IC_21 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_21.vtex");}
+.Blk.IC_210 .BlkArt,.Insp.IC_210 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_210.vtex");}
+.Blk.IC_211 .BlkArt,.Insp.IC_211 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_211.vtex");}
+.Blk.IC_212 .BlkArt,.Insp.IC_212 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_212.vtex");}
+.Blk.IC_213 .BlkArt,.Insp.IC_213 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_213.vtex");}
+.Blk.IC_214 .BlkArt,.Insp.IC_214 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_214.vtex");}
+.Blk.IC_215 .BlkArt,.Insp.IC_215 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_215.vtex");}
+.Blk.IC_216 .BlkArt,.Insp.IC_216 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_216.vtex");}
+.Blk.IC_217 .BlkArt,.Insp.IC_217 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_217.vtex");}
+.Blk.IC_218 .BlkArt,.Insp.IC_218 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_218.vtex");}
+.Blk.IC_219 .BlkArt,.Insp.IC_219 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_219.vtex");}
+.Blk.IC_22 .BlkArt,.Insp.IC_22 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_22.vtex");}
+.Blk.IC_220 .BlkArt,.Insp.IC_220 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_220.vtex");}
+.Blk.IC_221 .BlkArt,.Insp.IC_221 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_221.vtex");}
+.Blk.IC_222 .BlkArt,.Insp.IC_222 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_222.vtex");}
+.Blk.IC_223 .BlkArt,.Insp.IC_223 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_223.vtex");}
+.Blk.IC_224 .BlkArt,.Insp.IC_224 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_224.vtex");}
+.Blk.IC_225 .BlkArt,.Insp.IC_225 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_225.vtex");}
+.Blk.IC_226 .BlkArt,.Insp.IC_226 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_226.vtex");}
+.Blk.IC_227 .BlkArt,.Insp.IC_227 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_227.vtex");}
+.Blk.IC_228 .BlkArt,.Insp.IC_228 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_228.vtex");}
+.Blk.IC_229 .BlkArt,.Insp.IC_229 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_229.vtex");}
+.Blk.IC_23 .BlkArt,.Insp.IC_23 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_23.vtex");}
+.Blk.IC_230 .BlkArt,.Insp.IC_230 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_230.vtex");}
+.Blk.IC_231 .BlkArt,.Insp.IC_231 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_231.vtex");}
+.Blk.IC_232 .BlkArt,.Insp.IC_232 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_232.vtex");}
+.Blk.IC_233 .BlkArt,.Insp.IC_233 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_233.vtex");}
+.Blk.IC_234 .BlkArt,.Insp.IC_234 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_234.vtex");}
+.Blk.IC_235 .BlkArt,.Insp.IC_235 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_235.vtex");}
+.Blk.IC_236 .BlkArt,.Insp.IC_236 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_236.vtex");}
+.Blk.IC_237 .BlkArt,.Insp.IC_237 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_237.vtex");}
+.Blk.IC_238 .BlkArt,.Insp.IC_238 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_238.vtex");}
+.Blk.IC_239 .BlkArt,.Insp.IC_239 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_239.vtex");}
+.Blk.IC_24 .BlkArt,.Insp.IC_24 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_24.vtex");}
+.Blk.IC_240 .BlkArt,.Insp.IC_240 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_240.vtex");}
+.Blk.IC_241 .BlkArt,.Insp.IC_241 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_241.vtex");}
+.Blk.IC_242 .BlkArt,.Insp.IC_242 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_242.vtex");}
+.Blk.IC_243 .BlkArt,.Insp.IC_243 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_243.vtex");}
+.Blk.IC_244 .BlkArt,.Insp.IC_244 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_244.vtex");}
+.Blk.IC_245 .BlkArt,.Insp.IC_245 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_245.vtex");}
+.Blk.IC_246 .BlkArt,.Insp.IC_246 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_246.vtex");}
+.Blk.IC_247 .BlkArt,.Insp.IC_247 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_247.vtex");}
+.Blk.IC_248 .BlkArt,.Insp.IC_248 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_248.vtex");}
+.Blk.IC_249 .BlkArt,.Insp.IC_249 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_249.vtex");}
+.Blk.IC_25 .BlkArt,.Insp.IC_25 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_25.vtex");}
+.Blk.IC_250 .BlkArt,.Insp.IC_250 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_250.vtex");}
+.Blk.IC_251 .BlkArt,.Insp.IC_251 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_251.vtex");}
+.Blk.IC_252 .BlkArt,.Insp.IC_252 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_252.vtex");}
+.Blk.IC_253 .BlkArt,.Insp.IC_253 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_253.vtex");}
+.Blk.IC_254 .BlkArt,.Insp.IC_254 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_254.vtex");}
+.Blk.IC_255 .BlkArt,.Insp.IC_255 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_255.vtex");}
+.Blk.IC_256 .BlkArt,.Insp.IC_256 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_256.vtex");}
+.Blk.IC_257 .BlkArt,.Insp.IC_257 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_257.vtex");}
+.Blk.IC_258 .BlkArt,.Insp.IC_258 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_258.vtex");}
+.Blk.IC_259 .BlkArt,.Insp.IC_259 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_259.vtex");}
+.Blk.IC_26 .BlkArt,.Insp.IC_26 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_26.vtex");}
+.Blk.IC_260 .BlkArt,.Insp.IC_260 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_260.vtex");}
+.Blk.IC_261 .BlkArt,.Insp.IC_261 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_261.vtex");}
+.Blk.IC_262 .BlkArt,.Insp.IC_262 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_262.vtex");}
+.Blk.IC_263 .BlkArt,.Insp.IC_263 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_263.vtex");}
+.Blk.IC_264 .BlkArt,.Insp.IC_264 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_264.vtex");}
+.Blk.IC_265 .BlkArt,.Insp.IC_265 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_265.vtex");}
+.Blk.IC_266 .BlkArt,.Insp.IC_266 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_266.vtex");}
+.Blk.IC_267 .BlkArt,.Insp.IC_267 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_267.vtex");}
+.Blk.IC_268 .BlkArt,.Insp.IC_268 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_268.vtex");}
+.Blk.IC_269 .BlkArt,.Insp.IC_269 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_269.vtex");}
+.Blk.IC_27 .BlkArt,.Insp.IC_27 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_27.vtex");}
+.Blk.IC_270 .BlkArt,.Insp.IC_270 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_270.vtex");}
+.Blk.IC_271 .BlkArt,.Insp.IC_271 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_271.vtex");}
+.Blk.IC_272 .BlkArt,.Insp.IC_272 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_272.vtex");}
+.Blk.IC_273 .BlkArt,.Insp.IC_273 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_273.vtex");}
+.Blk.IC_274 .BlkArt,.Insp.IC_274 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_274.vtex");}
+.Blk.IC_275 .BlkArt,.Insp.IC_275 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_275.vtex");}
+.Blk.IC_276 .BlkArt,.Insp.IC_276 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_276.vtex");}
+.Blk.IC_277 .BlkArt,.Insp.IC_277 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_277.vtex");}
+.Blk.IC_278 .BlkArt,.Insp.IC_278 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_278.vtex");}
+.Blk.IC_279 .BlkArt,.Insp.IC_279 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_279.vtex");}
+.Blk.IC_28 .BlkArt,.Insp.IC_28 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_28.vtex");}
+.Blk.IC_280 .BlkArt,.Insp.IC_280 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_280.vtex");}
+.Blk.IC_281 .BlkArt,.Insp.IC_281 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_281.vtex");}
+.Blk.IC_282 .BlkArt,.Insp.IC_282 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_282.vtex");}
+.Blk.IC_283 .BlkArt,.Insp.IC_283 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_283.vtex");}
+.Blk.IC_284 .BlkArt,.Insp.IC_284 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_284.vtex");}
+.Blk.IC_285 .BlkArt,.Insp.IC_285 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_285.vtex");}
+.Blk.IC_286 .BlkArt,.Insp.IC_286 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_286.vtex");}
+.Blk.IC_287 .BlkArt,.Insp.IC_287 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_287.vtex");}
+.Blk.IC_288 .BlkArt,.Insp.IC_288 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_288.vtex");}
+.Blk.IC_289 .BlkArt,.Insp.IC_289 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_289.vtex");}
+.Blk.IC_29 .BlkArt,.Insp.IC_29 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_29.vtex");}
+.Blk.IC_290 .BlkArt,.Insp.IC_290 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_290.vtex");}
+.Blk.IC_291 .BlkArt,.Insp.IC_291 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_291.vtex");}
+.Blk.IC_292 .BlkArt,.Insp.IC_292 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_292.vtex");}
+.Blk.IC_293 .BlkArt,.Insp.IC_293 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_293.vtex");}
+.Blk.IC_294 .BlkArt,.Insp.IC_294 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_294.vtex");}
+.Blk.IC_295 .BlkArt,.Insp.IC_295 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_295.vtex");}
+.Blk.IC_296 .BlkArt,.Insp.IC_296 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_296.vtex");}
+.Blk.IC_297 .BlkArt,.Insp.IC_297 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_297.vtex");}
+.Blk.IC_298 .BlkArt,.Insp.IC_298 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_298.vtex");}
+.Blk.IC_299 .BlkArt,.Insp.IC_299 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_299.vtex");}
+.Blk.IC_3 .BlkArt,.Insp.IC_3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_3.vtex");}
+.Blk.IC_30 .BlkArt,.Insp.IC_30 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_30.vtex");}
+.Blk.IC_300 .BlkArt,.Insp.IC_300 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_300.vtex");}
+.Blk.IC_301 .BlkArt,.Insp.IC_301 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_301.vtex");}
+.Blk.IC_302 .BlkArt,.Insp.IC_302 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_302.vtex");}
+.Blk.IC_303 .BlkArt,.Insp.IC_303 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_303.vtex");}
+.Blk.IC_304 .BlkArt,.Insp.IC_304 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_304.vtex");}
+.Blk.IC_305 .BlkArt,.Insp.IC_305 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_305.vtex");}
+.Blk.IC_306 .BlkArt,.Insp.IC_306 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_306.vtex");}
+.Blk.IC_307 .BlkArt,.Insp.IC_307 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_307.vtex");}
+.Blk.IC_308 .BlkArt,.Insp.IC_308 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_308.vtex");}
+.Blk.IC_309 .BlkArt,.Insp.IC_309 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_309.vtex");}
+.Blk.IC_31 .BlkArt,.Insp.IC_31 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_31.vtex");}
+.Blk.IC_310 .BlkArt,.Insp.IC_310 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_310.vtex");}
+.Blk.IC_311 .BlkArt,.Insp.IC_311 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_311.vtex");}
+.Blk.IC_312 .BlkArt,.Insp.IC_312 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_312.vtex");}
+.Blk.IC_313 .BlkArt,.Insp.IC_313 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_313.vtex");}
+.Blk.IC_314 .BlkArt,.Insp.IC_314 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_314.vtex");}
+.Blk.IC_315 .BlkArt,.Insp.IC_315 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_315.vtex");}
+.Blk.IC_316 .BlkArt,.Insp.IC_316 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_316.vtex");}
+.Blk.IC_317 .BlkArt,.Insp.IC_317 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_317.vtex");}
+.Blk.IC_318 .BlkArt,.Insp.IC_318 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_318.vtex");}
+.Blk.IC_319 .BlkArt,.Insp.IC_319 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_319.vtex");}
+.Blk.IC_32 .BlkArt,.Insp.IC_32 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_32.vtex");}
+.Blk.IC_320 .BlkArt,.Insp.IC_320 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_320.vtex");}
+.Blk.IC_321 .BlkArt,.Insp.IC_321 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_321.vtex");}
+.Blk.IC_322 .BlkArt,.Insp.IC_322 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_322.vtex");}
+.Blk.IC_323 .BlkArt,.Insp.IC_323 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_323.vtex");}
+.Blk.IC_324 .BlkArt,.Insp.IC_324 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_324.vtex");}
+.Blk.IC_325 .BlkArt,.Insp.IC_325 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_325.vtex");}
+.Blk.IC_326 .BlkArt,.Insp.IC_326 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_326.vtex");}
+.Blk.IC_327 .BlkArt,.Insp.IC_327 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_327.vtex");}
+.Blk.IC_328 .BlkArt,.Insp.IC_328 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_328.vtex");}
+.Blk.IC_329 .BlkArt,.Insp.IC_329 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_329.vtex");}
+.Blk.IC_33 .BlkArt,.Insp.IC_33 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_33.vtex");}
+.Blk.IC_330 .BlkArt,.Insp.IC_330 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_330.vtex");}
+.Blk.IC_331 .BlkArt,.Insp.IC_331 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_331.vtex");}
+.Blk.IC_332 .BlkArt,.Insp.IC_332 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_332.vtex");}
+.Blk.IC_333 .BlkArt,.Insp.IC_333 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_333.vtex");}
+.Blk.IC_334 .BlkArt,.Insp.IC_334 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_334.vtex");}
+.Blk.IC_335 .BlkArt,.Insp.IC_335 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_335.vtex");}
+.Blk.IC_336 .BlkArt,.Insp.IC_336 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_336.vtex");}
+.Blk.IC_337 .BlkArt,.Insp.IC_337 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_337.vtex");}
+.Blk.IC_338 .BlkArt,.Insp.IC_338 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_338.vtex");}
+.Blk.IC_339 .BlkArt,.Insp.IC_339 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_339.vtex");}
+.Blk.IC_34 .BlkArt,.Insp.IC_34 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_34.vtex");}
+.Blk.IC_340 .BlkArt,.Insp.IC_340 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_340.vtex");}
+.Blk.IC_341 .BlkArt,.Insp.IC_341 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_341.vtex");}
+.Blk.IC_342 .BlkArt,.Insp.IC_342 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_342.vtex");}
+.Blk.IC_343 .BlkArt,.Insp.IC_343 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_343.vtex");}
+.Blk.IC_344 .BlkArt,.Insp.IC_344 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_344.vtex");}
+.Blk.IC_345 .BlkArt,.Insp.IC_345 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_345.vtex");}
+.Blk.IC_346 .BlkArt,.Insp.IC_346 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_346.vtex");}
+.Blk.IC_347 .BlkArt,.Insp.IC_347 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_347.vtex");}
+.Blk.IC_348 .BlkArt,.Insp.IC_348 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_348.vtex");}
+.Blk.IC_349 .BlkArt,.Insp.IC_349 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_349.vtex");}
+.Blk.IC_35 .BlkArt,.Insp.IC_35 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_35.vtex");}
+.Blk.IC_350 .BlkArt,.Insp.IC_350 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_350.vtex");}
+.Blk.IC_351 .BlkArt,.Insp.IC_351 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_351.vtex");}
+.Blk.IC_352 .BlkArt,.Insp.IC_352 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_352.vtex");}
+.Blk.IC_353 .BlkArt,.Insp.IC_353 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_353.vtex");}
+.Blk.IC_354 .BlkArt,.Insp.IC_354 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_354.vtex");}
+.Blk.IC_355 .BlkArt,.Insp.IC_355 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_355.vtex");}
+.Blk.IC_356 .BlkArt,.Insp.IC_356 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_356.vtex");}
+.Blk.IC_357 .BlkArt,.Insp.IC_357 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_357.vtex");}
+.Blk.IC_358 .BlkArt,.Insp.IC_358 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_358.vtex");}
+.Blk.IC_359 .BlkArt,.Insp.IC_359 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_359.vtex");}
+.Blk.IC_36 .BlkArt,.Insp.IC_36 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_36.vtex");}
+.Blk.IC_360 .BlkArt,.Insp.IC_360 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_360.vtex");}
+.Blk.IC_361 .BlkArt,.Insp.IC_361 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_361.vtex");}
+.Blk.IC_362 .BlkArt,.Insp.IC_362 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_362.vtex");}
+.Blk.IC_363 .BlkArt,.Insp.IC_363 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_363.vtex");}
+.Blk.IC_364 .BlkArt,.Insp.IC_364 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_364.vtex");}
+.Blk.IC_365 .BlkArt,.Insp.IC_365 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_365.vtex");}
+.Blk.IC_366 .BlkArt,.Insp.IC_366 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_366.vtex");}
+.Blk.IC_367 .BlkArt,.Insp.IC_367 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_367.vtex");}
+.Blk.IC_368 .BlkArt,.Insp.IC_368 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_368.vtex");}
+.Blk.IC_369 .BlkArt,.Insp.IC_369 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_369.vtex");}
+.Blk.IC_37 .BlkArt,.Insp.IC_37 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_37.vtex");}
+.Blk.IC_38 .BlkArt,.Insp.IC_38 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_38.vtex");}
+.Blk.IC_39 .BlkArt,.Insp.IC_39 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_39.vtex");}
+.Blk.IC_4 .BlkArt,.Insp.IC_4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_4.vtex");}
+.Blk.IC_40 .BlkArt,.Insp.IC_40 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_40.vtex");}
+.Blk.IC_41 .BlkArt,.Insp.IC_41 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_41.vtex");}
+.Blk.IC_42 .BlkArt,.Insp.IC_42 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_42.vtex");}
+.Blk.IC_43 .BlkArt,.Insp.IC_43 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_43.vtex");}
+.Blk.IC_44 .BlkArt,.Insp.IC_44 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_44.vtex");}
+.Blk.IC_45 .BlkArt,.Insp.IC_45 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_45.vtex");}
+.Blk.IC_46 .BlkArt,.Insp.IC_46 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_46.vtex");}
+.Blk.IC_47 .BlkArt,.Insp.IC_47 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_47.vtex");}
+.Blk.IC_48 .BlkArt,.Insp.IC_48 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_48.vtex");}
+.Blk.IC_49 .BlkArt,.Insp.IC_49 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_49.vtex");}
+.Blk.IC_5 .BlkArt,.Insp.IC_5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_5.vtex");}
+.Blk.IC_50 .BlkArt,.Insp.IC_50 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_50.vtex");}
+.Blk.IC_51 .BlkArt,.Insp.IC_51 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_51.vtex");}
+.Blk.IC_52 .BlkArt,.Insp.IC_52 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_52.vtex");}
+.Blk.IC_53 .BlkArt,.Insp.IC_53 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_53.vtex");}
+.Blk.IC_54 .BlkArt,.Insp.IC_54 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_54.vtex");}
+.Blk.IC_55 .BlkArt,.Insp.IC_55 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_55.vtex");}
+.Blk.IC_56 .BlkArt,.Insp.IC_56 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_56.vtex");}
+.Blk.IC_57 .BlkArt,.Insp.IC_57 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_57.vtex");}
+.Blk.IC_58 .BlkArt,.Insp.IC_58 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_58.vtex");}
+.Blk.IC_59 .BlkArt,.Insp.IC_59 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_59.vtex");}
+.Blk.IC_6 .BlkArt,.Insp.IC_6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_6.vtex");}
+.Blk.IC_60 .BlkArt,.Insp.IC_60 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_60.vtex");}
+.Blk.IC_61 .BlkArt,.Insp.IC_61 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_61.vtex");}
+.Blk.IC_62 .BlkArt,.Insp.IC_62 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_62.vtex");}
+.Blk.IC_63 .BlkArt,.Insp.IC_63 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_63.vtex");}
+.Blk.IC_64 .BlkArt,.Insp.IC_64 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_64.vtex");}
+.Blk.IC_65 .BlkArt,.Insp.IC_65 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_65.vtex");}
+.Blk.IC_66 .BlkArt,.Insp.IC_66 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_66.vtex");}
+.Blk.IC_67 .BlkArt,.Insp.IC_67 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_67.vtex");}
+.Blk.IC_68 .BlkArt,.Insp.IC_68 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_68.vtex");}
+.Blk.IC_69 .BlkArt,.Insp.IC_69 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_69.vtex");}
+.Blk.IC_7 .BlkArt,.Insp.IC_7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_7.vtex");}
+.Blk.IC_70 .BlkArt,.Insp.IC_70 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_70.vtex");}
+.Blk.IC_71 .BlkArt,.Insp.IC_71 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_71.vtex");}
+.Blk.IC_72 .BlkArt,.Insp.IC_72 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_72.vtex");}
+.Blk.IC_73 .BlkArt,.Insp.IC_73 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_73.vtex");}
+.Blk.IC_74 .BlkArt,.Insp.IC_74 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_74.vtex");}
+.Blk.IC_75 .BlkArt,.Insp.IC_75 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_75.vtex");}
+.Blk.IC_76 .BlkArt,.Insp.IC_76 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_76.vtex");}
+.Blk.IC_77 .BlkArt,.Insp.IC_77 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_77.vtex");}
+.Blk.IC_78 .BlkArt,.Insp.IC_78 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_78.vtex");}
+.Blk.IC_79 .BlkArt,.Insp.IC_79 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_79.vtex");}
+.Blk.IC_8 .BlkArt,.Insp.IC_8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_8.vtex");}
+.Blk.IC_80 .BlkArt,.Insp.IC_80 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_80.vtex");}
+.Blk.IC_81 .BlkArt,.Insp.IC_81 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_81.vtex");}
+.Blk.IC_82 .BlkArt,.Insp.IC_82 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_82.vtex");}
+.Blk.IC_83 .BlkArt,.Insp.IC_83 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_83.vtex");}
+.Blk.IC_84 .BlkArt,.Insp.IC_84 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_84.vtex");}
+.Blk.IC_85 .BlkArt,.Insp.IC_85 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_85.vtex");}
+.Blk.IC_86 .BlkArt,.Insp.IC_86 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_86.vtex");}
+.Blk.IC_87 .BlkArt,.Insp.IC_87 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_87.vtex");}
+.Blk.IC_88 .BlkArt,.Insp.IC_88 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_88.vtex");}
+.Blk.IC_89 .BlkArt,.Insp.IC_89 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_89.vtex");}
+.Blk.IC_9 .BlkArt,.Insp.IC_9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_9.vtex");}
+.Blk.IC_90 .BlkArt,.Insp.IC_90 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_90.vtex");}
+.Blk.IC_91 .BlkArt,.Insp.IC_91 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_91.vtex");}
+.Blk.IC_92 .BlkArt,.Insp.IC_92 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_92.vtex");}
+.Blk.IC_93 .BlkArt,.Insp.IC_93 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_93.vtex");}
+.Blk.IC_94 .BlkArt,.Insp.IC_94 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_94.vtex");}
+.Blk.IC_95 .BlkArt,.Insp.IC_95 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_95.vtex");}
+.Blk.IC_96 .BlkArt,.Insp.IC_96 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_96.vtex");}
+.Blk.IC_97 .BlkArt,.Insp.IC_97 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_97.vtex");}
+.Blk.IC_98 .BlkArt,.Insp.IC_98 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_98.vtex");}
+.Blk.IC_99 .BlkArt,.Insp.IC_99 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_99.vtex");}
+.Blk.IC_AMMO_556 .BlkArt,.Insp.IC_AMMO_556 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_ammo_556.vtex");}
+.Blk.IC_MED_INJECTOR .BlkArt,.Insp.IC_MED_INJECTOR .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_med_injector.vtex");}
+.Blk.IC_MED_KIT .BlkArt,.Insp.IC_MED_KIT .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_med_kit.vtex");}
+.Blk.IC_med_injector .BlkArt,.Insp.IC_med_injector .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_med_injector.vtex");}
+.Blk.IC_med_kit .BlkArt,.Insp.IC_med_kit .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items/ic_med_kit.vtex");}
+.Blk.IC_m_001f33bad85bccae .BlkArt,.Insp.IC_m_001f33bad85bccae .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_001f33bad85bccae.vtex");}
+.Blk.IC_m_00b17d8097ba98ab .BlkArt,.Insp.IC_m_00b17d8097ba98ab .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_00b17d8097ba98ab.vtex");}
+.Blk.IC_m_00b28bede9b8db85 .BlkArt,.Insp.IC_m_00b28bede9b8db85 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_00b28bede9b8db85.vtex");}
+.Blk.IC_m_01cb1038e004e627 .BlkArt,.Insp.IC_m_01cb1038e004e627 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_01cb1038e004e627.vtex");}
+.Blk.IC_m_0356c6ab7264abae .BlkArt,.Insp.IC_m_0356c6ab7264abae .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0356c6ab7264abae.vtex");}
+.Blk.IC_m_039342c3a662de62 .BlkArt,.Insp.IC_m_039342c3a662de62 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_039342c3a662de62.vtex");}
+.Blk.IC_m_042a469022eac1a5 .BlkArt,.Insp.IC_m_042a469022eac1a5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_042a469022eac1a5.vtex");}
+.Blk.IC_m_04aba122a2b85f3a .BlkArt,.Insp.IC_m_04aba122a2b85f3a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_04aba122a2b85f3a.vtex");}
+.Blk.IC_m_04de89bbf203f604 .BlkArt,.Insp.IC_m_04de89bbf203f604 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_04de89bbf203f604.vtex");}
+.Blk.IC_m_04e7a8cddee0acdd .BlkArt,.Insp.IC_m_04e7a8cddee0acdd .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_04e7a8cddee0acdd.vtex");}
+.Blk.IC_m_0531adbcb8e09e6d .BlkArt,.Insp.IC_m_0531adbcb8e09e6d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0531adbcb8e09e6d.vtex");}
+.Blk.IC_m_05d776694029f769 .BlkArt,.Insp.IC_m_05d776694029f769 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_05d776694029f769.vtex");}
+.Blk.IC_m_06446f1c5bf143ce .BlkArt,.Insp.IC_m_06446f1c5bf143ce .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_06446f1c5bf143ce.vtex");}
+.Blk.IC_m_069614f1d785d53e .BlkArt,.Insp.IC_m_069614f1d785d53e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_069614f1d785d53e.vtex");}
+.Blk.IC_m_06bff27570cd0591 .BlkArt,.Insp.IC_m_06bff27570cd0591 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_06bff27570cd0591.vtex");}
+.Blk.IC_m_077feb3984d2bcd4 .BlkArt,.Insp.IC_m_077feb3984d2bcd4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_077feb3984d2bcd4.vtex");}
+.Blk.IC_m_079f4ea5dbc77726 .BlkArt,.Insp.IC_m_079f4ea5dbc77726 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_079f4ea5dbc77726.vtex");}
+.Blk.IC_m_07db7952227ab2f2 .BlkArt,.Insp.IC_m_07db7952227ab2f2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_07db7952227ab2f2.vtex");}
+.Blk.IC_m_089d75fb19a4cbe1 .BlkArt,.Insp.IC_m_089d75fb19a4cbe1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_089d75fb19a4cbe1.vtex");}
+.Blk.IC_m_08d6dd306a55f5e9 .BlkArt,.Insp.IC_m_08d6dd306a55f5e9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_08d6dd306a55f5e9.vtex");}
+.Blk.IC_m_0937f80f5ba12171 .BlkArt,.Insp.IC_m_0937f80f5ba12171 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0937f80f5ba12171.vtex");}
+.Blk.IC_m_0970e6b4d9c2fa79 .BlkArt,.Insp.IC_m_0970e6b4d9c2fa79 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0970e6b4d9c2fa79.vtex");}
+.Blk.IC_m_0981f54b49ead8f6 .BlkArt,.Insp.IC_m_0981f54b49ead8f6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0981f54b49ead8f6.vtex");}
+.Blk.IC_m_0c8694f9c1db87ac .BlkArt,.Insp.IC_m_0c8694f9c1db87ac .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0c8694f9c1db87ac.vtex");}
+.Blk.IC_m_0e30b449be93cca3 .BlkArt,.Insp.IC_m_0e30b449be93cca3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_0e30b449be93cca3.vtex");}
+.Blk.IC_m_10575c473f945a26 .BlkArt,.Insp.IC_m_10575c473f945a26 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_10575c473f945a26.vtex");}
+.Blk.IC_m_10f67f8e45e79816 .BlkArt,.Insp.IC_m_10f67f8e45e79816 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_10f67f8e45e79816.vtex");}
+.Blk.IC_m_115919b48ba68f49 .BlkArt,.Insp.IC_m_115919b48ba68f49 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_115919b48ba68f49.vtex");}
+.Blk.IC_m_12cbdf4db3130ad7 .BlkArt,.Insp.IC_m_12cbdf4db3130ad7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_12cbdf4db3130ad7.vtex");}
+.Blk.IC_m_14276a753dfef7f4 .BlkArt,.Insp.IC_m_14276a753dfef7f4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_14276a753dfef7f4.vtex");}
+.Blk.IC_m_147498128c03bcdf .BlkArt,.Insp.IC_m_147498128c03bcdf .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_147498128c03bcdf.vtex");}
+.Blk.IC_m_15c93d0ca5b3342a .BlkArt,.Insp.IC_m_15c93d0ca5b3342a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_15c93d0ca5b3342a.vtex");}
+.Blk.IC_m_16a742ae30b08fd5 .BlkArt,.Insp.IC_m_16a742ae30b08fd5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_16a742ae30b08fd5.vtex");}
+.Blk.IC_m_1710d057a6344b6d .BlkArt,.Insp.IC_m_1710d057a6344b6d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1710d057a6344b6d.vtex");}
+.Blk.IC_m_17aa8f8ab56fffb6 .BlkArt,.Insp.IC_m_17aa8f8ab56fffb6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_17aa8f8ab56fffb6.vtex");}
+.Blk.IC_m_1838e7ceaa5e1e71 .BlkArt,.Insp.IC_m_1838e7ceaa5e1e71 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1838e7ceaa5e1e71.vtex");}
+.Blk.IC_m_18a27d4108c8190a .BlkArt,.Insp.IC_m_18a27d4108c8190a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_18a27d4108c8190a.vtex");}
+.Blk.IC_m_18cae32b5a860da5 .BlkArt,.Insp.IC_m_18cae32b5a860da5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_18cae32b5a860da5.vtex");}
+.Blk.IC_m_18ed1cbc9a1309ea .BlkArt,.Insp.IC_m_18ed1cbc9a1309ea .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_18ed1cbc9a1309ea.vtex");}
+.Blk.IC_m_1a9f432f3493b063 .BlkArt,.Insp.IC_m_1a9f432f3493b063 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1a9f432f3493b063.vtex");}
+.Blk.IC_m_1c95a15d3b6def6f .BlkArt,.Insp.IC_m_1c95a15d3b6def6f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1c95a15d3b6def6f.vtex");}
+.Blk.IC_m_1e4c917f32c71610 .BlkArt,.Insp.IC_m_1e4c917f32c71610 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1e4c917f32c71610.vtex");}
+.Blk.IC_m_1e73c75176a1cd41 .BlkArt,.Insp.IC_m_1e73c75176a1cd41 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_1e73c75176a1cd41.vtex");}
+.Blk.IC_m_2020fdd318dd2256 .BlkArt,.Insp.IC_m_2020fdd318dd2256 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2020fdd318dd2256.vtex");}
+.Blk.IC_m_204110e4c2ac4e78 .BlkArt,.Insp.IC_m_204110e4c2ac4e78 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_204110e4c2ac4e78.vtex");}
+.Blk.IC_m_232c43618e133d06 .BlkArt,.Insp.IC_m_232c43618e133d06 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_232c43618e133d06.vtex");}
+.Blk.IC_m_2386821cb9f204a3 .BlkArt,.Insp.IC_m_2386821cb9f204a3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2386821cb9f204a3.vtex");}
+.Blk.IC_m_24bda9e87f02356d .BlkArt,.Insp.IC_m_24bda9e87f02356d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_24bda9e87f02356d.vtex");}
+.Blk.IC_m_25cae1e657328e67 .BlkArt,.Insp.IC_m_25cae1e657328e67 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_25cae1e657328e67.vtex");}
+.Blk.IC_m_25cf57b57526c4e5 .BlkArt,.Insp.IC_m_25cf57b57526c4e5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_25cf57b57526c4e5.vtex");}
+.Blk.IC_m_268b15491bdc7fca .BlkArt,.Insp.IC_m_268b15491bdc7fca .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_268b15491bdc7fca.vtex");}
+.Blk.IC_m_26cfac03fd4dac4e .BlkArt,.Insp.IC_m_26cfac03fd4dac4e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_26cfac03fd4dac4e.vtex");}
+.Blk.IC_m_27ce585c774f7028 .BlkArt,.Insp.IC_m_27ce585c774f7028 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_27ce585c774f7028.vtex");}
+.Blk.IC_m_28a69c5a5b4f301e .BlkArt,.Insp.IC_m_28a69c5a5b4f301e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_28a69c5a5b4f301e.vtex");}
+.Blk.IC_m_28f8a463189666c9 .BlkArt,.Insp.IC_m_28f8a463189666c9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_28f8a463189666c9.vtex");}
+.Blk.IC_m_2918b6caedaf0b19 .BlkArt,.Insp.IC_m_2918b6caedaf0b19 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2918b6caedaf0b19.vtex");}
+.Blk.IC_m_2a9f696d040271eb .BlkArt,.Insp.IC_m_2a9f696d040271eb .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2a9f696d040271eb.vtex");}
+.Blk.IC_m_2bd8569c0db4db75 .BlkArt,.Insp.IC_m_2bd8569c0db4db75 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2bd8569c0db4db75.vtex");}
+.Blk.IC_m_2c1d42ec6853a2af .BlkArt,.Insp.IC_m_2c1d42ec6853a2af .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2c1d42ec6853a2af.vtex");}
+.Blk.IC_m_2c2be55c71d43209 .BlkArt,.Insp.IC_m_2c2be55c71d43209 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2c2be55c71d43209.vtex");}
+.Blk.IC_m_2d3dadc8d9918f42 .BlkArt,.Insp.IC_m_2d3dadc8d9918f42 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2d3dadc8d9918f42.vtex");}
+.Blk.IC_m_2decaf3b93760b5b .BlkArt,.Insp.IC_m_2decaf3b93760b5b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2decaf3b93760b5b.vtex");}
+.Blk.IC_m_2eb858d3b06c28a1 .BlkArt,.Insp.IC_m_2eb858d3b06c28a1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2eb858d3b06c28a1.vtex");}
+.Blk.IC_m_2eedeeca5999d1d6 .BlkArt,.Insp.IC_m_2eedeeca5999d1d6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2eedeeca5999d1d6.vtex");}
+.Blk.IC_m_2efd2e6b0a975b2a .BlkArt,.Insp.IC_m_2efd2e6b0a975b2a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_2efd2e6b0a975b2a.vtex");}
+.Blk.IC_m_3150bd972660432f .BlkArt,.Insp.IC_m_3150bd972660432f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3150bd972660432f.vtex");}
+.Blk.IC_m_315f7475a9478581 .BlkArt,.Insp.IC_m_315f7475a9478581 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_315f7475a9478581.vtex");}
+.Blk.IC_m_31b48575f4ba8a29 .BlkArt,.Insp.IC_m_31b48575f4ba8a29 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_31b48575f4ba8a29.vtex");}
+.Blk.IC_m_3221c43cc2496bd4 .BlkArt,.Insp.IC_m_3221c43cc2496bd4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3221c43cc2496bd4.vtex");}
+.Blk.IC_m_331bc69108067152 .BlkArt,.Insp.IC_m_331bc69108067152 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_331bc69108067152.vtex");}
+.Blk.IC_m_3360ae75f759171a .BlkArt,.Insp.IC_m_3360ae75f759171a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3360ae75f759171a.vtex");}
+.Blk.IC_m_338ea36118f13d7a .BlkArt,.Insp.IC_m_338ea36118f13d7a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_338ea36118f13d7a.vtex");}
+.Blk.IC_m_34355b26384dc76b .BlkArt,.Insp.IC_m_34355b26384dc76b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_34355b26384dc76b.vtex");}
+.Blk.IC_m_35f35b90c9285daf .BlkArt,.Insp.IC_m_35f35b90c9285daf .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_35f35b90c9285daf.vtex");}
+.Blk.IC_m_35fce6aae8753f2a .BlkArt,.Insp.IC_m_35fce6aae8753f2a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_35fce6aae8753f2a.vtex");}
+.Blk.IC_m_379a78460fd90bc9 .BlkArt,.Insp.IC_m_379a78460fd90bc9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_379a78460fd90bc9.vtex");}
+.Blk.IC_m_37c817bb06ca904e .BlkArt,.Insp.IC_m_37c817bb06ca904e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_37c817bb06ca904e.vtex");}
+.Blk.IC_m_3931468f7291fc42 .BlkArt,.Insp.IC_m_3931468f7291fc42 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3931468f7291fc42.vtex");}
+.Blk.IC_m_39f452d59c5dbf56 .BlkArt,.Insp.IC_m_39f452d59c5dbf56 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_39f452d59c5dbf56.vtex");}
+.Blk.IC_m_3a7335fb894865a2 .BlkArt,.Insp.IC_m_3a7335fb894865a2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3a7335fb894865a2.vtex");}
+.Blk.IC_m_3b629e9b592b7a32 .BlkArt,.Insp.IC_m_3b629e9b592b7a32 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3b629e9b592b7a32.vtex");}
+.Blk.IC_m_3b938fb017a35cb0 .BlkArt,.Insp.IC_m_3b938fb017a35cb0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3b938fb017a35cb0.vtex");}
+.Blk.IC_m_3dd1d687dddeddc7 .BlkArt,.Insp.IC_m_3dd1d687dddeddc7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3dd1d687dddeddc7.vtex");}
+.Blk.IC_m_3e6f09356d9d11e5 .BlkArt,.Insp.IC_m_3e6f09356d9d11e5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3e6f09356d9d11e5.vtex");}
+.Blk.IC_m_3e8bd0ff9351a799 .BlkArt,.Insp.IC_m_3e8bd0ff9351a799 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3e8bd0ff9351a799.vtex");}
+.Blk.IC_m_3f4ea31d97ee27d8 .BlkArt,.Insp.IC_m_3f4ea31d97ee27d8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3f4ea31d97ee27d8.vtex");}
+.Blk.IC_m_3fc0d384d2fcca44 .BlkArt,.Insp.IC_m_3fc0d384d2fcca44 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_3fc0d384d2fcca44.vtex");}
+.Blk.IC_m_422b18b5505ff1d3 .BlkArt,.Insp.IC_m_422b18b5505ff1d3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_422b18b5505ff1d3.vtex");}
+.Blk.IC_m_42dbbcd3b61a97e5 .BlkArt,.Insp.IC_m_42dbbcd3b61a97e5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_42dbbcd3b61a97e5.vtex");}
+.Blk.IC_m_438521371900a9ca .BlkArt,.Insp.IC_m_438521371900a9ca .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_438521371900a9ca.vtex");}
+.Blk.IC_m_44eeade9cff99f5d .BlkArt,.Insp.IC_m_44eeade9cff99f5d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_44eeade9cff99f5d.vtex");}
+.Blk.IC_m_4786e20d50574c60 .BlkArt,.Insp.IC_m_4786e20d50574c60 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4786e20d50574c60.vtex");}
+.Blk.IC_m_481d09a58860f408 .BlkArt,.Insp.IC_m_481d09a58860f408 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_481d09a58860f408.vtex");}
+.Blk.IC_m_4835ed5f0425a848 .BlkArt,.Insp.IC_m_4835ed5f0425a848 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4835ed5f0425a848.vtex");}
+.Blk.IC_m_484b4fc2697d0c43 .BlkArt,.Insp.IC_m_484b4fc2697d0c43 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_484b4fc2697d0c43.vtex");}
+.Blk.IC_m_49f59a4af26a8ac2 .BlkArt,.Insp.IC_m_49f59a4af26a8ac2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_49f59a4af26a8ac2.vtex");}
+.Blk.IC_m_4d1ef78a6ceac2c0 .BlkArt,.Insp.IC_m_4d1ef78a6ceac2c0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4d1ef78a6ceac2c0.vtex");}
+.Blk.IC_m_4ef7c327a0d24fee .BlkArt,.Insp.IC_m_4ef7c327a0d24fee .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4ef7c327a0d24fee.vtex");}
+.Blk.IC_m_4f2dbb0ff72bccee .BlkArt,.Insp.IC_m_4f2dbb0ff72bccee .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4f2dbb0ff72bccee.vtex");}
+.Blk.IC_m_4f5ab8e07adb3073 .BlkArt,.Insp.IC_m_4f5ab8e07adb3073 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_4f5ab8e07adb3073.vtex");}
+.Blk.IC_m_515dbc3f2e990024 .BlkArt,.Insp.IC_m_515dbc3f2e990024 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_515dbc3f2e990024.vtex");}
+.Blk.IC_m_5242bdbf7a0214af .BlkArt,.Insp.IC_m_5242bdbf7a0214af .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5242bdbf7a0214af.vtex");}
+.Blk.IC_m_5244a1d5041cc4b6 .BlkArt,.Insp.IC_m_5244a1d5041cc4b6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5244a1d5041cc4b6.vtex");}
+.Blk.IC_m_5309b258df08fc9e .BlkArt,.Insp.IC_m_5309b258df08fc9e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5309b258df08fc9e.vtex");}
+.Blk.IC_m_532459c921b83402 .BlkArt,.Insp.IC_m_532459c921b83402 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_532459c921b83402.vtex");}
+.Blk.IC_m_532858a9e988457e .BlkArt,.Insp.IC_m_532858a9e988457e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_532858a9e988457e.vtex");}
+.Blk.IC_m_5404982b4805beeb .BlkArt,.Insp.IC_m_5404982b4805beeb .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5404982b4805beeb.vtex");}
+.Blk.IC_m_54efe48aecec3997 .BlkArt,.Insp.IC_m_54efe48aecec3997 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_54efe48aecec3997.vtex");}
+.Blk.IC_m_55100f039d57f264 .BlkArt,.Insp.IC_m_55100f039d57f264 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_55100f039d57f264.vtex");}
+.Blk.IC_m_5567e185953f268e .BlkArt,.Insp.IC_m_5567e185953f268e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5567e185953f268e.vtex");}
+.Blk.IC_m_56275decf234c03d .BlkArt,.Insp.IC_m_56275decf234c03d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_56275decf234c03d.vtex");}
+.Blk.IC_m_56ca282c0f9bcac5 .BlkArt,.Insp.IC_m_56ca282c0f9bcac5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_56ca282c0f9bcac5.vtex");}
+.Blk.IC_m_576366ceea481927 .BlkArt,.Insp.IC_m_576366ceea481927 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_576366ceea481927.vtex");}
+.Blk.IC_m_57826543e3ecda12 .BlkArt,.Insp.IC_m_57826543e3ecda12 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_57826543e3ecda12.vtex");}
+.Blk.IC_m_57e427b120bda7b7 .BlkArt,.Insp.IC_m_57e427b120bda7b7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_57e427b120bda7b7.vtex");}
+.Blk.IC_m_5a1cddf5d53a1d61 .BlkArt,.Insp.IC_m_5a1cddf5d53a1d61 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5a1cddf5d53a1d61.vtex");}
+.Blk.IC_m_5a6670b2e1b285e6 .BlkArt,.Insp.IC_m_5a6670b2e1b285e6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5a6670b2e1b285e6.vtex");}
+.Blk.IC_m_5af60e92b3a026f2 .BlkArt,.Insp.IC_m_5af60e92b3a026f2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5af60e92b3a026f2.vtex");}
+.Blk.IC_m_5b49fb87905c40a4 .BlkArt,.Insp.IC_m_5b49fb87905c40a4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5b49fb87905c40a4.vtex");}
+.Blk.IC_m_5c75b4f25442cd4b .BlkArt,.Insp.IC_m_5c75b4f25442cd4b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5c75b4f25442cd4b.vtex");}
+.Blk.IC_m_5c7a350580f3dfd4 .BlkArt,.Insp.IC_m_5c7a350580f3dfd4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5c7a350580f3dfd4.vtex");}
+.Blk.IC_m_5cdf5d8af3daafcf .BlkArt,.Insp.IC_m_5cdf5d8af3daafcf .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5cdf5d8af3daafcf.vtex");}
+.Blk.IC_m_5dbd63316982a0b5 .BlkArt,.Insp.IC_m_5dbd63316982a0b5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5dbd63316982a0b5.vtex");}
+.Blk.IC_m_5dc4cff263a96221 .BlkArt,.Insp.IC_m_5dc4cff263a96221 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_5dc4cff263a96221.vtex");}
+.Blk.IC_m_61225c038cbf4f5d .BlkArt,.Insp.IC_m_61225c038cbf4f5d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_61225c038cbf4f5d.vtex");}
+.Blk.IC_m_615d826333e738b2 .BlkArt,.Insp.IC_m_615d826333e738b2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_615d826333e738b2.vtex");}
+.Blk.IC_m_627ac2f394ee78b9 .BlkArt,.Insp.IC_m_627ac2f394ee78b9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_627ac2f394ee78b9.vtex");}
+.Blk.IC_m_637e19b4a14ceab7 .BlkArt,.Insp.IC_m_637e19b4a14ceab7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_637e19b4a14ceab7.vtex");}
+.Blk.IC_m_641586a3a8cbb72a .BlkArt,.Insp.IC_m_641586a3a8cbb72a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_641586a3a8cbb72a.vtex");}
+.Blk.IC_m_64d1f5d6547050c5 .BlkArt,.Insp.IC_m_64d1f5d6547050c5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_64d1f5d6547050c5.vtex");}
+.Blk.IC_m_6526287f5ad4e1b0 .BlkArt,.Insp.IC_m_6526287f5ad4e1b0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6526287f5ad4e1b0.vtex");}
+.Blk.IC_m_663650e5a7450b4f .BlkArt,.Insp.IC_m_663650e5a7450b4f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_663650e5a7450b4f.vtex");}
+.Blk.IC_m_66dce2f0d20f30ab .BlkArt,.Insp.IC_m_66dce2f0d20f30ab .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_66dce2f0d20f30ab.vtex");}
+.Blk.IC_m_6826d91334e6bf20 .BlkArt,.Insp.IC_m_6826d91334e6bf20 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6826d91334e6bf20.vtex");}
+.Blk.IC_m_684d24142d7a6c1f .BlkArt,.Insp.IC_m_684d24142d7a6c1f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_684d24142d7a6c1f.vtex");}
+.Blk.IC_m_6896cbe8092a3260 .BlkArt,.Insp.IC_m_6896cbe8092a3260 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6896cbe8092a3260.vtex");}
+.Blk.IC_m_69018ff2cc7fb97b .BlkArt,.Insp.IC_m_69018ff2cc7fb97b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_69018ff2cc7fb97b.vtex");}
+.Blk.IC_m_698a85239a8d932e .BlkArt,.Insp.IC_m_698a85239a8d932e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_698a85239a8d932e.vtex");}
+.Blk.IC_m_6a4731cc1e7fbb19 .BlkArt,.Insp.IC_m_6a4731cc1e7fbb19 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6a4731cc1e7fbb19.vtex");}
+.Blk.IC_m_6aaf08516309cd6d .BlkArt,.Insp.IC_m_6aaf08516309cd6d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6aaf08516309cd6d.vtex");}
+.Blk.IC_m_6ae645c1cc68c39a .BlkArt,.Insp.IC_m_6ae645c1cc68c39a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6ae645c1cc68c39a.vtex");}
+.Blk.IC_m_6c7e0d17471b4543 .BlkArt,.Insp.IC_m_6c7e0d17471b4543 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6c7e0d17471b4543.vtex");}
+.Blk.IC_m_6cb2d75b0cac8de7 .BlkArt,.Insp.IC_m_6cb2d75b0cac8de7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6cb2d75b0cac8de7.vtex");}
+.Blk.IC_m_6e610d8f66a6e738 .BlkArt,.Insp.IC_m_6e610d8f66a6e738 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6e610d8f66a6e738.vtex");}
+.Blk.IC_m_6e65773f71f30f85 .BlkArt,.Insp.IC_m_6e65773f71f30f85 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6e65773f71f30f85.vtex");}
+.Blk.IC_m_6e86dd045c60367e .BlkArt,.Insp.IC_m_6e86dd045c60367e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6e86dd045c60367e.vtex");}
+.Blk.IC_m_6f57e45c24224ef8 .BlkArt,.Insp.IC_m_6f57e45c24224ef8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_6f57e45c24224ef8.vtex");}
+.Blk.IC_m_710690600dba5172 .BlkArt,.Insp.IC_m_710690600dba5172 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_710690600dba5172.vtex");}
+.Blk.IC_m_714987346d65fca3 .BlkArt,.Insp.IC_m_714987346d65fca3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_714987346d65fca3.vtex");}
+.Blk.IC_m_7252c71bc624cc98 .BlkArt,.Insp.IC_m_7252c71bc624cc98 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7252c71bc624cc98.vtex");}
+.Blk.IC_m_750b237d41961e3e .BlkArt,.Insp.IC_m_750b237d41961e3e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_750b237d41961e3e.vtex");}
+.Blk.IC_m_751e40a37f7d2fb8 .BlkArt,.Insp.IC_m_751e40a37f7d2fb8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_751e40a37f7d2fb8.vtex");}
+.Blk.IC_m_755236a53346df1a .BlkArt,.Insp.IC_m_755236a53346df1a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_755236a53346df1a.vtex");}
+.Blk.IC_m_755a9235b3cfb728 .BlkArt,.Insp.IC_m_755a9235b3cfb728 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_755a9235b3cfb728.vtex");}
+.Blk.IC_m_7582b3db034a65c0 .BlkArt,.Insp.IC_m_7582b3db034a65c0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7582b3db034a65c0.vtex");}
+.Blk.IC_m_75f64b005af8b120 .BlkArt,.Insp.IC_m_75f64b005af8b120 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_75f64b005af8b120.vtex");}
+.Blk.IC_m_7772844aa432642f .BlkArt,.Insp.IC_m_7772844aa432642f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7772844aa432642f.vtex");}
+.Blk.IC_m_786ee92a2263ae67 .BlkArt,.Insp.IC_m_786ee92a2263ae67 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_786ee92a2263ae67.vtex");}
+.Blk.IC_m_7b6183c06929d281 .BlkArt,.Insp.IC_m_7b6183c06929d281 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7b6183c06929d281.vtex");}
+.Blk.IC_m_7bcdee76553ea3e6 .BlkArt,.Insp.IC_m_7bcdee76553ea3e6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7bcdee76553ea3e6.vtex");}
+.Blk.IC_m_7bdd4bdcf732753a .BlkArt,.Insp.IC_m_7bdd4bdcf732753a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7bdd4bdcf732753a.vtex");}
+.Blk.IC_m_7be5aa8dac321a75 .BlkArt,.Insp.IC_m_7be5aa8dac321a75 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7be5aa8dac321a75.vtex");}
+.Blk.IC_m_7bfdfb110154a596 .BlkArt,.Insp.IC_m_7bfdfb110154a596 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7bfdfb110154a596.vtex");}
+.Blk.IC_m_7c4ad3edfac679cc .BlkArt,.Insp.IC_m_7c4ad3edfac679cc .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7c4ad3edfac679cc.vtex");}
+.Blk.IC_m_7c6c1c5b443bc34b .BlkArt,.Insp.IC_m_7c6c1c5b443bc34b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7c6c1c5b443bc34b.vtex");}
+.Blk.IC_m_7f57f2db5d855015 .BlkArt,.Insp.IC_m_7f57f2db5d855015 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_7f57f2db5d855015.vtex");}
+.Blk.IC_m_8040e37e77fbd842 .BlkArt,.Insp.IC_m_8040e37e77fbd842 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8040e37e77fbd842.vtex");}
+.Blk.IC_m_81c47de7faa7aef0 .BlkArt,.Insp.IC_m_81c47de7faa7aef0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_81c47de7faa7aef0.vtex");}
+.Blk.IC_m_843b24a61a6c23ae .BlkArt,.Insp.IC_m_843b24a61a6c23ae .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_843b24a61a6c23ae.vtex");}
+.Blk.IC_m_844c3fd8a730840e .BlkArt,.Insp.IC_m_844c3fd8a730840e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_844c3fd8a730840e.vtex");}
+.Blk.IC_m_856c6eebeb43df2f .BlkArt,.Insp.IC_m_856c6eebeb43df2f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_856c6eebeb43df2f.vtex");}
+.Blk.IC_m_85a913ffaa5e612c .BlkArt,.Insp.IC_m_85a913ffaa5e612c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_85a913ffaa5e612c.vtex");}
+.Blk.IC_m_8654e7f6f0f7af03 .BlkArt,.Insp.IC_m_8654e7f6f0f7af03 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8654e7f6f0f7af03.vtex");}
+.Blk.IC_m_865d134aa8b2cdb1 .BlkArt,.Insp.IC_m_865d134aa8b2cdb1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_865d134aa8b2cdb1.vtex");}
+.Blk.IC_m_866afb58786297fe .BlkArt,.Insp.IC_m_866afb58786297fe .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_866afb58786297fe.vtex");}
+.Blk.IC_m_86e25a2153a31615 .BlkArt,.Insp.IC_m_86e25a2153a31615 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_86e25a2153a31615.vtex");}
+.Blk.IC_m_878265555e9ba030 .BlkArt,.Insp.IC_m_878265555e9ba030 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_878265555e9ba030.vtex");}
+.Blk.IC_m_879cc860bb478e7f .BlkArt,.Insp.IC_m_879cc860bb478e7f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_879cc860bb478e7f.vtex");}
+.Blk.IC_m_8803d21b13bc5cef .BlkArt,.Insp.IC_m_8803d21b13bc5cef .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8803d21b13bc5cef.vtex");}
+.Blk.IC_m_8805d812c72095bc .BlkArt,.Insp.IC_m_8805d812c72095bc .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8805d812c72095bc.vtex");}
+.Blk.IC_m_8834367d94f9dee1 .BlkArt,.Insp.IC_m_8834367d94f9dee1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8834367d94f9dee1.vtex");}
+.Blk.IC_m_885663438c2122d1 .BlkArt,.Insp.IC_m_885663438c2122d1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_885663438c2122d1.vtex");}
+.Blk.IC_m_889fa48750ccb2a3 .BlkArt,.Insp.IC_m_889fa48750ccb2a3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_889fa48750ccb2a3.vtex");}
+.Blk.IC_m_89230d4ea8a55a42 .BlkArt,.Insp.IC_m_89230d4ea8a55a42 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_89230d4ea8a55a42.vtex");}
+.Blk.IC_m_899dfc0d7d680b23 .BlkArt,.Insp.IC_m_899dfc0d7d680b23 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_899dfc0d7d680b23.vtex");}
+.Blk.IC_m_89bbdeed47967df3 .BlkArt,.Insp.IC_m_89bbdeed47967df3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_89bbdeed47967df3.vtex");}
+.Blk.IC_m_89e04aaa5f4ca21d .BlkArt,.Insp.IC_m_89e04aaa5f4ca21d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_89e04aaa5f4ca21d.vtex");}
+.Blk.IC_m_8b88331183d665ae .BlkArt,.Insp.IC_m_8b88331183d665ae .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8b88331183d665ae.vtex");}
+.Blk.IC_m_8d2977ec33776e68 .BlkArt,.Insp.IC_m_8d2977ec33776e68 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8d2977ec33776e68.vtex");}
+.Blk.IC_m_8d5dcfffcb5037ec .BlkArt,.Insp.IC_m_8d5dcfffcb5037ec .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8d5dcfffcb5037ec.vtex");}
+.Blk.IC_m_8f63f6680fe7cd47 .BlkArt,.Insp.IC_m_8f63f6680fe7cd47 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8f63f6680fe7cd47.vtex");}
+.Blk.IC_m_8f9aa55d4b84ed0e .BlkArt,.Insp.IC_m_8f9aa55d4b84ed0e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8f9aa55d4b84ed0e.vtex");}
+.Blk.IC_m_8fee8e667f5febe0 .BlkArt,.Insp.IC_m_8fee8e667f5febe0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_8fee8e667f5febe0.vtex");}
+.Blk.IC_m_901f76e7f31c6941 .BlkArt,.Insp.IC_m_901f76e7f31c6941 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_901f76e7f31c6941.vtex");}
+.Blk.IC_m_907679ed38d9d064 .BlkArt,.Insp.IC_m_907679ed38d9d064 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_907679ed38d9d064.vtex");}
+.Blk.IC_m_9174f953f18b6ac9 .BlkArt,.Insp.IC_m_9174f953f18b6ac9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_9174f953f18b6ac9.vtex");}
+.Blk.IC_m_91fd03ebe995c61e .BlkArt,.Insp.IC_m_91fd03ebe995c61e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_91fd03ebe995c61e.vtex");}
+.Blk.IC_m_92103a77a3b0b38f .BlkArt,.Insp.IC_m_92103a77a3b0b38f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_92103a77a3b0b38f.vtex");}
+.Blk.IC_m_93fbe8762e444fcc .BlkArt,.Insp.IC_m_93fbe8762e444fcc .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_93fbe8762e444fcc.vtex");}
+.Blk.IC_m_940b7fc61d9f16e2 .BlkArt,.Insp.IC_m_940b7fc61d9f16e2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_940b7fc61d9f16e2.vtex");}
+.Blk.IC_m_94aee7ec4826ef68 .BlkArt,.Insp.IC_m_94aee7ec4826ef68 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_94aee7ec4826ef68.vtex");}
+.Blk.IC_m_96313712d95fe407 .BlkArt,.Insp.IC_m_96313712d95fe407 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_96313712d95fe407.vtex");}
+.Blk.IC_m_96a27f920cc3557e .BlkArt,.Insp.IC_m_96a27f920cc3557e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_96a27f920cc3557e.vtex");}
+.Blk.IC_m_98bab43dbd0f4d63 .BlkArt,.Insp.IC_m_98bab43dbd0f4d63 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_98bab43dbd0f4d63.vtex");}
+.Blk.IC_m_997a2e0f53ef0a84 .BlkArt,.Insp.IC_m_997a2e0f53ef0a84 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_997a2e0f53ef0a84.vtex");}
+.Blk.IC_m_997f0d52770432c5 .BlkArt,.Insp.IC_m_997f0d52770432c5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_997f0d52770432c5.vtex");}
+.Blk.IC_m_9ab52b79331fb36a .BlkArt,.Insp.IC_m_9ab52b79331fb36a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_9ab52b79331fb36a.vtex");}
+.Blk.IC_m_9b5f8c3bac32979f .BlkArt,.Insp.IC_m_9b5f8c3bac32979f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_9b5f8c3bac32979f.vtex");}
+.Blk.IC_m_9ff8da20ffc8eba0 .BlkArt,.Insp.IC_m_9ff8da20ffc8eba0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_9ff8da20ffc8eba0.vtex");}
+.Blk.IC_m_a0747cb21cf18fe7 .BlkArt,.Insp.IC_m_a0747cb21cf18fe7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a0747cb21cf18fe7.vtex");}
+.Blk.IC_m_a13b03a71645f79f .BlkArt,.Insp.IC_m_a13b03a71645f79f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a13b03a71645f79f.vtex");}
+.Blk.IC_m_a1a3688579762935 .BlkArt,.Insp.IC_m_a1a3688579762935 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a1a3688579762935.vtex");}
+.Blk.IC_m_a1a87032486f0e35 .BlkArt,.Insp.IC_m_a1a87032486f0e35 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a1a87032486f0e35.vtex");}
+.Blk.IC_m_a1ed9e9386afd19d .BlkArt,.Insp.IC_m_a1ed9e9386afd19d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a1ed9e9386afd19d.vtex");}
+.Blk.IC_m_a20082dd82cf1643 .BlkArt,.Insp.IC_m_a20082dd82cf1643 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a20082dd82cf1643.vtex");}
+.Blk.IC_m_a23af5ff61fd6b7d .BlkArt,.Insp.IC_m_a23af5ff61fd6b7d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a23af5ff61fd6b7d.vtex");}
+.Blk.IC_m_a332e4908368ca26 .BlkArt,.Insp.IC_m_a332e4908368ca26 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a332e4908368ca26.vtex");}
+.Blk.IC_m_a355bdc5a9907f6d .BlkArt,.Insp.IC_m_a355bdc5a9907f6d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a355bdc5a9907f6d.vtex");}
+.Blk.IC_m_a536e2299777c740 .BlkArt,.Insp.IC_m_a536e2299777c740 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a536e2299777c740.vtex");}
+.Blk.IC_m_a6a69f09d96ed0d2 .BlkArt,.Insp.IC_m_a6a69f09d96ed0d2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a6a69f09d96ed0d2.vtex");}
+.Blk.IC_m_a7ea7765da77ae78 .BlkArt,.Insp.IC_m_a7ea7765da77ae78 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a7ea7765da77ae78.vtex");}
+.Blk.IC_m_a8334578b1b0f9e2 .BlkArt,.Insp.IC_m_a8334578b1b0f9e2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a8334578b1b0f9e2.vtex");}
+.Blk.IC_m_a94abd8041e0fa6f .BlkArt,.Insp.IC_m_a94abd8041e0fa6f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_a94abd8041e0fa6f.vtex");}
+.Blk.IC_m_ab0fe598da468219 .BlkArt,.Insp.IC_m_ab0fe598da468219 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ab0fe598da468219.vtex");}
+.Blk.IC_m_ab16c1295c67446c .BlkArt,.Insp.IC_m_ab16c1295c67446c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ab16c1295c67446c.vtex");}
+.Blk.IC_m_aba721d18de4004f .BlkArt,.Insp.IC_m_aba721d18de4004f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_aba721d18de4004f.vtex");}
+.Blk.IC_m_ac6900e7e3340247 .BlkArt,.Insp.IC_m_ac6900e7e3340247 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ac6900e7e3340247.vtex");}
+.Blk.IC_m_acc09b3fcfdf1091 .BlkArt,.Insp.IC_m_acc09b3fcfdf1091 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_acc09b3fcfdf1091.vtex");}
+.Blk.IC_m_ad40e12c93772605 .BlkArt,.Insp.IC_m_ad40e12c93772605 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ad40e12c93772605.vtex");}
+.Blk.IC_m_adf304c72840a53e .BlkArt,.Insp.IC_m_adf304c72840a53e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_adf304c72840a53e.vtex");}
+.Blk.IC_m_adf9400ee7886ef1 .BlkArt,.Insp.IC_m_adf9400ee7886ef1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_adf9400ee7886ef1.vtex");}
+.Blk.IC_m_afa966fb0f317333 .BlkArt,.Insp.IC_m_afa966fb0f317333 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_afa966fb0f317333.vtex");}
+.Blk.IC_m_b084a356656e3805 .BlkArt,.Insp.IC_m_b084a356656e3805 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b084a356656e3805.vtex");}
+.Blk.IC_m_b1a54897b7f72e29 .BlkArt,.Insp.IC_m_b1a54897b7f72e29 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b1a54897b7f72e29.vtex");}
+.Blk.IC_m_b23a47b575bb3d74 .BlkArt,.Insp.IC_m_b23a47b575bb3d74 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b23a47b575bb3d74.vtex");}
+.Blk.IC_m_b264a2b9d96f6947 .BlkArt,.Insp.IC_m_b264a2b9d96f6947 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b264a2b9d96f6947.vtex");}
+.Blk.IC_m_b27725ab76292d70 .BlkArt,.Insp.IC_m_b27725ab76292d70 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b27725ab76292d70.vtex");}
+.Blk.IC_m_b2f34e63b15ef014 .BlkArt,.Insp.IC_m_b2f34e63b15ef014 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b2f34e63b15ef014.vtex");}
+.Blk.IC_m_b36b63f4f085de69 .BlkArt,.Insp.IC_m_b36b63f4f085de69 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b36b63f4f085de69.vtex");}
+.Blk.IC_m_b3e20118e7d24b8a .BlkArt,.Insp.IC_m_b3e20118e7d24b8a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b3e20118e7d24b8a.vtex");}
+.Blk.IC_m_b4b3a529426b9bf8 .BlkArt,.Insp.IC_m_b4b3a529426b9bf8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b4b3a529426b9bf8.vtex");}
+.Blk.IC_m_b58e3015ba760519 .BlkArt,.Insp.IC_m_b58e3015ba760519 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b58e3015ba760519.vtex");}
+.Blk.IC_m_b594ae78f92cdf82 .BlkArt,.Insp.IC_m_b594ae78f92cdf82 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b594ae78f92cdf82.vtex");}
+.Blk.IC_m_b59a9910cd8c1000 .BlkArt,.Insp.IC_m_b59a9910cd8c1000 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b59a9910cd8c1000.vtex");}
+.Blk.IC_m_b688fa7216ff38d6 .BlkArt,.Insp.IC_m_b688fa7216ff38d6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b688fa7216ff38d6.vtex");}
+.Blk.IC_m_b6c514a30fbdcf78 .BlkArt,.Insp.IC_m_b6c514a30fbdcf78 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b6c514a30fbdcf78.vtex");}
+.Blk.IC_m_b9176fe43141d057 .BlkArt,.Insp.IC_m_b9176fe43141d057 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b9176fe43141d057.vtex");}
+.Blk.IC_m_b918eaf80cebb6c3 .BlkArt,.Insp.IC_m_b918eaf80cebb6c3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b918eaf80cebb6c3.vtex");}
+.Blk.IC_m_b98c0a2ea34e4cd8 .BlkArt,.Insp.IC_m_b98c0a2ea34e4cd8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b98c0a2ea34e4cd8.vtex");}
+.Blk.IC_m_b9a8f87d65c811b9 .BlkArt,.Insp.IC_m_b9a8f87d65c811b9 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_b9a8f87d65c811b9.vtex");}
+.Blk.IC_m_ba56228efcebd063 .BlkArt,.Insp.IC_m_ba56228efcebd063 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ba56228efcebd063.vtex");}
+.Blk.IC_m_ba6e108ebb5bd64c .BlkArt,.Insp.IC_m_ba6e108ebb5bd64c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ba6e108ebb5bd64c.vtex");}
+.Blk.IC_m_bab410ff8caed769 .BlkArt,.Insp.IC_m_bab410ff8caed769 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bab410ff8caed769.vtex");}
+.Blk.IC_m_bb6cafa0441ef8bb .BlkArt,.Insp.IC_m_bb6cafa0441ef8bb .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bb6cafa0441ef8bb.vtex");}
+.Blk.IC_m_bc212cbc85f83639 .BlkArt,.Insp.IC_m_bc212cbc85f83639 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bc212cbc85f83639.vtex");}
+.Blk.IC_m_bc34c4f3fa99e05f .BlkArt,.Insp.IC_m_bc34c4f3fa99e05f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bc34c4f3fa99e05f.vtex");}
+.Blk.IC_m_bd6718d13b2aaa9d .BlkArt,.Insp.IC_m_bd6718d13b2aaa9d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bd6718d13b2aaa9d.vtex");}
+.Blk.IC_m_be04acff3a1908f7 .BlkArt,.Insp.IC_m_be04acff3a1908f7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_be04acff3a1908f7.vtex");}
+.Blk.IC_m_be9f9ac12f557387 .BlkArt,.Insp.IC_m_be9f9ac12f557387 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_be9f9ac12f557387.vtex");}
+.Blk.IC_m_bf17303c2b5bdf67 .BlkArt,.Insp.IC_m_bf17303c2b5bdf67 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bf17303c2b5bdf67.vtex");}
+.Blk.IC_m_bf6b046d5f97d60b .BlkArt,.Insp.IC_m_bf6b046d5f97d60b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bf6b046d5f97d60b.vtex");}
+.Blk.IC_m_bf6c140eae63e625 .BlkArt,.Insp.IC_m_bf6c140eae63e625 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bf6c140eae63e625.vtex");}
+.Blk.IC_m_bff88c7311ede30c .BlkArt,.Insp.IC_m_bff88c7311ede30c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_bff88c7311ede30c.vtex");}
+.Blk.IC_m_c0182f375b0b7af8 .BlkArt,.Insp.IC_m_c0182f375b0b7af8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c0182f375b0b7af8.vtex");}
+.Blk.IC_m_c051cecd7aa69c0d .BlkArt,.Insp.IC_m_c051cecd7aa69c0d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c051cecd7aa69c0d.vtex");}
+.Blk.IC_m_c0ca27ddd5509779 .BlkArt,.Insp.IC_m_c0ca27ddd5509779 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c0ca27ddd5509779.vtex");}
+.Blk.IC_m_c0e539ea8d721bfe .BlkArt,.Insp.IC_m_c0e539ea8d721bfe .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c0e539ea8d721bfe.vtex");}
+.Blk.IC_m_c11dccfd6dc0c3e6 .BlkArt,.Insp.IC_m_c11dccfd6dc0c3e6 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c11dccfd6dc0c3e6.vtex");}
+.Blk.IC_m_c1c0474edafeb082 .BlkArt,.Insp.IC_m_c1c0474edafeb082 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c1c0474edafeb082.vtex");}
+.Blk.IC_m_c20f70d7d6fcdc72 .BlkArt,.Insp.IC_m_c20f70d7d6fcdc72 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c20f70d7d6fcdc72.vtex");}
+.Blk.IC_m_c2b93031721a8913 .BlkArt,.Insp.IC_m_c2b93031721a8913 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c2b93031721a8913.vtex");}
+.Blk.IC_m_c400ec46d3888a26 .BlkArt,.Insp.IC_m_c400ec46d3888a26 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c400ec46d3888a26.vtex");}
+.Blk.IC_m_c43fef80436fcf9e .BlkArt,.Insp.IC_m_c43fef80436fcf9e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c43fef80436fcf9e.vtex");}
+.Blk.IC_m_c6b2eaf728481670 .BlkArt,.Insp.IC_m_c6b2eaf728481670 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c6b2eaf728481670.vtex");}
+.Blk.IC_m_c759351b9efc16ec .BlkArt,.Insp.IC_m_c759351b9efc16ec .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c759351b9efc16ec.vtex");}
+.Blk.IC_m_c828059dc105cae4 .BlkArt,.Insp.IC_m_c828059dc105cae4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_c828059dc105cae4.vtex");}
+.Blk.IC_m_caf7113a414a115c .BlkArt,.Insp.IC_m_caf7113a414a115c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_caf7113a414a115c.vtex");}
+.Blk.IC_m_cbe5fe0d2da9ff9f .BlkArt,.Insp.IC_m_cbe5fe0d2da9ff9f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cbe5fe0d2da9ff9f.vtex");}
+.Blk.IC_m_cc1201c695b98e8b .BlkArt,.Insp.IC_m_cc1201c695b98e8b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cc1201c695b98e8b.vtex");}
+.Blk.IC_m_cc43d4300f95ce88 .BlkArt,.Insp.IC_m_cc43d4300f95ce88 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cc43d4300f95ce88.vtex");}
+.Blk.IC_m_cc5621cc66863ffd .BlkArt,.Insp.IC_m_cc5621cc66863ffd .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cc5621cc66863ffd.vtex");}
+.Blk.IC_m_cccd6f0e1211ac69 .BlkArt,.Insp.IC_m_cccd6f0e1211ac69 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cccd6f0e1211ac69.vtex");}
+.Blk.IC_m_ccce1a9502437d98 .BlkArt,.Insp.IC_m_ccce1a9502437d98 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ccce1a9502437d98.vtex");}
+.Blk.IC_m_cd4b7f5afa85cf31 .BlkArt,.Insp.IC_m_cd4b7f5afa85cf31 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cd4b7f5afa85cf31.vtex");}
+.Blk.IC_m_ce8ded383f1202c1 .BlkArt,.Insp.IC_m_ce8ded383f1202c1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ce8ded383f1202c1.vtex");}
+.Blk.IC_m_cf5b57d2558fbaad .BlkArt,.Insp.IC_m_cf5b57d2558fbaad .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cf5b57d2558fbaad.vtex");}
+.Blk.IC_m_cfc077af506c7a80 .BlkArt,.Insp.IC_m_cfc077af506c7a80 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_cfc077af506c7a80.vtex");}
+.Blk.IC_m_d0402f7d4148baf2 .BlkArt,.Insp.IC_m_d0402f7d4148baf2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d0402f7d4148baf2.vtex");}
+.Blk.IC_m_d060b3658d27fc68 .BlkArt,.Insp.IC_m_d060b3658d27fc68 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d060b3658d27fc68.vtex");}
+.Blk.IC_m_d067817f915bb868 .BlkArt,.Insp.IC_m_d067817f915bb868 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d067817f915bb868.vtex");}
+.Blk.IC_m_d09293145e9223f8 .BlkArt,.Insp.IC_m_d09293145e9223f8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d09293145e9223f8.vtex");}
+.Blk.IC_m_d0d363f92ac283d2 .BlkArt,.Insp.IC_m_d0d363f92ac283d2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d0d363f92ac283d2.vtex");}
+.Blk.IC_m_d1982961d243e6b0 .BlkArt,.Insp.IC_m_d1982961d243e6b0 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d1982961d243e6b0.vtex");}
+.Blk.IC_m_d479dc8f12205053 .BlkArt,.Insp.IC_m_d479dc8f12205053 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d479dc8f12205053.vtex");}
+.Blk.IC_m_d5067f4cd5d0b203 .BlkArt,.Insp.IC_m_d5067f4cd5d0b203 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d5067f4cd5d0b203.vtex");}
+.Blk.IC_m_d5db9efa069984b7 .BlkArt,.Insp.IC_m_d5db9efa069984b7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d5db9efa069984b7.vtex");}
+.Blk.IC_m_d610902596fd0635 .BlkArt,.Insp.IC_m_d610902596fd0635 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d610902596fd0635.vtex");}
+.Blk.IC_m_d62d3b23461b5ec5 .BlkArt,.Insp.IC_m_d62d3b23461b5ec5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d62d3b23461b5ec5.vtex");}
+.Blk.IC_m_d7a18657123504e8 .BlkArt,.Insp.IC_m_d7a18657123504e8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d7a18657123504e8.vtex");}
+.Blk.IC_m_d7aef8c652a35bd1 .BlkArt,.Insp.IC_m_d7aef8c652a35bd1 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d7aef8c652a35bd1.vtex");}
+.Blk.IC_m_d80c16e01b3c1231 .BlkArt,.Insp.IC_m_d80c16e01b3c1231 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_d80c16e01b3c1231.vtex");}
+.Blk.IC_m_da81d845d45093fe .BlkArt,.Insp.IC_m_da81d845d45093fe .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_da81d845d45093fe.vtex");}
+.Blk.IC_m_daf742a85def3db7 .BlkArt,.Insp.IC_m_daf742a85def3db7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_daf742a85def3db7.vtex");}
+.Blk.IC_m_dce83e1e6591be7c .BlkArt,.Insp.IC_m_dce83e1e6591be7c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_dce83e1e6591be7c.vtex");}
+.Blk.IC_m_dd6aeae3407123c2 .BlkArt,.Insp.IC_m_dd6aeae3407123c2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_dd6aeae3407123c2.vtex");}
+.Blk.IC_m_ddaaf53ba6a3eb9f .BlkArt,.Insp.IC_m_ddaaf53ba6a3eb9f .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ddaaf53ba6a3eb9f.vtex");}
+.Blk.IC_m_de924229a2567414 .BlkArt,.Insp.IC_m_de924229a2567414 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_de924229a2567414.vtex");}
+.Blk.IC_m_e07e39a0175f75b4 .BlkArt,.Insp.IC_m_e07e39a0175f75b4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e07e39a0175f75b4.vtex");}
+.Blk.IC_m_e0ba5b032e7c4433 .BlkArt,.Insp.IC_m_e0ba5b032e7c4433 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e0ba5b032e7c4433.vtex");}
+.Blk.IC_m_e14a19692b9307a7 .BlkArt,.Insp.IC_m_e14a19692b9307a7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e14a19692b9307a7.vtex");}
+.Blk.IC_m_e17598922bad3cde .BlkArt,.Insp.IC_m_e17598922bad3cde .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e17598922bad3cde.vtex");}
+.Blk.IC_m_e38e738061b27036 .BlkArt,.Insp.IC_m_e38e738061b27036 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e38e738061b27036.vtex");}
+.Blk.IC_m_e4e15a4ec9c8225c .BlkArt,.Insp.IC_m_e4e15a4ec9c8225c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e4e15a4ec9c8225c.vtex");}
+.Blk.IC_m_e5846a235ff91414 .BlkArt,.Insp.IC_m_e5846a235ff91414 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e5846a235ff91414.vtex");}
+.Blk.IC_m_e65ea59f42b093d4 .BlkArt,.Insp.IC_m_e65ea59f42b093d4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e65ea59f42b093d4.vtex");}
+.Blk.IC_m_e81f3c999f74b843 .BlkArt,.Insp.IC_m_e81f3c999f74b843 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e81f3c999f74b843.vtex");}
+.Blk.IC_m_e9455669889c481e .BlkArt,.Insp.IC_m_e9455669889c481e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e9455669889c481e.vtex");}
+.Blk.IC_m_e960d4578aa43903 .BlkArt,.Insp.IC_m_e960d4578aa43903 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e960d4578aa43903.vtex");}
+.Blk.IC_m_e995509be38cdc3e .BlkArt,.Insp.IC_m_e995509be38cdc3e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_e995509be38cdc3e.vtex");}
+.Blk.IC_m_ea9eb14c0ccbade7 .BlkArt,.Insp.IC_m_ea9eb14c0ccbade7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ea9eb14c0ccbade7.vtex");}
+.Blk.IC_m_eabee1cf18a837f8 .BlkArt,.Insp.IC_m_eabee1cf18a837f8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eabee1cf18a837f8.vtex");}
+.Blk.IC_m_eaeb94ac9f87e9d8 .BlkArt,.Insp.IC_m_eaeb94ac9f87e9d8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eaeb94ac9f87e9d8.vtex");}
+.Blk.IC_m_eb1357abbd4e8f0c .BlkArt,.Insp.IC_m_eb1357abbd4e8f0c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eb1357abbd4e8f0c.vtex");}
+.Blk.IC_m_eb6e3de8affbcf89 .BlkArt,.Insp.IC_m_eb6e3de8affbcf89 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eb6e3de8affbcf89.vtex");}
+.Blk.IC_m_ec0f6ac916c5b830 .BlkArt,.Insp.IC_m_ec0f6ac916c5b830 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ec0f6ac916c5b830.vtex");}
+.Blk.IC_m_eca5230d486ccb5e .BlkArt,.Insp.IC_m_eca5230d486ccb5e .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eca5230d486ccb5e.vtex");}
+.Blk.IC_m_eceb7a773861fcfe .BlkArt,.Insp.IC_m_eceb7a773861fcfe .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eceb7a773861fcfe.vtex");}
+.Blk.IC_m_ed9d6089c22c6915 .BlkArt,.Insp.IC_m_ed9d6089c22c6915 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ed9d6089c22c6915.vtex");}
+.Blk.IC_m_edde3e1e364835bc .BlkArt,.Insp.IC_m_edde3e1e364835bc .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_edde3e1e364835bc.vtex");}
+.Blk.IC_m_ede8efb311be9223 .BlkArt,.Insp.IC_m_ede8efb311be9223 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ede8efb311be9223.vtex");}
+.Blk.IC_m_ee5c5c9177d5a0d7 .BlkArt,.Insp.IC_m_ee5c5c9177d5a0d7 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ee5c5c9177d5a0d7.vtex");}
+.Blk.IC_m_ee95e75ba5c04a6d .BlkArt,.Insp.IC_m_ee95e75ba5c04a6d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ee95e75ba5c04a6d.vtex");}
+.Blk.IC_m_eea7ec0849ad30b8 .BlkArt,.Insp.IC_m_eea7ec0849ad30b8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_eea7ec0849ad30b8.vtex");}
+.Blk.IC_m_f1d587f0ab7d8a29 .BlkArt,.Insp.IC_m_f1d587f0ab7d8a29 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f1d587f0ab7d8a29.vtex");}
+.Blk.IC_m_f283efa32bbb82e2 .BlkArt,.Insp.IC_m_f283efa32bbb82e2 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f283efa32bbb82e2.vtex");}
+.Blk.IC_m_f40826455c794a31 .BlkArt,.Insp.IC_m_f40826455c794a31 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f40826455c794a31.vtex");}
+.Blk.IC_m_f4e1f2dbc82f8bfb .BlkArt,.Insp.IC_m_f4e1f2dbc82f8bfb .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f4e1f2dbc82f8bfb.vtex");}
+.Blk.IC_m_f609eee788d4538d .BlkArt,.Insp.IC_m_f609eee788d4538d .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f609eee788d4538d.vtex");}
+.Blk.IC_m_f6e61de30b332efe .BlkArt,.Insp.IC_m_f6e61de30b332efe .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f6e61de30b332efe.vtex");}
+.Blk.IC_m_f70e93b4a9cfc605 .BlkArt,.Insp.IC_m_f70e93b4a9cfc605 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f70e93b4a9cfc605.vtex");}
+.Blk.IC_m_f83c1a1cebfd15ec .BlkArt,.Insp.IC_m_f83c1a1cebfd15ec .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f83c1a1cebfd15ec.vtex");}
+.Blk.IC_m_f864ebcb6c9c7462 .BlkArt,.Insp.IC_m_f864ebcb6c9c7462 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f864ebcb6c9c7462.vtex");}
+.Blk.IC_m_f9538f9dbb86de0b .BlkArt,.Insp.IC_m_f9538f9dbb86de0b .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_f9538f9dbb86de0b.vtex");}
+.Blk.IC_m_faabb0a642137564 .BlkArt,.Insp.IC_m_faabb0a642137564 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_faabb0a642137564.vtex");}
+.Blk.IC_m_fb4cd01419d9799a .BlkArt,.Insp.IC_m_fb4cd01419d9799a .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fb4cd01419d9799a.vtex");}
+.Blk.IC_m_fcd3d52703690951 .BlkArt,.Insp.IC_m_fcd3d52703690951 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fcd3d52703690951.vtex");}
+.Blk.IC_m_fdc0fd40ec7e2e4c .BlkArt,.Insp.IC_m_fdc0fd40ec7e2e4c .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fdc0fd40ec7e2e4c.vtex");}
+.Blk.IC_m_fdd137bf09658125 .BlkArt,.Insp.IC_m_fdd137bf09658125 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fdd137bf09658125.vtex");}
+.Blk.IC_m_fe26f2cfa85ab472 .BlkArt,.Insp.IC_m_fe26f2cfa85ab472 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fe26f2cfa85ab472.vtex");}
+.Blk.IC_m_fec075b374dd9412 .BlkArt,.Insp.IC_m_fec075b374dd9412 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_fec075b374dd9412.vtex");}
+.Blk.IC_m_ff426877f33697f8 .BlkArt,.Insp.IC_m_ff426877f33697f8 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ff426877f33697f8.vtex");}
+.Blk.IC_m_ff75d72b4d51ee36 .BlkArt,.Insp.IC_m_ff75d72b4d51ee36 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_items_all/ic_m_ff75d72b4d51ee36.vtex");}
+.Blk.IC_w_galilar .BlkArt,.Insp.IC_w_galilar .InspArt{background-image:url("s2r://panorama/images/custom_game/i_galilar.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_famas .BlkArt,.Insp.IC_w_famas .InspArt{background-image:url("s2r://panorama/images/custom_game/i_famas.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_ak47 .BlkArt,.Insp.IC_w_ak47 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_ak47.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_m4a1 .BlkArt,.Insp.IC_w_m4a1 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_m4a1.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_m4a1_silencer .BlkArt,.Insp.IC_w_m4a1_silencer .InspArt{background-image:url("s2r://panorama/images/custom_game/i_m4a1_silencer.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_sg556 .BlkArt,.Insp.IC_w_sg556 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_sg556.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_aug .BlkArt,.Insp.IC_w_aug .InspArt{background-image:url("s2r://panorama/images/custom_game/i_aug.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_ssg08 .BlkArt,.Insp.IC_w_ssg08 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_ssg08.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_awp .BlkArt,.Insp.IC_w_awp .InspArt{background-image:url("s2r://panorama/images/custom_game/i_awp.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_g3sg1 .BlkArt,.Insp.IC_w_g3sg1 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_g3sg1.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_scar20 .BlkArt,.Insp.IC_w_scar20 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_scar20.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_mac10 .BlkArt,.Insp.IC_w_mac10 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_mac10.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_mp9 .BlkArt,.Insp.IC_w_mp9 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_mp9.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_mp7 .BlkArt,.Insp.IC_w_mp7 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_mp7.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_mp5sd .BlkArt,.Insp.IC_w_mp5sd .InspArt{background-image:url("s2r://panorama/images/custom_game/i_mp5sd.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_ump45 .BlkArt,.Insp.IC_w_ump45 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_ump45.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_p90 .BlkArt,.Insp.IC_w_p90 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_p90.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_bizon .BlkArt,.Insp.IC_w_bizon .InspArt{background-image:url("s2r://panorama/images/custom_game/i_bizon.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_nova .BlkArt,.Insp.IC_w_nova .InspArt{background-image:url("s2r://panorama/images/custom_game/i_nova.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_xm1014 .BlkArt,.Insp.IC_w_xm1014 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_xm1014.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_mag7 .BlkArt,.Insp.IC_w_mag7 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_mag7.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_sawedoff .BlkArt,.Insp.IC_w_sawedoff .InspArt{background-image:url("s2r://panorama/images/custom_game/i_sawedoff.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_negev .BlkArt,.Insp.IC_w_negev .InspArt{background-image:url("s2r://panorama/images/custom_game/i_negev.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_m249 .BlkArt,.Insp.IC_w_m249 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_m249.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_glock .BlkArt,.Insp.IC_w_glock .InspArt{background-image:url("s2r://panorama/images/custom_game/i_glock.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_usp_silencer .BlkArt,.Insp.IC_w_usp_silencer .InspArt{background-image:url("s2r://panorama/images/custom_game/i_usp_silencer.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_hkp2000 .BlkArt,.Insp.IC_w_hkp2000 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_hkp2000.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_p250 .BlkArt,.Insp.IC_w_p250 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_p250.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_fiveseven .BlkArt,.Insp.IC_w_fiveseven .InspArt{background-image:url("s2r://panorama/images/custom_game/i_fiveseven.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_tec9 .BlkArt,.Insp.IC_w_tec9 .InspArt{background-image:url("s2r://panorama/images/custom_game/i_tec9.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_cz75a .BlkArt,.Insp.IC_w_cz75a .InspArt{background-image:url("s2r://panorama/images/custom_game/i_cz75a.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_deagle .BlkArt,.Insp.IC_w_deagle .InspArt{background-image:url("s2r://panorama/images/custom_game/i_deagle.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_elite .BlkArt,.Insp.IC_w_elite .InspArt{background-image:url("s2r://panorama/images/custom_game/i_elite.vsvg");wash-color:#d8dce4;}
+.Blk.IC_w_revolver .BlkArt,.Insp.IC_w_revolver .InspArt{background-image:url("s2r://panorama/images/custom_game/i_revolver.vsvg");wash-color:#d8dce4;}
+.Blk.IC_ammo_12g_q3 .BlkArt,.Insp.IC_ammo_12g_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q3.vtex");}
+.Blk.IC_ammo_12g_q4 .BlkArt,.Insp.IC_ammo_12g_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q4.vtex");}
+.Blk.IC_ammo_12g_q5 .BlkArt,.Insp.IC_ammo_12g_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_12g_q5.vtex");}
+.Blk.IC_ammo_338mag_std .BlkArt,.Insp.IC_ammo_338mag_std .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_338mag_std.vtex");}
+.Blk.IC_ammo_357_50_q3 .BlkArt,.Insp.IC_ammo_357_50_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q3.vtex");}
+.Blk.IC_ammo_357_50_q4 .BlkArt,.Insp.IC_ammo_357_50_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q4.vtex");}
+.Blk.IC_ammo_357_50_q5 .BlkArt,.Insp.IC_ammo_357_50_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_357_50_q5.vtex");}
+.Blk.IC_ammo_45acp_q3 .BlkArt,.Insp.IC_ammo_45acp_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q3.vtex");}
+.Blk.IC_ammo_45acp_q4 .BlkArt,.Insp.IC_ammo_45acp_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q4.vtex");}
+.Blk.IC_ammo_45acp_q5 .BlkArt,.Insp.IC_ammo_45acp_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_45acp_q5.vtex");}
+.Blk.IC_ammo_556x45_q3 .BlkArt,.Insp.IC_ammo_556x45_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q3.vtex");}
+.Blk.IC_ammo_556x45_q4 .BlkArt,.Insp.IC_ammo_556x45_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q4.vtex");}
+.Blk.IC_ammo_556x45_q5 .BlkArt,.Insp.IC_ammo_556x45_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_556x45_q5.vtex");}
+.Blk.IC_ammo_57x28_q3 .BlkArt,.Insp.IC_ammo_57x28_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q3.vtex");}
+.Blk.IC_ammo_57x28_q4 .BlkArt,.Insp.IC_ammo_57x28_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q4.vtex");}
+.Blk.IC_ammo_57x28_q5 .BlkArt,.Insp.IC_ammo_57x28_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_57x28_q5.vtex");}
+.Blk.IC_ammo_762x39_q3 .BlkArt,.Insp.IC_ammo_762x39_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q3.vtex");}
+.Blk.IC_ammo_762x39_q4 .BlkArt,.Insp.IC_ammo_762x39_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q4.vtex");}
+.Blk.IC_ammo_762x39_q5 .BlkArt,.Insp.IC_ammo_762x39_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x39_q5.vtex");}
+.Blk.IC_ammo_762x51_q3 .BlkArt,.Insp.IC_ammo_762x51_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q3.vtex");}
+.Blk.IC_ammo_762x51_q4 .BlkArt,.Insp.IC_ammo_762x51_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q4.vtex");}
+.Blk.IC_ammo_762x51_q5 .BlkArt,.Insp.IC_ammo_762x51_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_762x51_q5.vtex");}
+.Blk.IC_ammo_9x19_q3 .BlkArt,.Insp.IC_ammo_9x19_q3 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q3.vtex");}
+.Blk.IC_ammo_9x19_q4 .BlkArt,.Insp.IC_ammo_9x19_q4 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q4.vtex");}
+.Blk.IC_ammo_9x19_q5 .BlkArt,.Insp.IC_ammo_9x19_q5 .InspArt{background-image:url("s2r://panorama/images/custom_game/df_ammo/ic_ammo_9x19_q5.vtex");}
