@@ -107,8 +107,8 @@ def main():
 
     manifest = {}
 
-    # 1. All Zero Dam compiled materials, prop models, terrain chunks, and radar!
-    for sub in ("materials/df_zd", "models/df_zd", "models/df_zd_terrain", "panorama/images/overheadmaps", "resource/overviews"):
+    # 1. All Zero Dam compiled materials, prop models, terrain chunks, radar, and map vote thumbnails!
+    for sub in ("materials/df_zd", "models/df_zd", "models/df_zd_terrain", "panorama/images/overheadmaps", "panorama/images/map_icons", "resource/overviews"):
         d = G_ZD / sub
         if not d.is_dir():
             continue
