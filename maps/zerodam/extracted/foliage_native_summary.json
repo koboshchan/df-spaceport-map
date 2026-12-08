@@ -1,0 +1,26 @@
+{
+  "cellsScanned": 744,
+  "cellsDecoded": 744,
+  "cellsSkipped": 0,
+  "totalInstances": 335413,
+  "categories": {
+    "Bushes": 123128,
+    "DecorationFoliage": 4157,
+    "Grass": 200044,
+    "Tree": 8084
+  },
+  "uniqueMeshes": 160,
+  "unmappedTypes": {
+    "/Game/Environment/Biome/PCGFoliageType/Nature/Iris/Rock/Small/FT_Rock_Small_Rock_29.FT_Rock_Small_Rock_29": 9,
+    "/Game/Environment/Biome/PCGFoliageType/Nature/Iris/Rock/Small/FT_Rock_Small_Rock_28.FT_Rock_Small_Rock_28": 8,
+    "/Game/Environment/Biome/PCGFoliageType/Nature/Iris/Rock/Small/FT_Rock_Small_Rock_23.FT_Rock_Small_Rock_23": 9,
+    "/Game/Environment/Biome/PCGFoliageType/Nature/Iris/Rock/Small/FT_Rock_Small_Rock_33.FT_Rock_Small_Rock_33": 8
+  },
+  "parseErrorCount": 0,
+  "parseErrors": [],
+  "validation": {
+    "bodyChecks": 855,
+    "maxDistCm": 1.2665,
+    "maxAngDeg": 0.0523
+  }
+}

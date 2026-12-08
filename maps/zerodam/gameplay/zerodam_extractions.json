@@ -1,0 +1,101 @@
+[
+  {
+    "name": "BP_SOLSluiceEvacuation_2",
+    "type": "BP_SOLSluiceEvacuation_C",
+    "kind": "sluice",
+    "pos": [
+      5917.442,
+      2589.624,
+      38.88
+    ],
+    "yaw": 342.552
+  },
+  {
+    "name": "BP_PlayerExitNormal_Pay",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -2485.116,
+      -3728.484,
+      -431.035
+    ],
+    "yaw": 340.078
+  },
+  {
+    "name": "BP_PlayerExitNormal_BaDing2",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -10629.058,
+      12388.824,
+      680.04
+    ],
+    "yaw": 305.816
+  },
+  {
+    "name": "BP_PlayerExitNormal_BaDing1",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      14335.344,
+      6125.918,
+      2506.937
+    ],
+    "yaw": 121.056
+  },
+  {
+    "name": "BP_PlayerExitNormal5_4",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -14616.619,
+      -782.964,
+      133.489
+    ],
+    "yaw": 50.039
+  },
+  {
+    "name": "BP_PlayerExitNormal2_1",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      15182.921,
+      -4107.672,
+      1087.933
+    ],
+    "yaw": 160.078
+  },
+  {
+    "name": "BP_PlayerExitDam_3",
+    "type": "BP_PlayerExitDam_C",
+    "kind": "normal",
+    "pos": [
+      6322.32,
+      12033.0,
+      141.48
+    ],
+    "yaw": 0.0
+  },
+  {
+    "name": "BP_PlayerExitNormal6",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -11633.458,
+      -713.7,
+      -10.23
+    ],
+    "yaw": 349.328
+  },
+  {
+    "name": "BP_PlayerExitNormal3_2",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      10332.216,
+      -13476.262,
+      740.304
+    ],
+    "yaw": 160.201
+  }
+]

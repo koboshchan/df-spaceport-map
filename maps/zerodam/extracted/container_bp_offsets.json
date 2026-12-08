@@ -1,0 +1,1900 @@
+{
+  "BP_Interact_Nest_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_Interact_Nest.BP_Interact_Nest_C",
+    "comps": [
+      {
+        "bp": "BP_Interact_Nest_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/SM_Feature_Nest_01egg/SM_Feature_Nest_01_3P.SM_Feature_Nest_01_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_Interact_ShoppingBag_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_Interact_ShoppingBag.BP_Interact_ShoppingBag_C",
+    "comps": [
+      {
+        "bp": "BP_Interact_ShoppingBag_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_travellingbag_893/props_collect_travellingbag_893_3P.props_collect_travellingbag_893_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_Interact_WellLid_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_Interact_WellLid.BP_Interact_WellLid_C",
+    "comps": [
+      {
+        "bp": "BP_Interact_WellLid_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_699/props_collect_box_699_3P.props_collect_box_699_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -21.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_Interactor_SingleItemContainer_AgitatingLorry_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/SingleItemContainer/BP_Interactor_SingleItemContainer_AgitatingLorry.BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "comps": [
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/SceneObjects/SM_Industrial_Vehicle_MixerTruck_02_Tank/SM_Industrial_Vehicle_MixerTruck_02_Tank.SM_Industrial_Vehicle_MixerTruck_02_Tank",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "ControllerSwitcher_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Vehicle/00_Mesh/SM_Generic_Vehicle_Controller_01/SM_Generic_Vehicle_Controller_01_A.SM_Generic_Vehicle_Controller_01_A",
+        "loc": [
+          -341.21204,
+          115.99431,
+          118.76933
+        ],
+        "rot": [
+          3.3999997E-05,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.2,
+          1.2,
+          1.2
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "ControllerSwitcherLight01_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Vehicle/00_Mesh/SM_Generic_Vehicle_Controller_01/SM_Generic_Vehicle_Controller_01_A_Light01.SM_Generic_Vehicle_Controller_01_A_Light01",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "ControllerSwitcherLight02_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Vehicle/00_Mesh/SM_Generic_Vehicle_Controller_01/SM_Generic_Vehicle_Controller_01_A_Light02.SM_Generic_Vehicle_Controller_01_A_Light02",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "ControllerSwitcherLight03_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Vehicle/00_Mesh/SM_Generic_Vehicle_Controller_01/SM_Generic_Vehicle_Controller_01_A_Light03.SM_Generic_Vehicle_Controller_01_A_Light03",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+        "comp": "SM_Industrial_Vehicle_MixerTruck_02_Tank_Collision_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Vehicle/00_Mesh/SM_Industrial_Vehicle_MixerTruck_01/SM_Industrial_Vehicle_MixerTruck_02_Tank.SM_Industrial_Vehicle_MixerTruck_02_Tank",
+        "loc": [
+          0.0,
+          0.0,
+          -10.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      }
+    ]
+  },
+  "BP_Interactor_SingleItemContainer_Cabinet_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/SingleItemContainer/BP_Interactor_SingleItemContainer_Cabinet.BP_Interactor_SingleItemContainer_Cabinet_C",
+    "comps": [
+      {
+        "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_Base_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_Interactor_SingleItemContainer_filecabinet_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/SingleItemContainer/BP_Interactor_SingleItemContainer_filecabinet.BP_Interactor_SingleItemContainer_filecabinet_C",
+    "comps": [
+      {
+        "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.2,
+          1.2,
+          1.2
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_Base_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_Interactor_SingleItemContainer_WeaponBox_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/SingleItemContainer/BP_Interactor_SingleItemContainer_WeaponBox.BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "comps": [
+      {
+        "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interactor_SingleItemContainer_Base_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_AirCargoContainer_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_AirCargoContainer.BP_InteractorContainer_AirCargoContainer_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_AirCargoContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_657/props_collect_box_657_3P.props_collect_box_657_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_AirCargoContainer_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          42.81907,
+          -25.253157,
+          40.536514
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.3125,
+          0.15625,
+          0.1875
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_CabinetDrawer_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_CabinetDrawer.BP_InteractorContainer_CabinetDrawer_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_CabinetDrawer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_558_02/props_collect_box_558B_3P.props_collect_box_558B_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          -89.99999,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Cloth_Grab2_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Cloth_Grab2.BP_InteractorContainer_Cloth_Grab2_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_548/props_collect_box_548_3P.props_collect_box_548_3P",
+        "loc": [
+          3.0552928E-06,
+          6.3234053,
+          0.13085815
+        ],
+        "rot": [
+          1.3660378E-05,
+          -2.431811E-05,
+          -3.0000002
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+        "comp": "SM_BS_Military_Modified_Hook_02_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Props/SafeHouseP/Military/Modified/SM_BS_Military_Modified_Hook_02.SM_BS_Military_Modified_Hook_02",
+        "loc": [
+          -2.999999,
+          1.0000029,
+          81.0
+        ],
+        "rot": [
+          0.0,
+          -90.00008,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Cloth_Ground_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Cloth_Ground.BP_InteractorContainer_Cloth_Ground_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Cloth_Ground_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_549/props_collect_box_549_3P.props_collect_box_549_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Cloth_HDSresearcher_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Cloth_HDSresearcher.BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+        "comp": "InteractorAsyncSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorAsyncSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_660/props_collect_box_660_3P.props_collect_box_660_3P",
+        "loc": [
+          5.3263225E-06,
+          10.0,
+          0.0
+        ],
+        "rot": [
+          5.0888872E-14,
+          -1.859665E-05,
+          -3.9999993
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+        "comp": "SM_BS_Military_Modified_Hook_02_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Props/SafeHouseP/Military/Modified/SM_BS_Military_Modified_Hook_02.SM_BS_Military_Modified_Hook_02",
+        "loc": [
+          -2.0,
+          1.0000076,
+          61.0
+        ],
+        "rot": [
+          0.0,
+          -90.00021,
+          0.0
+        ],
+        "scale": [
+          1.6001332,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_ComputerCase_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_ComputerCase.BP_InteractorContainer_ComputerCase_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_ComputerCase_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_559/props_collect_box_559_3P.props_collect_box_559_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Dupmster_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Dupmster.BP_InteractorContainer_Dupmster_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Dupmster_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/SceneObjects/Dupmster/SM_GEN_Construction_Dupmster.SM_GEN_Construction_Dupmster",
+        "loc": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_flightcase_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_flightcase.BP_InteractorContainer_flightcase_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_flightcase_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_flightcase_924/props_collect_flightcase_924_3P.props_collect_flightcase_924_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Handsuitcase_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Handsuitcase.BP_InteractorContainer_Handsuitcase_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Handsuitcase_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_545/props_collect_box_545_3P.props_collect_box_545_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.84375,
+          0.84375,
+          0.90625
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Handsuitcase_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -13.063264,
+          -10.171688,
+          2.590911
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.3125,
+          0.1875,
+          0.03125
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_IronGauze_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_IronGauze.BP_InteractorContainer_IronGauze_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_IronGauze_C",
+        "comp": "SM_Fence_irongauze_01_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Gameplay/Feature/SM_Fence_Irongauze_03A.SM_Fence_Irongauze_03A",
+        "loc": [
+          120.0,
+          -190.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_IronGauze_C",
+        "comp": "SM_Fence_Irongauze_02_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Gameplay/Feature/SM_Fence_Irongauze_03C.SM_Fence_Irongauze_03C",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_IronGauze_C",
+        "comp": "SM_Fence_Irongauze_03B_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Gameplay/Feature/SM_Fence_Irongauze_03B.SM_Fence_Irongauze_03B",
+        "loc": [
+          120.0,
+          -190.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Lxrysuitcase_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Lxrysuitcase.BP_InteractorContainer_Lxrysuitcase_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_547/props_collect_box_547_3P.props_collect_box_547_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -3.9416685,
+          -18.251766,
+          15.000069
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.15625,
+          0.03125,
+          0.375
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_MedicalKit_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_MedicalKit.BP_InteractorContainer_MedicalKit_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_MedicalKit_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Furniture_medical_kit/SM_Feature_MedicalKit_01.SM_Feature_MedicalKit_01",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_MedSupplyPile_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_MedSupplyPile.BP_InteractorContainer_MedSupplyPile_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_MedSupplyPile_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_Box_543/Props_Collect_Box_543_3P.Props_Collect_Box_543_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Militarybox2_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Militarybox2.BP_InteractorContainer_Militarybox2_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Militarybox2_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Props_Collect_Box_542_3P.Props_Collect_box_542_3P",
+        "loc": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.84375,
+          0.84375,
+          0.84375
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox2_C",
+        "comp": "Bp_InteractorContainer_Militarvbox2_Fill_3P_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/Bp_InteractorContainer_Militarvbox2_Fill/Bp_InteractorContainer_Militarvbox2_Fill_3P.Bp_InteractorContainer_Militarvbox2_Fill_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -2.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.84375,
+          0.84375,
+          0.84375
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Militarybox6_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Militarybox6.BP_InteractorContainer_Militarybox6_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Militarybox6_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_557/props_collect_box_557_3P.props_collect_box_557_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox6_C",
+        "comp": "BP_InteractorContainer_Militarybox6_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -57.731476,
+          -9.684824,
+          17.05082
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.09375,
+          0.34375,
+          0.375
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox6_C",
+        "comp": "BP_InteractorContainer_Militarybox6_Fill_3P_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/BP_InteractorContainer_Militarybox6_Fill/BP_InteractorContainer_Militarybox6_Fill_3P.BP_InteractorContainer_Militarybox6_Fill_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Militarybox7_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Militarybox7.BP_InteractorContainer_Militarybox7_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Militarybox7_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Props_Collect_box_542_2_3P.Props_Collect_box_542_2_3P",
+        "loc": [
+          13.061447,
+          22.150818,
+          80.103806
+        ],
+        "rot": [
+          0.0,
+          2.4255157,
+          -0.0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox7_C",
+        "comp": "Bp_InteractorContainer_Militarvbox2_Fill_3P_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/Bp_InteractorContainer_Militarvbox2_Fill/Bp_InteractorContainer_Militarvbox2_Fill_3P.Bp_InteractorContainer_Militarvbox2_Fill_3P",
+        "loc": [
+          13.061447,
+          22.150818,
+          81.103806
+        ],
+        "rot": [
+          0.0,
+          2.425516,
+          -0.0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox7_C",
+        "comp": "SM_Generic_Militarybox_02_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Props/Generic/SM_Generic_Militarybox_02.SM_Generic_Militarybox_02",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Militarybox8_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Militarybox8.BP_InteractorContainer_Militarybox8_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Militarybox8_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/Props_Collect_box_542/Props_Collect_Box_542_3P.Props_Collect_box_542_3P",
+        "loc": [
+          -8.472279,
+          13.609121,
+          67.96731
+        ],
+        "rot": [
+          0.0,
+          -10.000029,
+          0.0
+        ],
+        "scale": [
+          0.5948,
+          0.5448,
+          0.4948
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox8_C",
+        "comp": "Bp_InteractorContainer_Militarvbox2_Fill_3P_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/Bp_InteractorContainer_Militarvbox2_Fill/Bp_InteractorContainer_Militarvbox2_Fill_3P.Bp_InteractorContainer_Militarvbox2_Fill_3P",
+        "loc": [
+          -8.472279,
+          13.609121,
+          67.96731
+        ],
+        "rot": [
+          0.0,
+          -10.00006,
+          0.0
+        ],
+        "scale": [
+          0.59480035,
+          0.54480034,
+          0.49480042
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Militarybox8_C",
+        "comp": "SM_Generic_Militarybox_01_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Environment/Props/Generic/SM_Generic_Militarybox_01.SM_Generic_Militarybox_01",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_OfficeBox_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_OfficeBox.BP_InteractorContainer_OfficeBox_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_OfficeBox_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_express_box_894/props_collect_express_box_894_1P.props_collect_express_box_894_1P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_OfficeBox_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -13.018079,
+          -10.463466,
+          11.998687
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.21875,
+          0.21875,
+          0.0625
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_operationalbag_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_operationalbag.BP_InteractorContainer_operationalbag_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_operationalbag_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_operationalbag_922/props_collect_operationalbag_922_3P.props_collect_operationalbag_922_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_PaperBox_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_PaperBox.BP_InteractorContainer_PaperBox_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_PaperBox_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/SceneObjects/SM_GEN_Feature_Carton_01/SM_GEN_Feature_Carton_01.SM_GEN_Feature_Carton_01",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_PaperBox_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -10.571774,
+          -9.940479,
+          0.73859954
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.21875,
+          0.21875,
+          0.005
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_PlasticCrate_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_PlasticCrate.BP_InteractorContainer_PlasticCrate_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_PlasticCrate_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_553/props_collect_box_553_3P.props_collect_box_553_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_PlasticCrate_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -33.10225,
+          -11.642296,
+          0.6491165
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.0175,
+          0.25,
+          0.15625
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_PlasticCrate_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/BoxFill/BP_InteractorContainer_PlasticCrate_Fill/BP_InteractorContainer_PlasticCrate_Fill_3P.BP_InteractorContainer_PlasticCrate_Fill_3P",
+        "loc": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_Server_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_Server.BP_InteractorContainer_Server_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_Server_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_544/props_collect_box_544_3P.props_collect_box_544_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          89.99999,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_Server_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -0.0004348755,
+          -16.500057,
+          72.22011
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.4375,
+          0.4375,
+          0.0625
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_ToolCabinetLarge_2_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_ToolCabinetLarge_2.BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/props_collect_box_983/props_collect_983_3P.props_collect_983_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "BP_InteractorContainer_ToolCabinetLarge_C": {
+    "clsPath": "DeltaForce/Content/BluePrints/Interact/BP_InteractorContainer_ToolCabinetLarge.BP_InteractorContainer_ToolCabinetLarge_C",
+    "comps": [
+      {
+        "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": "DeltaForce/Content/Models/Props/Collect/collect_box_540/props_collect_box_540_3P.props_collect_box_540_3P",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+        "comp": "BP_InteractorContainer_PlasticCrate_Fill_3P1_GEN_VARIABLE",
+        "type": "StaticMeshComponent",
+        "mesh": "DeltaForce/Content/Maps/TestMap/Level_Prototype/LD_Seth/SpaceCenter/0.0",
+        "loc": [
+          -22.660597,
+          -29.520916,
+          44.98399
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          0.4375,
+          0.03125,
+          0.1875
+        ]
+      },
+      {
+        "bp": "BP_Interact_AnimSwitcherContainer_C",
+        "comp": "InteractorSkeletalMesh_GEN_VARIABLE",
+        "type": "InteractorSkeletalMeshComponent",
+        "mesh": null,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  }
+}

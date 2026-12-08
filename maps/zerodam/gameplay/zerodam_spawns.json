@@ -1,0 +1,202 @@
+[
+  {
+    "name": "PlayerStart_99",
+    "pos": [
+      6874.164,
+      -2682.792,
+      459.685
+    ],
+    "yaw": 94.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_95",
+    "pos": [
+      11699.719,
+      -12407.422,
+      906.148
+    ],
+    "yaw": 74.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_92",
+    "pos": [
+      -10400.76,
+      2839.392,
+      15.499
+    ],
+    "yaw": 69.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_87",
+    "pos": [
+      14324.378,
+      -4609.368,
+      1144.99
+    ],
+    "yaw": 159.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_85",
+    "pos": [
+      11951.291,
+      3434.738,
+      2027.411
+    ],
+    "yaw": 239.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_80",
+    "pos": [
+      8473.77,
+      1551.132,
+      227.037
+    ],
+    "yaw": 94.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_77",
+    "pos": [
+      -7422.862,
+      5664.06,
+      8.914
+    ],
+    "yaw": 249.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_72",
+    "pos": [
+      8493.3,
+      -4905.54,
+      780.899
+    ],
+    "yaw": 74.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_70",
+    "pos": [
+      3527.388,
+      -6386.4,
+      465.686
+    ],
+    "yaw": 89.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_67",
+    "pos": [
+      -6382.541,
+      8381.902,
+      69.787
+    ],
+    "yaw": 34.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_65",
+    "pos": [
+      -3129.941,
+      -3457.944,
+      -370.176
+    ],
+    "yaw": 59.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_59",
+    "pos": [
+      3147.559,
+      3755.542,
+      15.149
+    ],
+    "yaw": 29.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_55",
+    "pos": [
+      -3064.23,
+      3011.738,
+      -73.151
+    ],
+    "yaw": 59.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_49",
+    "pos": [
+      -5874.732,
+      11172.384,
+      245.049
+    ],
+    "yaw": 359.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_38",
+    "pos": [
+      -13403.736,
+      9694.238,
+      529.131
+    ],
+    "yaw": 39.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_3",
+    "pos": [
+      -4872.082,
+      1754.438,
+      -610.68
+    ],
+    "yaw": 89.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_29",
+    "pos": [
+      -14213.43,
+      7073.028,
+      533.799
+    ],
+    "yaw": 329.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_15",
+    "pos": [
+      -14866.11,
+      -514.98,
+      188.27
+    ],
+    "yaw": 139.242,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_110",
+    "pos": [
+      -783.677,
+      726.228,
+      -747.072
+    ],
+    "yaw": 69.241,
+    "tag": "FromLeftToRight_Down"
+  },
+  {
+    "name": "PlayerStart_104",
+    "pos": [
+      -7836.818,
+      -1821.132,
+      -151.59
+    ],
+    "yaw": 69.241,
+    "tag": "FromLeftToRight_Down"
+  }
+]
