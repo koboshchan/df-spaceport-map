@@ -1,0 +1,6767 @@
+[
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u5de5\u5177\u67dc_57-22false_BLoot0",
+    "pos": [
+      9783.72,
+      4257.72,
+      -98.106
+    ],
+    "ang": [
+      0.0,
+      360.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5e95\u90e8\u6c34\u57df_\u822a\u7a7a\u50a8\u7269\u7bb1_71-53false_BLoot0",
+    "pos": [
+      112.342,
+      2208.241,
+      -2012.543
+    ],
+    "ang": [
+      0.0,
+      0.833,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u5de5\u5177\u67dc_56-74false_BLoot0",
+    "pos": [
+      7980.84,
+      484.56,
+      -913.316
+    ],
+    "ang": [
+      0.0,
+      326.25,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u9ad8\u7ea7\u50a8\u7269\u7bb1_80-78false_BLoot0",
+    "pos": [
+      7346.16,
+      4099.32,
+      -763.633
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u6c34\u5e95_\u5de5\u5177\u67dc_63-83false_BLoot0",
+    "pos": [
+      803.52,
+      5915.16,
+      -448.2
+    ],
+    "ang": [
+      0.0,
+      349.486,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6df1\u5c42\u7262\u623f\u7981\u95ed\u533a\u5178\u72f1\u957f\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_56-95false_BLoot0",
+    "pos": [
+      869.04,
+      2063.16,
+      -1287.208
+    ],
+    "ang": [
+      0.0,
+      267.188,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u6316\u6398\u533a_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_91-32false_BLoot0",
+    "pos": [
+      4866.993,
+      5013.907,
+      -159.962
+    ],
+    "ang": [
+      0.0,
+      42.188,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u5de5\u5177\u67dc_45-59false_BLoot0",
+    "pos": [
+      6140.16,
+      6908.76,
+      -153.72
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u6b66\u5668\u5e93_\u5f39\u836f\u7bb1_36-72false_BLoot0",
+    "pos": [
+      4668.48,
+      115.2,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_21-52false_BLoot0",
+    "pos": [
+      294.12,
+      5446.08,
+      88.105
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u6316\u6398\u533a_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_63-93false_BLoot0",
+    "pos": [
+      2965.68,
+      4872.96,
+      71.652
+    ],
+    "ang": [
+      0.0,
+      298.125,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u6316\u6398\u533a_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_60-4false_BLoot0",
+    "pos": [
+      4395.24,
+      5632.2,
+      448.75
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u6316\u6398\u533a_\u666e\u901a\u533a\u57df_\u5f39\u836f\u7bb1_40-10false_BLoot0",
+    "pos": [
+      3240.126,
+      5654.531,
+      302.466
+    ],
+    "ang": [
+      0.0,
+      284.063,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e00\u697c_\u91ce\u5916\u6218\u5907\u7bb1_93-0false_BLoot0",
+    "pos": [
+      2351.159,
+      4177.384,
+      -118.745
+    ],
+    "ang": [
+      0.0,
+      44.584,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u5927\u6b66\u5668\u7bb1_86-72false_BLoot0",
+    "pos": [
+      1246.32,
+      116.28,
+      -119.16
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e8c\u697c\u6b66\u5668\u5ba4_\u5927\u6b66\u5668\u7bb1_27-16false_BLoot0",
+    "pos": [
+      3196.274,
+      1356.204,
+      72.42
+    ],
+    "ang": [
+      0.0,
+      90.92,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u5f39\u836f\u7bb1_3-71false_BLoot0",
+    "pos": [
+      1668.922,
+      474.611,
+      -119.02
+    ],
+    "ang": [
+      0.0,
+      180.342,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e8c\u697c\u6b66\u5668\u5ba4_\u5f39\u836f\u7bb1_25-18false_BLoot0",
+    "pos": [
+      3548.16,
+      1361.88,
+      72.42
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u666e\u901a\u533a\u57df_\u5f39\u836f\u7bb1_94-97false_BLoot0",
+    "pos": [
+      196.92,
+      925.56,
+      82.854
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u50a8\u7269\u7bb1_90-26false_BLoot0",
+    "pos": [
+      3062.16,
+      4271.76,
+      72.36
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u50a8\u7269\u7bb1_52-47false_BLoot0",
+    "pos": [
+      3643.56,
+      745.56,
+      88.128
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u50a8\u7269\u7bb1_46-40false_BLoot0",
+    "pos": [
+      4341.6,
+      1440.0,
+      72.0
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5de5\u5177\u67dc_34-24false_BLoot0",
+    "pos": [
+      1419.31,
+      -775.384,
+      -1775.744
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5de5\u5177\u67dc_19-4false_BLoot0",
+    "pos": [
+      1005.27,
+      -846.887,
+      -1789.532
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u822a\u7a7a\u50a8\u7269\u7bb1_68-65false_BLoot0",
+    "pos": [
+      102.239,
+      -628.118,
+      -2059.334
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5de5\u5177\u67dc_26-58false_BLoot0",
+    "pos": [
+      1750.116,
+      -1012.612,
+      -1790.439
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u9ad8\u7ea7\u50a8\u7269\u7bb1_54-14false_BLoot0",
+    "pos": [
+      9050.76,
+      -2252.16,
+      -1094.625
+    ],
+    "ang": [
+      0.0,
+      3.603,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u5de5\u5177\u67dc_80-45false_BLoot0",
+    "pos": [
+      2665.8,
+      -4302.0,
+      -448.2
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6ed1\u7d22\u5ca9\u77f3_\u5de5\u5177\u67dc_35-5false_BLoot0",
+    "pos": [
+      7902.0,
+      -5883.12,
+      425.886
+    ],
+    "ang": [
+      0.0,
+      61.875,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5de5\u5177\u67dc_19-86false_BLoot0",
+    "pos": [
+      647.207,
+      -2713.771,
+      -142.334
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7262\u623f\u533a_\u666e\u901a\u533a\u57df_\u91ce\u5916\u6218\u5907\u7bb1_97-56false_BLoot0",
+    "pos": [
+      4168.094,
+      -300.028,
+      75.174
+    ],
+    "ang": [
+      0.0,
+      220.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u91ce\u5916\u6218\u5907\u7bb1_64-81false_BLoot0",
+    "pos": [
+      89.64,
+      -569.52,
+      85.32
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u901a\u7528_\u5927\u6b66\u5668\u7bb1_14-14false_BLoot0",
+    "pos": [
+      4226.91,
+      -2251.284,
+      75.171
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u5927\u6b66\u5668\u7bb1_90-80false_BLoot0",
+    "pos": [
+      4501.44,
+      -934.56,
+      -115.56
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u5927\u6b66\u5668\u7bb1_15-29false_BLoot0",
+    "pos": [
+      2431.08,
+      -1478.16,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u603b\u88c1\u529e\u516c\u5ba4_\u5927\u6b66\u5668\u7bb1_39-88false_BLoot0",
+    "pos": [
+      357.361,
+      -3066.559,
+      81.204
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5927\u6b66\u5668\u7bb1_27-32false_BLoot0",
+    "pos": [
+      675.36,
+      -2907.36,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u5f39\u836f\u7bb1_67-38false_BLoot0",
+    "pos": [
+      2260.44,
+      -1803.96,
+      83.16
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c_\u5f39\u836f\u7bb1_21-81false_BLoot0",
+    "pos": [
+      2454.12,
+      -930.96,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      306.562,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5f39\u836f\u7bb1_54-40false_BLoot0",
+    "pos": [
+      1131.48,
+      -2879.64,
+      -142.331
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u4f1a\u8bae\u5ba4_\u5f39\u836f\u7bb1_26-82false_BLoot0",
+    "pos": [
+      672.48,
+      -3086.64,
+      81.72
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u533b\u7597\u533a_\u751f\u7269\u6837\u672c\u5ba4\u94a5\u5319\u623f_\u822a\u7a7a\u50a8\u7269\u7bb1_93-75false_BLoot0",
+    "pos": [
+      3790.859,
+      -591.908,
+      -167.047
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u603b\u88c1\u529e\u516c\u5ba4_\u5c0f\u4fdd\u9669\u7bb1_62-61false_BLoot0",
+    "pos": [
+      441.0,
+      -3523.68,
+      81.204
+    ],
+    "ang": [
+      0.0,
+      84.375,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5de5\u4f5c\u95f4_\u5de5\u5177\u67dc_64-13false_BLoot0",
+    "pos": [
+      447.993,
+      -3333.959,
+      -142.336
+    ],
+    "ang": [
+      0.0,
+      312.188,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u533b\u7597\u7269\u8d44\u5806_84-71false_BLoot0",
+    "pos": [
+      4118.597,
+      -1327.593,
+      -115.599
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u95ee\u8bca\u53f0_\u533b\u7597\u7269\u8d44\u5806_60-21false_BLoot0",
+    "pos": [
+      2232.068,
+      -1505.641,
+      -116.921
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u70b9\u6ef4\u75c5\u623f2_\u533b\u7597\u7269\u8d44\u5806_87-40false_BLoot0",
+    "pos": [
+      1611.647,
+      -1079.9,
+      -118.541
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u7269\u8d44\u5806_40-18false_BLoot0",
+    "pos": [
+      2883.24,
+      -1518.48,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u7269\u8d44\u5806_21-29false_BLoot0",
+    "pos": [
+      1733.498,
+      -396.703,
+      -117.516
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u50a8\u7269\u7bb1_78-12false_BLoot0",
+    "pos": [
+      1577.52,
+      -98.64,
+      -118.44
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u533b\u7597\u533a_\u76d1\u72f1\u4f53\u68c0\u5ba4\u94a5\u5319\u623f_\u9ad8\u7ea7\u50a8\u7269\u7bb1_17-63false_BLoot0",
+    "pos": [
+      1358.145,
+      -2077.34,
+      -117.608
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7\u63a7\u5236\u5ba4_\u9ad8\u7ea7\u50a8\u7269\u7bb1_67-96false_BLoot0",
+    "pos": [
+      2260.426,
+      -1956.908,
+      220.783
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u9ad8\u7ea7\u50a8\u7269\u7bb1_79-46false_BLoot0",
+    "pos": [
+      143.64,
+      -695.16,
+      -89.64
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "personal_locker",
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_66-95false_BLoot0",
+    "pos": [
+      2255.267,
+      -1240.862,
+      81.996
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "personal_locker",
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_66-4false_BLoot0",
+    "pos": [
+      2255.267,
+      -1209.033,
+      81.996
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "personal_locker",
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_66-95false_BLoot0",
+    "pos": [
+      2239.067,
+      -1240.862,
+      121.956
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "personal_locker",
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_66-4false_BLoot0",
+    "pos": [
+      2239.067,
+      -1209.033,
+      121.956
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u5de5\u5177\u67dc_39-98false_BLoot0",
+    "pos": [
+      -2162.88,
+      3092.04,
+      -363.446
+    ],
+    "ang": [
+      0.0,
+      36.563,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u5927\u6b66\u5668\u7bb1_69-36false_BLoot0",
+    "pos": [
+      -974.52,
+      5025.96,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u5de5\u5177\u67dc_6-86false_BLoot0",
+    "pos": [
+      -3000.96,
+      2687.4,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u5de5\u5177\u67dc_25-18false_BLoot0",
+    "pos": [
+      -772.56,
+      3521.88,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u5de5\u5177\u67dc_75-69false_BLoot0",
+    "pos": [
+      -233.64,
+      4426.92,
+      81.324
+    ],
+    "ang": [
+      0.0,
+      227.812,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_65-8false_BLoot0",
+    "pos": [
+      -3149.64,
+      1687.32,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      188.438,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9910\u5385_\u91ce\u5916\u6218\u5907\u7bb1_5-0false_BLoot0",
+    "pos": [
+      -1924.955,
+      3456.453,
+      264.865
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u91ce\u5916\u6218\u5907\u7bb1_49-2false_BLoot0",
+    "pos": [
+      -2487.617,
+      2026.185,
+      323.29
+    ],
+    "ang": [
+      0.0,
+      267.188,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u91ce\u5916\u6218\u5907\u7bb1_66-47false_BLoot0",
+    "pos": [
+      -2423.353,
+      3267.177,
+      262.275
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802\u4e8c\u697c_\u91ce\u5916\u6218\u5907\u7bb1_33-88false_BLoot0",
+    "pos": [
+      -745.2,
+      4134.24,
+      266.04
+    ],
+    "ang": [
+      0.0,
+      357.187,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_1\u53f7\u533a\u57df_\u91ce\u5916\u6218\u5907\u7bb1_94-7false_BLoot0",
+    "pos": [
+      -2324.516,
+      1323.592,
+      282.651
+    ],
+    "ang": [
+      0.0,
+      177.187,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_1\u53f7\u533a\u57df_\u91ce\u5916\u6218\u5907\u7bb1_89-22false_BLoot0",
+    "pos": [
+      -1983.6,
+      1737.0,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u91ce\u5916\u6218\u5907\u7bb1_38-62false_BLoot0",
+    "pos": [
+      -3244.68,
+      3682.08,
+      -86.76
+    ],
+    "ang": [
+      0.0,
+      132.187,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u5927\u6b66\u5668\u7bb1_69-54false_BLoot0",
+    "pos": [
+      -3134.88,
+      1850.76,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6b66\u5668\u88c5\u5907\u5ba4_\u5927\u6b66\u5668\u7bb1_78-26false_BLoot0",
+    "pos": [
+      -2020.68,
+      672.48,
+      83.767
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u5927\u6b66\u5668\u7bb1_17-2false_BLoot0",
+    "pos": [
+      -3319.56,
+      2385.0,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u5f39\u836f\u7bb1_95-11false_BLoot0",
+    "pos": [
+      -1960.92,
+      3857.04,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6d17\u8863\u623f_\u5f39\u836f\u7bb1_4-52false_BLoot0",
+    "pos": [
+      -3009.6,
+      4003.56,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5f39\u836f\u7bb1_98-21false_BLoot0",
+    "pos": [
+      -1588.68,
+      653.4,
+      -107.027
+    ],
+    "ang": [
+      0.0,
+      230.625,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u822a\u7a7a\u50a8\u7269\u7bb1_63-89false_BLoot0",
+    "pos": [
+      -2794.68,
+      2337.088,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u822a\u7a7a\u50a8\u7269\u7bb1_45-23false_BLoot0",
+    "pos": [
+      -4299.12,
+      2820.96,
+      32.79
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u5408\u540c_9424\u7206\u7834_\u822a\u7a7a\u50a8\u7269\u7bb1_88-51false_BLoot0",
+    "pos": [
+      -1986.48,
+      3281.4,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u5de5\u5177\u67dc_43-58false_BLoot0",
+    "pos": [
+      -1787.466,
+      4028.04,
+      81.356
+    ],
+    "ang": [
+      0.0,
+      146.25,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9910\u5385_\u9ad8\u7ea7\u50a8\u7269\u7bb1_24-55false_BLoot0",
+    "pos": [
+      -1136.16,
+      2215.08,
+      83.392
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u53a8\u623f_\u9ad8\u7ea7\u50a8\u7269\u7bb1_92-7false_BLoot0",
+    "pos": [
+      -1610.28,
+      2762.64,
+      81.678
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_55-28false_BLoot0",
+    "pos": [
+      -4622.999,
+      3198.739,
+      -11.663
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5de5\u5177\u67dc_90-76false_BLoot0",
+    "pos": [
+      -1619.803,
+      -948.67,
+      -1556.213
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u91ce\u5916\u6218\u5907\u7bb1_23-6false_BLoot0",
+    "pos": [
+      -420.2,
+      -481.056,
+      -1664.167
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u91ce\u5916\u6218\u5907\u7bb1_23-53false_BLoot0",
+    "pos": [
+      -420.494,
+      -672.14,
+      -1555.806
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u6c34\u5e95_\u822a\u7a7a\u50a8\u7269\u7bb1_38-30false_BLoot0",
+    "pos": [
+      -3607.152,
+      -2195.048,
+      -403.194
+    ],
+    "ang": [
+      0.0,
+      168.75,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u5de5\u5177\u67dc_34-51false_BLoot0",
+    "pos": [
+      -2901.6,
+      -2120.4,
+      -88.235
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u4eba\u5076\u5f71\u5370\u5ba4\u94a5\u5319\u623f_\u5de5\u5177\u67dc_77-75false_BLoot0",
+    "pos": [
+      -585.467,
+      -3111.79,
+      -142.343
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6b66\u5668\u5ba4_\u91ce\u5916\u6218\u5907\u7bb1_6-58false_BLoot0",
+    "pos": [
+      -842.505,
+      -2452.918,
+      82.268
+    ],
+    "ang": [
+      0.0,
+      267.187,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u91ce\u5916\u6218\u5907\u7bb1_53-14false_BLoot0",
+    "pos": [
+      -2111.76,
+      -453.6,
+      -77.4
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u8d27\u67b6\u533a_\u5927\u6b66\u5668\u7bb1_84-12false_BLoot0",
+    "pos": [
+      -4160.16,
+      -1177.92,
+      -60.84
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u5927\u6b66\u5668\u7bb1_18-98false_BLoot0",
+    "pos": [
+      -435.96,
+      -150.84,
+      83.786
+    ],
+    "ang": [
+      0.0,
+      272.813,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4f11\u606f\u533a\u4e8c\u697c_\u5927\u6b66\u5668\u7bb1_16-89false_BLoot0",
+    "pos": [
+      -1523.88,
+      -1980.36,
+      83.88
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5927\u6b66\u5668\u7bb1_99-23false_BLoot0",
+    "pos": [
+      -1585.08,
+      -1500.48,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u5f39\u836f\u7bb1_14-95false_BLoot0",
+    "pos": [
+      -3693.24,
+      -880.2,
+      -88.97
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u6b66\u5668\u5ba4_\u5f39\u836f\u7bb1_12-77false_BLoot0",
+    "pos": [
+      -820.8,
+      -2745.36,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u5f39\u836f\u7bb1_7-17false_BLoot0",
+    "pos": [
+      -118.08,
+      -800.28,
+      83.88
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u8d27\u67b6\u533a_\u822a\u7a7a\u50a8\u7269\u7bb1_20-66false_BLoot0",
+    "pos": [
+      -4390.56,
+      -2065.32,
+      19.068
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u51fa\u53e3\u4ed3\u5e93_\u822a\u7a7a\u50a8\u7269\u7bb1_22-71false_BLoot0",
+    "pos": [
+      -4383.623,
+      -968.242,
+      120.708
+    ],
+    "ang": [
+      0.0,
+      104.062,
+      0.0
+    ]
+  },
+  {
+    "id": "aviation_crate",
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u822a\u7a7a\u50a8\u7269\u7bb1_55-65false_BLoot0",
+    "pos": [
+      -665.28,
+      -2067.84,
+      -117.509
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6076\u8da3\u5473\u52a0\u5de5\u5ba4_\u5de5\u5177\u67dc_18-78false_BLoot0",
+    "pos": [
+      -796.295,
+      -2742.777,
+      -140.331
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u8d27\u67b6\u533a_\u533b\u7597\u7269\u8d44\u5806_98-35false_BLoot0",
+    "pos": [
+      -4470.557,
+      -2536.218,
+      222.02
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u9876\u5c42\u529e\u516c\u95f4\u94a5\u5319\u623f_\u9ad8\u7ea7\u50a8\u7269\u7bb1_47-2false_BLoot0",
+    "pos": [
+      -1412.64,
+      -494.28,
+      196.56
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6ed1\u7d22\u5ca9\u77f3_\u9e1f\u7a9d_94-1false_BLoot0",
+    "pos": [
+      9194.76,
+      1302.84,
+      853.535
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_6-12false_BLoot0",
+    "pos": [
+      9597.6,
+      -2977.92,
+      -1095.345
+    ],
+    "ang": [
+      0.0,
+      177.188,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_38-23false_BLoot0",
+    "pos": [
+      9354.6,
+      -5458.68,
+      61.453
+    ],
+    "ang": [
+      0.0,
+      109.688,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5e95\u90e8\u6c34\u57df_\u4e09\u89d2\u868c_28-24false_BLoot0",
+    "pos": [
+      677.396,
+      2102.918,
+      -1995.12
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u6c34\u5e95_\u5927\u5de5\u5177\u76d2_53-91false_BLoot0",
+    "pos": [
+      46.8,
+      5226.12,
+      -443.73
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_23-9false_BLoot0",
+    "pos": [
+      301.32,
+      6011.28,
+      -441.0
+    ],
+    "ang": [
+      0.0,
+      0.276,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_22-83false_BLoot0",
+    "pos": [
+      655.92,
+      5197.32,
+      -440.64
+    ],
+    "ang": [
+      0.0,
+      196.875,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_14-55false_BLoot0",
+    "pos": [
+      7768.8,
+      4948.92,
+      -510.731
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u5927\u5de5\u5177\u76d2_86-99false_BLoot0",
+    "pos": [
+      7368.84,
+      4533.12,
+      -753.192
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u5c0f\u4fdd\u9669\u7bb1_97-94false_BLoot0",
+    "pos": [
+      7767.0,
+      4517.64,
+      -751.781
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_83-32false_BLoot0",
+    "pos": [
+      7356.312,
+      2493.97,
+      -992.737
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_15-45false_BLoot0",
+    "pos": [
+      7110.72,
+      3260.88,
+      -856.418
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_16-13false_BLoot0",
+    "pos": [
+      7304.47,
+      1494.482,
+      -887.233
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_96-43false_BLoot0",
+    "pos": [
+      8843.04,
+      13.32,
+      -204.84
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u767b\u5c71\u5305_24-79false_BLoot0",
+    "pos": [
+      7924.68,
+      -4044.96,
+      -22.629
+    ],
+    "ang": [
+      0.0,
+      176.695,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_35-65false_BLoot0",
+    "pos": [
+      7544.52,
+      -4229.64,
+      72.72
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u884c\u5211\u623f_\u5927\u5de5\u5177\u76d2_35-99false_BLoot0",
+    "pos": [
+      4663.08,
+      -505.8,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u666e\u901a\u533a\u57df_\u5927\u86c7\u76ae\u53e3\u888b_43-12false_BLoot0",
+    "pos": [
+      4692.96,
+      -2618.64,
+      -115.463
+    ],
+    "ang": [
+      0.0,
+      233.438,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u4e1c\u533a\u7901\u77f3\u91ce\u5916_\u666e\u901a\u533a\u57df_\u9e1f\u7a9d_19-51false_BLoot0",
+    "pos": [
+      5686.92,
+      -5718.96,
+      1017.26
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u4e1c\u4fa7\u5165\u53e3_\u9e1f\u7a9d_23-43false_BLoot0",
+    "pos": [
+      4542.127,
+      -359.064,
+      2393.24
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u5927\u5de5\u5177\u76d2_15-79false_BLoot0",
+    "pos": [
+      6030.36,
+      -9218.52,
+      36.72
+    ],
+    "ang": [
+      0.0,
+      1.117,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5e95\u90e8\u6c34\u57df_\u4e09\u89d2\u868c_28-22false_BLoot0",
+    "pos": [
+      -402.84,
+      2098.44,
+      -2005.2
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_26-15false_BLoot0",
+    "pos": [
+      -4368.24,
+      2791.8,
+      -263.88
+    ],
+    "ang": [
+      0.0,
+      216.562,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_25-78false_BLoot0",
+    "pos": [
+      -3650.76,
+      140.04,
+      -403.2
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_35-13false_BLoot0",
+    "pos": [
+      -3616.92,
+      1704.24,
+      -435.24
+    ],
+    "ang": [
+      0.0,
+      309.375,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_54-37false_BLoot0",
+    "pos": [
+      -2106.36,
+      5749.56,
+      -567.36
+    ],
+    "ang": [
+      0.0,
+      359.172,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u7262\u623f\u533a_\u76d1\u63a7\u5ba4_\u670d\u52a1\u5668_2-3false_BLoot0",
+    "pos": [
+      -134.037,
+      3107.246,
+      -850.855
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_72-3false_BLoot0",
+    "pos": [
+      -1682.64,
+      2387.88,
+      -362.916
+    ],
+    "ang": [
+      0.0,
+      241.875,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u767b\u5c71\u5305_46-11false_BLoot0",
+    "pos": [
+      -1777.68,
+      2778.84,
+      -467.64
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_26-70false_BLoot0",
+    "pos": [
+      -1490.4,
+      4429.08,
+      -257.04
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u5927\u86c7\u76ae\u53e3\u888b_76-16false_BLoot0",
+    "pos": [
+      -1668.96,
+      3514.68,
+      -363.473
+    ],
+    "ang": [
+      0.0,
+      244.688,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u5927\u86c7\u76ae\u53e3\u888b_96-42false_BLoot0",
+    "pos": [
+      -1596.6,
+      2167.2,
+      -362.88
+    ],
+    "ang": [
+      0.0,
+      185.625,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_60-8false_BLoot0",
+    "pos": [
+      -3526.92,
+      4566.24,
+      -433.8
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u76d1\u72f1\u670d\u52a1\u5668\u623f\u94a5\u5319\u623f_\u670d\u52a1\u5668_49-75false_BLoot0",
+    "pos": [
+      -2485.8,
+      2288.16,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u76d1\u72f1\u670d\u52a1\u5668\u623f\u94a5\u5319\u623f_\u5927\u5de5\u5177\u76d2_54-80false_BLoot0",
+    "pos": [
+      -2466.36,
+      2664.72,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      275.625,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u5927\u5de5\u5177\u76d2_9-53false_BLoot0",
+    "pos": [
+      -3349.8,
+      3646.8,
+      -39.96
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u5feb\u9012\u7bb1_15-48false_BLoot0",
+    "pos": [
+      -3326.65,
+      2551.157,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6d17\u8863\u623f_\u5feb\u9012\u7bb1_86-65false_BLoot0",
+    "pos": [
+      -2712.05,
+      4411.605,
+      118.403
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6d17\u8863\u623f_\u5feb\u9012\u7bb1_10-17false_BLoot0",
+    "pos": [
+      -2625.12,
+      3518.64,
+      81.294
+    ],
+    "ang": [
+      0.0,
+      241.875,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u624b\u63d0\u7bb1_66-53false_BLoot0",
+    "pos": [
+      -3503.88,
+      2567.52,
+      212.56
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u62bd\u5c49\u67dc_64-89false_BLoot0",
+    "pos": [
+      -2791.464,
+      2696.71,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6d17\u8863\u623f_\u5927\u86c7\u76ae\u53e3\u888b_4-99false_BLoot0",
+    "pos": [
+      -2647.44,
+      4534.2,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      337.5,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u5927\u86c7\u76ae\u53e3\u888b_67-35false_BLoot0",
+    "pos": [
+      -3142.08,
+      3222.72,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      132.188,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u76d1\u72f1\u670d\u52a1\u5668\u623f\u94a5\u5319\u623f_\u670d\u52a1\u5668_57-13false_BLoot0",
+    "pos": [
+      -2458.08,
+      2065.32,
+      -88.2
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u5927\u5de5\u5177\u76d2_73-42false_BLoot0",
+    "pos": [
+      -3119.4,
+      1449.72,
+      179.64
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u64cd\u63a7\u5ba4_\u5927\u5de5\u5177\u76d2_68-53false_BLoot0",
+    "pos": [
+      -2776.905,
+      47.45,
+      120.082
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u85cf\u533f\u7269_12-33false_BLoot0",
+    "pos": [
+      -2618.226,
+      1415.392,
+      -88.172
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u5927\u86c7\u76ae\u53e3\u888b_45-27false_BLoot0",
+    "pos": [
+      -3579.349,
+      1396.367,
+      179.798
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u9ad8\u7ea7\u65c5\u884c\u7bb1_37-25false_BLoot0",
+    "pos": [
+      -369.0,
+      4989.24,
+      87.48
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u533b\u7597\u5305_73-7false_BLoot0",
+    "pos": [
+      -238.32,
+      4922.64,
+      102.974
+    ],
+    "ang": [
+      0.0,
+      78.75,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u5feb\u9012\u7bb1_99-18false_BLoot0",
+    "pos": [
+      -507.24,
+      3523.32,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      174.375,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u5feb\u9012\u7bb1_70-15false_BLoot0",
+    "pos": [
+      -251.878,
+      4231.626,
+      118.557
+    ],
+    "ang": [
+      0.0,
+      275.625,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u5feb\u9012\u7bb1_15-15false_BLoot0",
+    "pos": [
+      -1888.56,
+      4232.16,
+      81.72
+    ],
+    "ang": [
+      0.0,
+      286.875,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u53a8\u623f_\u5feb\u9012\u7bb1_67-16false_BLoot0",
+    "pos": [
+      -1702.69,
+      2433.8,
+      81.325
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u666e\u901a\u533a\u57df_\u5feb\u9012\u7bb1_82-68false_BLoot0",
+    "pos": [
+      -2007.0,
+      2984.04,
+      264.96
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u4e8c\u697c\u81ea\u9009\u9910\u5385_\u54c8\u5fb7\u68ee\u8863\u670d_80-79false_BLoot0",
+    "pos": [
+      -573.962,
+      2663.226,
+      332.567
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_9424\u7206\u7834_\u5c0f\u4fdd\u9669\u7bb1_34-95false_BLoot0",
+    "pos": [
+      -1820.52,
+      3440.16,
+      126.36
+    ],
+    "ang": [
+      0.0,
+      357.187,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u4e8c\u697c\u81ea\u9009\u9910\u5385_\u5927\u86c7\u76ae\u53e3\u888b_19-95false_BLoot0",
+    "pos": [
+      -1153.427,
+      2357.973,
+      264.867
+    ],
+    "ang": [
+      0.0,
+      47.812,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u53a8\u623f_\u5feb\u9012\u7bb1_42-20false_BLoot0",
+    "pos": [
+      -1791.428,
+      2090.71,
+      118.394
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_1\u53f7\u533a\u57df_\u5feb\u9012\u7bb1_65-28false_BLoot0",
+    "pos": [
+      -1707.48,
+      1398.24,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u666e\u901a\u533a\u57df_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_15-66false_BLoot0",
+    "pos": [
+      -1887.48,
+      1174.68,
+      83.88
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_76-60false_BLoot0",
+    "pos": [
+      -1669.057,
+      75.226,
+      -76.747
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_34-46false_BLoot0",
+    "pos": [
+      -1820.108,
+      384.619,
+      -129.025
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u624b\u63d0\u7bb1_27-62false_BLoot0",
+    "pos": [
+      -1843.92,
+      1161.36,
+      -102.676
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u53a8\u623f_\u767b\u5c71\u5305_81-79false_BLoot0",
+    "pos": [
+      -2011.32,
+      1941.48,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u4e8c\u697c\u81ea\u9009\u9910\u5385_\u533b\u7597\u5305_14-49false_BLoot0",
+    "pos": [
+      -1170.906,
+      2194.5,
+      299.433
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u7535\u8111_49-92false_BLoot0",
+    "pos": [
+      -1047.24,
+      909.36,
+      -128.88
+    ],
+    "ang": [
+      0.0,
+      272.813,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e94\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_74-55false_BLoot0",
+    "pos": [
+      -1315.44,
+      415.08,
+      85.68
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5927\u86c7\u76ae\u53e3\u888b_41-99false_BLoot0",
+    "pos": [
+      -1434.96,
+      574.56,
+      -89.477
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u897f\u533a\u7901\u77f3\u91ce\u5916_\u666e\u901a\u533a\u57df_\u9e1f\u7a9d_33-88false_BLoot0",
+    "pos": [
+      -5423.04,
+      536.04,
+      1920.264
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u85cf\u533f\u7269_62-54false_BLoot0",
+    "pos": [
+      -3879.72,
+      1130.76,
+      2391.235
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u85cf\u533f\u7269_13-96false_BLoot0",
+    "pos": [
+      -2975.4,
+      203.04,
+      2391.235
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u7262\u623f\u533a_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u9e1f\u7a9d_49-94false_BLoot0",
+    "pos": [
+      -4646.16,
+      1637.28,
+      2420.003
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7262\u623f\u533a_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u5927\u5de5\u5177\u76d2_14-84false_BLoot0",
+    "pos": [
+      -1532.88,
+      1241.64,
+      2402.035
+    ],
+    "ang": [
+      0.0,
+      14.063,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u624b\u63d0\u7bb1_36-36false_BLoot0",
+    "pos": [
+      -1814.4,
+      1428.84,
+      2427.962
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u897f\u4fa7\u5165\u53e3_\u7535\u8111_69-65false_BLoot0",
+    "pos": [
+      -1332.72,
+      1530.36,
+      2429.495
+    ],
+    "ang": [
+      0.0,
+      95.625,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247\u670d\u52a1\u5668\u5ba4_\u670d\u52a1\u5668_28-13false_BLoot0",
+    "pos": [
+      -39.96,
+      -1533.96,
+      -1556.28
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u4e09\u89d2\u868c_87-18false_BLoot0",
+    "pos": [
+      -1628.64,
+      -5837.4,
+      -765.465
+    ],
+    "ang": [
+      0.0,
+      2.009,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u5927\u86c7\u76ae\u53e3\u888b_21-17false_BLoot0",
+    "pos": [
+      -190.44,
+      -5453.64,
+      -1207.979
+    ],
+    "ang": [
+      0.0,
+      334.794,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_5-75false_BLoot0",
+    "pos": [
+      -2645.28,
+      -231.48,
+      -403.2
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_5-17false_BLoot0",
+    "pos": [
+      -2642.76,
+      -2240.64,
+      -403.2
+    ],
+    "ang": [
+      0.0,
+      281.25,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u4e09\u89d2\u868c_27-94false_BLoot0",
+    "pos": [
+      -3646.44,
+      -1244.16,
+      -403.2
+    ],
+    "ang": [
+      0.0,
+      67.89,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u897f\u533a\u7901\u77f3\u91ce\u5916_\u666e\u901a\u533a\u57df_\u9e1f\u7a9d_5-6false_BLoot0",
+    "pos": [
+      -4085.806,
+      -6241.026,
+      -80.041
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u8fde\u63a5\u533a_\u5927\u5de5\u5177\u76d2_17-34false_BLoot0",
+    "pos": [
+      -1880.667,
+      -1820.544,
+      78.682
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u5feb\u9012\u7bb1_10-27false_BLoot0",
+    "pos": [
+      -107.28,
+      -1844.64,
+      -117.502
+    ],
+    "ang": [
+      0.0,
+      351.562,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5feb\u9012\u7bb1_30-23false_BLoot0",
+    "pos": [
+      -1474.92,
+      -2220.84,
+      -95.646
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e09\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_72-83false_BLoot0",
+    "pos": [
+      -964.8,
+      -202.68,
+      85.644
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u56db\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_58-67false_BLoot0",
+    "pos": [
+      -1735.36,
+      -260.064,
+      85.648
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u9ad8\u7ea7\u65c5\u884c\u7bb1_29-12false_BLoot0",
+    "pos": [
+      -1477.08,
+      -819.0,
+      -109.08
+    ],
+    "ang": [
+      0.0,
+      78.75,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u624b\u63d0\u7bb1_62-16false_BLoot0",
+    "pos": [
+      -277.92,
+      -2245.68,
+      -90.72
+    ],
+    "ang": [
+      0.0,
+      191.25,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e09\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_1-28false_BLoot0",
+    "pos": [
+      -1219.14,
+      -40.974,
+      140.182
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_9423\u7206\u7834_\u5c0f\u4fdd\u9669\u7bb1_93-82false_BLoot0",
+    "pos": [
+      -887.4,
+      -928.44,
+      -98.28
+    ],
+    "ang": [
+      0.0,
+      320.625,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_9423\u7206\u7834_\u5c0f\u4fdd\u9669\u7bb1_65-49false_BLoot0",
+    "pos": [
+      -990.0,
+      -1045.44,
+      -113.695
+    ],
+    "ang": [
+      0.0,
+      267.187,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u4f1a\u8bae\u5ba4_\u5c0f\u4fdd\u9669\u7bb1_22-61false_BLoot0",
+    "pos": [
+      -2222.64,
+      -1362.6,
+      -97.227
+    ],
+    "ang": [
+      0.0,
+      16.875,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u9876\u5c42\u529e\u516c\u95f4\u94a5\u5319\u623f_\u7535\u8111_36-80false_BLoot0",
+    "pos": [
+      -1453.68,
+      -574.56,
+      196.553
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u9876\u5c42\u529e\u516c\u95f4\u94a5\u5319\u623f_\u7535\u8111_16-4false_BLoot0",
+    "pos": [
+      -1526.04,
+      -489.24,
+      196.553
+    ],
+    "ang": [
+      0.0,
+      354.375,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u7535\u8111_27-64false_BLoot0",
+    "pos": [
+      -46.44,
+      -1710.72,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      185.625,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u56db\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u7535\u8111_22-24false_BLoot0",
+    "pos": [
+      -1504.44,
+      -54.36,
+      85.648
+    ],
+    "ang": [
+      0.0,
+      329.062,
+      0.0
+    ]
+  },
+  {
+    "id": "clothing",
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c\u4f11\u606f\u5ba42_\u8863\u670d_56-58false_BLoot0",
+    "pos": [
+      -1022.4,
+      -1733.4,
+      -90.72
+    ],
+    "ang": [
+      0.0,
+      126.562,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u62bd\u5c49\u67dc_92-92false_BLoot0",
+    "pos": [
+      -171.72,
+      -1252.44,
+      -115.712
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u4f1a\u8bae\u5ba4_\u62bd\u5c49\u67dc_79-37false_BLoot0",
+    "pos": [
+      -2019.24,
+      -1090.44,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c\u670d\u52a1\u5668\u5ba4_\u62bd\u5c49\u67dc_14-77false_BLoot0",
+    "pos": [
+      -90.36,
+      -585.72,
+      -89.574
+    ],
+    "ang": [
+      0.0,
+      360.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_16-96false_BLoot0",
+    "pos": [
+      -1166.519,
+      -877.195,
+      85.648
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e8c\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_37-35false_BLoot0",
+    "pos": [
+      -1090.8,
+      -1818.0,
+      85.68
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u5927\u86c7\u76ae\u53e3\u888b_48-41false_BLoot0",
+    "pos": [
+      -687.96,
+      -1434.6,
+      -98.802
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4f11\u606f\u533a\u4e8c\u697c_\u5927\u86c7\u76ae\u53e3\u888b_43-6false_BLoot0",
+    "pos": [
+      -1428.12,
+      -1559.88,
+      102.173
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6076\u8da3\u5473\u52a0\u5de5\u5ba4_\u5feb\u9012\u7bb1_55-80false_BLoot0",
+    "pos": [
+      -662.738,
+      -2733.42,
+      -107.423
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6076\u8da3\u5473\u52a0\u5de5\u5ba4_\u5feb\u9012\u7bb1_43-93false_BLoot0",
+    "pos": [
+      -708.906,
+      -2687.235,
+      -138.554
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5feb\u9012\u7bb1_94-67false_BLoot0",
+    "pos": [
+      -163.44,
+      -2782.44,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5feb\u9012\u7bb1_50-0false_BLoot0",
+    "pos": [
+      -1042.56,
+      -2303.64,
+      -91.167
+    ],
+    "ang": [
+      0.0,
+      188.437,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u603b\u88c1\u529e\u516c\u5ba4_\u624b\u63d0\u7bb1_99-84false_BLoot0",
+    "pos": [
+      -147.24,
+      -3081.6,
+      109.574
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u603b\u88c1\u529e\u516c\u5ba4_\u5c0f\u4fdd\u9669\u7bb1_96-63false_BLoot0",
+    "pos": [
+      -157.018,
+      -3515.292,
+      81.204
+    ],
+    "ang": [
+      0.0,
+      272.813,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6346\u7ed1play\u5ba4_\u533b\u7597\u5305_40-85false_BLoot0",
+    "pos": [
+      -358.438,
+      -3074.756,
+      -131.058
+    ],
+    "ang": [
+      0.0,
+      96.875,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u533b\u7597\u5305_14-69false_BLoot0",
+    "pos": [
+      -1533.763,
+      -2413.044,
+      83.762
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u62bd\u5c49\u67dc_63-38false_BLoot0",
+    "pos": [
+      -274.32,
+      -2526.84,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5927\u86c7\u76ae\u53e3\u888b_41-31false_BLoot0",
+    "pos": [
+      -354.24,
+      -2912.04,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5927\u86c7\u76ae\u53e3\u888b_15-99false_BLoot0",
+    "pos": [
+      -1888.92,
+      -2306.52,
+      -117.509
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u7262\u623f\u533a_\u76d1\u63a7\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_52-48false_BLoot0",
+    "pos": [
+      403.48,
+      2911.047,
+      -790.509
+    ],
+    "ang": [
+      0.0,
+      230.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5e95\u90e8\u533a\u57df_\u5927\u5de5\u5177\u76d2_15-6false_BLoot0",
+    "pos": [
+      272.52,
+      237.96,
+      -851.04
+    ],
+    "ang": [
+      0.0,
+      275.625,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u529e\u516c\u5ba4_\u5feb\u9012\u7bb1_34-48false_BLoot0",
+    "pos": [
+      4659.862,
+      31.084,
+      75.174
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5927\u5de5\u5177\u76d2_94-84false_BLoot0",
+    "pos": [
+      3435.84,
+      2318.4,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u666e\u901a\u533a\u57df_\u5feb\u9012\u7bb1_23-14false_BLoot0",
+    "pos": [
+      3539.16,
+      3866.4,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      59.063,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e8c\u697c_\u5feb\u9012\u7bb1_50-37false_BLoot0",
+    "pos": [
+      2556.0,
+      3590.28,
+      72.0
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e8c\u5c42_\u5feb\u9012\u7bb1_3-98false_BLoot0",
+    "pos": [
+      3468.6,
+      2370.24,
+      72.0
+    ],
+    "ang": [
+      0.0,
+      334.687,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_74-16false_BLoot0",
+    "pos": [
+      2282.76,
+      2433.96,
+      72.496
+    ],
+    "ang": [
+      0.0,
+      196.875,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_29-84false_BLoot0",
+    "pos": [
+      3922.92,
+      3761.64,
+      72.36
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_75-6false_BLoot0",
+    "pos": [
+      2647.44,
+      2399.04,
+      263.461
+    ],
+    "ang": [
+      0.0,
+      317.813,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_74-34false_BLoot0",
+    "pos": [
+      3362.76,
+      2859.12,
+      263.047
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e00\u697c_\u9ad8\u7ea7\u65c5\u884c\u7bb1_63-64false_BLoot0",
+    "pos": [
+      4405.32,
+      2607.12,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_40-27false_BLoot0",
+    "pos": [
+      3962.88,
+      3555.0,
+      72.36
+    ],
+    "ang": [
+      0.0,
+      143.437,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_86-42false_BLoot0",
+    "pos": [
+      3405.6,
+      2887.2,
+      278.56
+    ],
+    "ang": [
+      0.0,
+      47.812,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_57-60false_BLoot0",
+    "pos": [
+      2582.28,
+      2594.52,
+      -109.08
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f_\u624b\u63d0\u7bb1_7-38false_BLoot0",
+    "pos": [
+      2403.72,
+      2875.32,
+      272.694
+    ],
+    "ang": [
+      0.0,
+      46.174,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_35-47false_BLoot0",
+    "pos": [
+      3943.08,
+      3628.08,
+      90.129
+    ],
+    "ang": [
+      0.0,
+      64.688,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_24-80false_BLoot0",
+    "pos": [
+      3183.48,
+      4107.24,
+      89.934
+    ],
+    "ang": [
+      0.0,
+      210.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_15-10false_BLoot0",
+    "pos": [
+      2431.8,
+      3854.88,
+      278.378
+    ],
+    "ang": [
+      0.0,
+      30.938,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_10-20false_BLoot0",
+    "pos": [
+      3133.08,
+      3170.88,
+      -101.755
+    ],
+    "ang": [
+      0.0,
+      42.188,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f_\u767b\u5c71\u5305_21-84false_BLoot0",
+    "pos": [
+      2454.12,
+      2679.12,
+      72.72
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_69-60false_BLoot0",
+    "pos": [
+      2624.76,
+      2593.8,
+      -103.906
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_59-80false_BLoot0",
+    "pos": [
+      2588.76,
+      2304.0,
+      279.0
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f_\u767b\u5c71\u5305_82-53false_BLoot0",
+    "pos": [
+      2313.36,
+      2928.6,
+      262.08
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e00\u697c_\u7535\u8111_77-11false_BLoot0",
+    "pos": [
+      3736.08,
+      3497.76,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u533b\u7597\u533a_\u751f\u7269\u6837\u672c\u5ba4\u94a5\u5319\u623f_\u670d\u52a1\u5668_72-56false_BLoot0",
+    "pos": [
+      3718.055,
+      57.66,
+      -169.828
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5927\u5de5\u5177\u76d2_85-66false_BLoot0",
+    "pos": [
+      3764.88,
+      1173.96,
+      72.088
+    ],
+    "ang": [
+      0.0,
+      275.625,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e00\u697c_\u5feb\u9012\u7bb1_65-32false_BLoot0",
+    "pos": [
+      3691.44,
+      1773.36,
+      -118.7
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_D\u533a\u4e00\u697c_\u5feb\u9012\u7bb1_50-39false_BLoot0",
+    "pos": [
+      4358.88,
+      1439.64,
+      -101.52
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e8c\u5c42_\u5feb\u9012\u7bb1_39-21false_BLoot0",
+    "pos": [
+      2518.56,
+      651.6,
+      72.138
+    ],
+    "ang": [
+      0.0,
+      75.937,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e09\u697c_\u5feb\u9012\u7bb1_83-55false_BLoot0",
+    "pos": [
+      3394.8,
+      1856.16,
+      278.766
+    ],
+    "ang": [
+      0.0,
+      177.188,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e09\u697c_\u5feb\u9012\u7bb1_76-56false_BLoot0",
+    "pos": [
+      2651.04,
+      780.48,
+      264.111
+    ],
+    "ang": [
+      0.0,
+      267.188,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e00\u5c42_\u5feb\u9012\u7bb1_15-38false_BLoot0",
+    "pos": [
+      3511.8,
+      714.6,
+      -118.7
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e00\u5c42_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_84-99false_BLoot0",
+    "pos": [
+      3399.84,
+      1654.92,
+      -103.186
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_90-4false_BLoot0",
+    "pos": [
+      3423.24,
+      952.2,
+      263.52
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_70-7false_BLoot0",
+    "pos": [
+      3708.72,
+      1682.28,
+      262.8
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_55-38false_BLoot0",
+    "pos": [
+      4376.88,
+      714.6,
+      -118.7
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_50-74false_BLoot0",
+    "pos": [
+      3638.16,
+      1923.12,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_78-85false_BLoot0",
+    "pos": [
+      3737.16,
+      1964.16,
+      -101.372
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_49-16false_BLoot0",
+    "pos": [
+      4355.28,
+      636.12,
+      -101.52
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_79-33false_BLoot0",
+    "pos": [
+      3740.76,
+      695.88,
+      87.768
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_1-93false_BLoot0",
+    "pos": [
+      3459.96,
+      1991.52,
+      72.025
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_87-5false_BLoot0",
+    "pos": [
+      3412.08,
+      1675.8,
+      262.811
+    ],
+    "ang": [
+      0.0,
+      213.75,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_78-58false_BLoot0",
+    "pos": [
+      3737.88,
+      785.16,
+      278.56
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_\u5178\u72f1\u957f\u5408\u540c-\u5178\u72f1\u957f\u623f_\u5c0f\u4fdd\u9669\u7bb1_67-9false_BLoot0",
+    "pos": [
+      2618.28,
+      968.4,
+      -101.349
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_\u5178\u72f1\u957f\u5408\u540c-\u5178\u72f1\u957f\u623f_\u5c0f\u4fdd\u9669\u7bb1_43-86false_BLoot0",
+    "pos": [
+      2602.44,
+      885.6,
+      -118.7
+    ],
+    "ang": [
+      0.0,
+      188.438,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_\u5178\u72f1\u957f\u5408\u540c-\u5178\u72f1\u957f\u623f_\u5c0f\u4fdd\u9669\u7bb1_39-11false_BLoot0",
+    "pos": [
+      2512.44,
+      927.0,
+      -118.7
+    ],
+    "ang": [
+      0.0,
+      92.812,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_79-21false_BLoot0",
+    "pos": [
+      4461.84,
+      1733.76,
+      72.025
+    ],
+    "ang": [
+      0.0,
+      278.437,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_4-48false_BLoot0",
+    "pos": [
+      3470.4,
+      1829.88,
+      89.451
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_86-64false_BLoot0",
+    "pos": [
+      3405.6,
+      2249.28,
+      -101.52
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_85-82false_BLoot0",
+    "pos": [
+      3404.16,
+      872.64,
+      280.869
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_77-30false_BLoot0",
+    "pos": [
+      3735.36,
+      1765.08,
+      277.605
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_56-17false_BLoot0",
+    "pos": [
+      4379.04,
+      1717.2,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7262\u623f\u533a_C\u533a\u72f1\u8b66\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_90-60false_BLoot0",
+    "pos": [
+      2342.16,
+      1874.52,
+      263.023
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u72f1\u8b66\u76d1\u63a7\u5ba4_\u62bd\u5c49\u67dc_81-97false_BLoot0",
+    "pos": [
+      3747.96,
+      1287.36,
+      263.059
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "name": "BP_Interactor_SingleItemContainer_WeaponBox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u6b66\u5668\u5e93_\u9ed1\u8272\u6f6e\u6c50\u6b66\u5668\u7bb1_93-16false_BLoot0",
+    "pos": [
+      4512.6,
+      276.48,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a\u4e09\u697c_\u5927\u86c7\u76ae\u53e3\u888b_86-27false_BLoot0",
+    "pos": [
+      3407.04,
+      673.2,
+      280.8
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_A\u533a1\u5c42_\u5927\u86c7\u76ae\u53e3\u888b_67-53false_BLoot0",
+    "pos": [
+      2619.0,
+      769.68,
+      -103.186
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "name": "BP_Interactor_SingleItemContainer_WeaponBox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u6b66\u5668\u5e93_\u9ed1\u8272\u6f6e\u6c50\u6b66\u5668\u7bb1_93-16false_BLoot0",
+    "pos": [
+      4512.6,
+      276.48,
+      87.84
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u6c34\u4f4d\u63a7\u5236\u5ba4\u94a5\u5319\u623f_\u5927\u5de5\u5177\u76d2_49-9false_BLoot0",
+    "pos": [
+      1114.92,
+      6011.28,
+      141.12
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u624b\u63d0\u7bb1_2-31false_BLoot0",
+    "pos": [
+      8865.0,
+      5367.6,
+      -53.03
+    ],
+    "ang": [
+      0.0,
+      119.536,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u9ad8\u7ea7\u65c5\u884c\u7bb1_45-46false_BLoot0",
+    "pos": [
+      7941.24,
+      4343.04,
+      73.64
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_65-27false_BLoot0",
+    "pos": [
+      8012.16,
+      3913.92,
+      222.84
+    ],
+    "ang": [
+      0.0,
+      244.687,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u6316\u6398\u533a_\u666e\u901a\u533a\u57df_\u5927\u5de5\u5177\u76d2_48-13false_BLoot0",
+    "pos": [
+      4710.24,
+      4945.68,
+      -176.699
+    ],
+    "ang": [
+      0.0,
+      326.25,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6316\u6398\u533a\u5165\u53e3_\u9e1f\u7a9d_54-93false_BLoot0",
+    "pos": [
+      6531.12,
+      4871.88,
+      497.139
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7262\u623f\u533a_\u7262\u623f\u533a\u5178\u72f1\u957f\u94a5\u5319\u623f_\u5de5\u5177\u67dc_58-71false_BLoot0",
+    "pos": [
+      2226.96,
+      2992.32,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7262\u623f\u533a_\u7262\u623f\u533a\u5178\u72f1\u957f\u94a5\u5319\u623f_\u5927\u5de5\u5177\u76d2_53-94false_BLoot0",
+    "pos": [
+      2207.52,
+      3077.28,
+      -103.186
+    ],
+    "ang": [
+      0.0,
+      42.188,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_C\u533a\u4e00\u697c_\u9ad8\u7ea7\u65c5\u884c\u7bb1_63-44false_BLoot0",
+    "pos": [
+      2244.6,
+      2536.92,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      36.563,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u624b\u63d0\u7bb1_48-92false_BLoot0",
+    "pos": [
+      2190.497,
+      2707.22,
+      -109.08
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_26-96false_BLoot0",
+    "pos": [
+      2109.6,
+      2724.48,
+      89.957
+    ],
+    "ang": [
+      0.0,
+      28.125,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_67-46false_BLoot0",
+    "pos": [
+      2259.0,
+      2904.84,
+      72.72
+    ],
+    "ang": [
+      0.0,
+      233.438,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_48-69false_BLoot0",
+    "pos": [
+      2189.52,
+      2626.92,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u529e\u516c\u5ba42_\u62bd\u5c49\u67dc_10-88false_BLoot0",
+    "pos": [
+      1693.8,
+      3774.6,
+      91.8
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u7262\u623f\u548c\u7f6a\u72af\u6d3b\u52a8\u533a\u8fde\u63a5_\u5927\u86c7\u76ae\u53e3\u888b_83-76false_BLoot0",
+    "pos": [
+      515.52,
+      4450.32,
+      83.065
+    ],
+    "ang": [
+      0.0,
+      317.812,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_C\u533a\u72f1\u8b66\u529e\u516c\u5ba4_\u5feb\u9012\u7bb1_77-59false_BLoot0",
+    "pos": [
+      1935.36,
+      1870.56,
+      263.023
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u5feb\u9012\u7bb1_23-87false_BLoot0",
+    "pos": [
+      1378.787,
+      529.823,
+      -101.519
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u624b\u63d0\u7bb1_80-59false_BLoot0",
+    "pos": [
+      1945.392,
+      788.546,
+      -69.944
+    ],
+    "ang": [
+      0.0,
+      329.092,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u666e\u901a\u533a\u57df_\u5927\u86c7\u76ae\u53e3\u888b_24-9false_BLoot0",
+    "pos": [
+      1383.12,
+      610.92,
+      88.2
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u5927\u86c7\u76ae\u53e3\u888b_48-1false_BLoot0",
+    "pos": [
+      1468.746,
+      221.76,
+      -69.787
+    ],
+    "ang": [
+      0.0,
+      43.149,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6316\u6398\u533a\u5165\u53e3_\u9e1f\u7a9d_89-19false_BLoot0",
+    "pos": [
+      5939.64,
+      4246.2,
+      1025.381
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u4e1c\u4fa7\u5165\u53e3_\u85cf\u533f\u7269_71-49false_BLoot0",
+    "pos": [
+      3353.4,
+      393.12,
+      2390.924
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u4e1c\u4fa7\u5165\u53e3_\u85cf\u533f\u7269_36-26false_BLoot0",
+    "pos": [
+      2505.6,
+      1032.84,
+      2390.924
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u5730\u9762\u4e1c\u4fa7\u5165\u53e3_\u9ad8\u7ea7\u65c5\u884c\u7bb1_46-70false_BLoot0",
+    "pos": [
+      1463.76,
+      1191.24,
+      2411.64
+    ],
+    "ang": [
+      0.0,
+      222.188,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u5730\u9762\u4e1c\u4fa7\u5165\u53e3_\u5927\u86c7\u76ae\u53e3\u888b_60-61false_BLoot0",
+    "pos": [
+      1872.0,
+      1517.4,
+      2422.032
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5927\u5de5\u5177\u76d2_21-77false_BLoot0",
+    "pos": [
+      294.079,
+      -943.734,
+      -1510.164
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u4e2d\u5c42\u6c34\u57df_\u4e09\u89d2\u868c_66-16false_BLoot0",
+    "pos": [
+      480.6,
+      -5290.2,
+      -1357.817
+    ],
+    "ang": [
+      0.0,
+      146.25,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u4e09\u89d2\u868c_91-72false_BLoot0",
+    "pos": [
+      2703.96,
+      -3841.56,
+      -361.207
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u4e09\u89d2\u868c_19-44false_BLoot0",
+    "pos": [
+      2445.12,
+      -5384.16,
+      -227.715
+    ],
+    "ang": [
+      0.0,
+      216.562,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u767b\u5c71\u5305_48-97false_BLoot0",
+    "pos": [
+      3269.52,
+      -7714.08,
+      -271.952
+    ],
+    "ang": [
+      0.0,
+      317.812,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u4e09\u89d2\u868c_59-48false_BLoot0",
+    "pos": [
+      1509.48,
+      -4288.32,
+      -910.44
+    ],
+    "ang": [
+      0.0,
+      351.585,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u5927\u86c7\u76ae\u53e3\u888b_16-89false_BLoot0",
+    "pos": [
+      634.32,
+      -4502.16,
+      -498.524
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u5c0f\u4fdd\u9669\u7bb1_54-48false_BLoot0",
+    "pos": [
+      8690.4,
+      -329.04,
+      -1050.346
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_38-6false_BLoot0",
+    "pos": [
+      8996.04,
+      -1559.16,
+      -777.815
+    ],
+    "ang": [
+      0.0,
+      67.5,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u4e2d\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_87-10false_BLoot0",
+    "pos": [
+      8450.28,
+      -6587.64,
+      -691.92
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6f5c\u8247\u4fdd\u9669\u533a_\u5c0f\u4fdd\u9669\u7bb1_45-1false_BLoot0",
+    "pos": [
+      6858.689,
+      -7337.831,
+      -572.797
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_30-39false_BLoot0",
+    "pos": [
+      7526.38,
+      -7921.094,
+      -237.22
+    ],
+    "ang": [
+      0.0,
+      10.243,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u4e2d\u5c42\u6c34\u57df_\u5c0f\u4fdd\u9669\u7bb1_97-19false_BLoot0",
+    "pos": [
+      925.56,
+      -5474.88,
+      -1238.04
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u767b\u5c71\u5305_97-23false_BLoot0",
+    "pos": [
+      1287.72,
+      -4740.12,
+      -1067.617
+    ],
+    "ang": [
+      0.0,
+      281.588,
+      0.0
+    ]
+  },
+  {
+    "id": "tactical_supply_box",
+    "bp": "BP_Interactor_SingleItemContainer_Deltashell_C",
+    "name": "BP_Interactor_SingleItemContainer_Deltashell_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6d45\u5c42\u6c34\u4e0b_\u4e09\u89d2\u868c_38-78false_BLoot0",
+    "pos": [
+      6113.88,
+      -8141.76,
+      167.04
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u76d1\u72f1\u5ba1\u8baf\u5ba4\u94a5\u5319\u623f_\u670d\u52a1\u5668_95-99false_BLoot0",
+    "pos": [
+      4159.148,
+      -1227.28,
+      75.171
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u529e\u516c\u5ba4_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_86-43false_BLoot0",
+    "pos": [
+      4125.479,
+      -1789.215,
+      75.172
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u529e\u516c\u5ba4_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_81-18false_BLoot0",
+    "pos": [
+      3387.465,
+      -1157.645,
+      75.164
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u673a\u623f_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_28-17false_BLoot0",
+    "pos": [
+      2840.105,
+      -802.566,
+      -77.92
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u624b\u63d0\u7bb1_31-77false_BLoot0",
+    "pos": [
+      4289.618,
+      -946.963,
+      -105.519
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_26-92false_BLoot0",
+    "pos": [
+      3910.275,
+      -1612.038,
+      -55.698
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u533b\u7597\u533a_\u751f\u7269\u6837\u672c\u5ba4\u94a5\u5319\u623f_\u54c8\u5fb7\u68ee\u8863\u670d_24-49false_BLoot0",
+    "pos": [
+      3542.692,
+      -686.932,
+      -108.179
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7\u529e\u516c\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_79-16false_BLoot0",
+    "pos": [
+      2303.516,
+      -1163.253,
+      265.974
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u5927\u75c5\u623f_\u54c8\u5fb7\u68ee\u8863\u670d_99-5false_BLoot0",
+    "pos": [
+      2375.64,
+      -1563.84,
+      -58.68
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u529e\u516c\u5ba4_\u8863\u670d_67-29false_BLoot0",
+    "pos": [
+      4057.279,
+      -1476.685,
+      116.819
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u7981\u95ed\u533a\u5178\u72f1\u957f\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_92-57false_BLoot0",
+    "pos": [
+      3427.2,
+      -658.8,
+      75.6
+    ],
+    "ang": [
+      0.0,
+      30.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u7981\u95ed\u533a\u5178\u72f1\u957f\u94a5\u5319\u623f_\u767b\u5c71\u5305_10-57false_BLoot0",
+    "pos": [
+      3492.0,
+      -658.8,
+      75.6
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u533b\u7597\u5305_83-24false_BLoot0",
+    "pos": [
+      3755.715,
+      -1135.446,
+      -77.906
+    ],
+    "ang": [
+      0.0,
+      281.25,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u533b\u7597\u5305_78-39false_BLoot0",
+    "pos": [
+      3739.476,
+      -1440.346,
+      -77.906
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u5305_37-67false_BLoot0",
+    "pos": [
+      2512.44,
+      -2061.36,
+      -118.165
+    ],
+    "ang": [
+      0.0,
+      47.812,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_28-34false_BLoot0",
+    "pos": [
+      3559.32,
+      -1820.88,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_76-1false_BLoot0",
+    "pos": [
+      4449.96,
+      -139.68,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u5927\u75c5\u623f_\u62bd\u5c49\u67dc_18-96false_BLoot0",
+    "pos": [
+      2800.835,
+      -1597.877,
+      -118.359
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_8-9false_BLoot0",
+    "pos": [
+      3847.68,
+      -1191.24,
+      75.168
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u5927\u75c5\u623f_\u4e2a\u4eba\u50a8\u7269\u67dc_88-56false_BLoot0",
+    "pos": [
+      2335.68,
+      -1381.68,
+      -118.18
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u5927\u86c7\u76ae\u53e3\u888b_89-3false_BLoot0",
+    "pos": [
+      3778.296,
+      -1932.619,
+      75.17
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u5927\u86c7\u76ae\u53e3\u888b_52-34false_BLoot0",
+    "pos": [
+      3283.549,
+      -1098.345,
+      -115.061
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u5927\u86c7\u76ae\u53e3\u888b_42-82false_BLoot0",
+    "pos": [
+      3247.958,
+      -925.483,
+      -115.598
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u9ad8\u7ea7\u624b\u672f\u5ba4_\u5927\u86c7\u76ae\u53e3\u888b_4-10false_BLoot0",
+    "pos": [
+      3470.962,
+      -1186.961,
+      -115.599
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c_\u5927\u86c7\u76ae\u53e3\u888b_65-47false_BLoot0",
+    "pos": [
+      2610.0,
+      -1414.08,
+      82.093
+    ],
+    "ang": [
+      0.0,
+      216.562,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u670d\u52a1\u5668\u5ba4_\u670d\u52a1\u5668_12-75false_BLoot0",
+    "pos": [
+      3861.885,
+      -2753.297,
+      75.17
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u4e00\u697c_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_88-71false_BLoot0",
+    "pos": [
+      3415.964,
+      -2406.925,
+      -117.514
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u670d\u52a1\u5668\u5ba4_\u5c0f\u4fdd\u9669\u7bb1_51-83false_BLoot0",
+    "pos": [
+      3639.596,
+      -2721.935,
+      74.768
+    ],
+    "ang": [
+      0.0,
+      101.25,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u6863\u6848\u5ba4_\u62bd\u5c49\u67dc_89-7false_BLoot0",
+    "pos": [
+      4137.84,
+      -2998.08,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u4e1c\u533a\u7901\u77f3\u91ce\u5916_\u666e\u901a\u533a\u57df_\u9e1f\u7a9d_20-23false_BLoot0",
+    "pos": [
+      3890.52,
+      -5457.96,
+      313.643
+    ],
+    "ang": [
+      0.0,
+      0.284,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u5927\u5de5\u5177\u76d2_78-45false_BLoot0",
+    "pos": [
+      1940.04,
+      -1420.56,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u5feb\u9012\u7bb1_98-97false_BLoot0",
+    "pos": [
+      2009.16,
+      -1233.36,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_96-6false_BLoot0",
+    "pos": [
+      1641.495,
+      -119.853,
+      -119.006
+    ],
+    "ang": [
+      0.0,
+      30.937,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_35-89false_BLoot0",
+    "pos": [
+      1784.527,
+      -1263.586,
+      115.635
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_26-80false_BLoot0",
+    "pos": [
+      2112.142,
+      -1654.533,
+      130.954
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u8b66\u536b\u5ba4_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_52-41false_BLoot0",
+    "pos": [
+      1846.08,
+      -713.88,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u70b9\u6ef4\u75c5\u623f2_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_27-76false_BLoot0",
+    "pos": [
+      1753.557,
+      -1309.704,
+      -79.201
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u9ad8\u7ea7\u65c5\u884c\u7bb1_85-16false_BLoot0",
+    "pos": [
+      1243.44,
+      -84.24,
+      -119.393
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u95ee\u8bca\u53f0_\u54c8\u5fb7\u68ee\u8863\u670d_30-24false_BLoot0",
+    "pos": [
+      1767.24,
+      -1855.8,
+      -66.96
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e00\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u8863\u670d_99-77false_BLoot0",
+    "pos": [
+      1295.595,
+      -226.52,
+      -86.779
+    ],
+    "ang": [
+      0.0,
+      180.103,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c_\u8863\u670d_64-87false_BLoot0",
+    "pos": [
+      2247.172,
+      -548.028,
+      127.836
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u5c0f\u4fdd\u9669\u7bb1_43-94false_BLoot0",
+    "pos": [
+      1813.68,
+      -165.6,
+      88.56
+    ],
+    "ang": [
+      0.0,
+      171.562,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5408\u540c_\u5178\u72f1\u957f\u5408\u540c-\u6e21\u9e26\u5956\u52b1\u623f_\u5c0f\u4fdd\u9669\u7bb1_4-80false_BLoot0",
+    "pos": [
+      952.2,
+      -934.2,
+      -85.398
+    ],
+    "ang": [
+      0.0,
+      275.625,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u533b\u7597\u533a_\u76d1\u72f1\u4f53\u68c0\u5ba4\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_27-2false_BLoot0",
+    "pos": [
+      1394.28,
+      -1934.28,
+      -118.535
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7262\u623f\u533a_\u4e8c\u7ea7\u6743\u9650\u5361\u96c6\u5408_\u767b\u5c71\u5305_69-89false_BLoot0",
+    "pos": [
+      1906.2,
+      -181.08,
+      85.32
+    ],
+    "ang": [
+      0.0,
+      87.188,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u70b9\u6ef4\u75c5\u623f_\u533b\u7597\u5305_46-9false_BLoot0",
+    "pos": [
+      1463.04,
+      -1190.52,
+      -118.609
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7\u529e\u516c\u5ba4_\u7535\u8111_55-44false_BLoot0",
+    "pos": [
+      1856.936,
+      -1425.03,
+      220.064
+    ],
+    "ang": [
+      0.0,
+      264.375,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7_\u7535\u8111_55-74false_BLoot0",
+    "pos": [
+      1855.44,
+      -1674.72,
+      99.0
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u7535\u8111_25-67false_BLoot0",
+    "pos": [
+      308.88,
+      -1342.08,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      185.625,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e8c\u697c\u4e2d\u63a7\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_92-43false_BLoot0",
+    "pos": [
+      1987.607,
+      -1427.784,
+      220.064
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u95ee\u8bca\u53f0_\u62bd\u5c49\u67dc_5-55false_BLoot0",
+    "pos": [
+      2034.36,
+      -1745.64,
+      -118.08
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c\u70b9\u6ef4\u75c5\u623f_\u62bd\u5c49\u67dc_21-83false_BLoot0",
+    "pos": [
+      1373.622,
+      -1284.377,
+      -118.541
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7262\u623f\u533a_B\u533a\u6d3b\u52a8\u533a_\u5927\u86c7\u76ae\u53e3\u888b_85-86false_BLoot0",
+    "pos": [
+      1242.941,
+      -191.297,
+      72.388
+    ],
+    "ang": [
+      0.0,
+      123.622,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u4f1a\u8bae\u5ba4_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_83-62false_BLoot0",
+    "pos": [
+      875.105,
+      -3518.318,
+      118.049
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_65-69false_BLoot0",
+    "pos": [
+      450.684,
+      -2772.624,
+      82.245
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "office_box",
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_11-97false_BLoot0",
+    "pos": [
+      977.556,
+      -2672.366,
+      82.718
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u9ad8\u7ea7\u65c5\u884c\u7bb1_15-31false_BLoot0",
+    "pos": [
+      991.52,
+      -2912.313,
+      82.719
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u624b\u63d0\u7bb1_60-33false_BLoot0",
+    "pos": [
+      434.88,
+      -2541.96,
+      93.6
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u79d8\u4e66\u529e\u516c\u5ba4_\u8863\u670d_30-39false_BLoot0",
+    "pos": [
+      324.73,
+      -2520.885,
+      122.795
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u79d8\u4e66\u529e\u516c\u5ba4_\u8863\u670d_23-39false_BLoot0",
+    "pos": [
+      298.765,
+      -2520.885,
+      122.795
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u533b\u7597\u533a_\u6ed1\u7d22\u5165\u53e3_\u533b\u7597\u5305_80-77false_BLoot0",
+    "pos": [
+      1944.36,
+      -2746.44,
+      81.996
+    ],
+    "ang": [
+      0.0,
+      322.812,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u5305_95-84false_BLoot0",
+    "pos": [
+      1641.336,
+      -2361.308,
+      -118.533
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u79d8\u4e66\u529e\u516c\u5ba4_\u7535\u8111_50-83false_BLoot0",
+    "pos": [
+      38.88,
+      -2722.68,
+      82.44
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u4f1a\u8bae\u5ba4_\u62bd\u5c49\u67dc_37-1false_BLoot0",
+    "pos": [
+      1069.898,
+      -3379.001,
+      81.678
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5178\u72f1\u957f\u533a\u5468\u8fb9_\u5927\u86c7\u76ae\u53e3\u888b_29-47false_BLoot0",
+    "pos": [
+      1043.662,
+      -2854.778,
+      82.718
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6df1\u5c42\u6c34\u4e0b_\u9ad8\u7ea7\u50a8\u7269\u7bb1_12-39false_BLoot2",
+    "pos": [
+      7100.28,
+      1077.48,
+      -1133.009
+    ],
+    "ang": [
+      0.0,
+      118.125,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u6c34\u5e95_\u9ad8\u7ea7\u50a8\u7269\u7bb1_7-11false_BLoot2",
+    "pos": [
+      963.547,
+      5656.428,
+      -452.73
+    ],
+    "ang": [
+      0.0,
+      14.898,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u7262\u623f\u533a_\u7262\u623f\u548c\u7f6a\u72af\u6d3b\u52a8\u533a\u8fde\u63a5_\u5927\u6b66\u5668\u7bb1_91-2false_BLoot2",
+    "pos": [
+      905.4,
+      3824.28,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5408\u540c_9421\u7206\u7834_\u9ad8\u7ea7\u50a8\u7269\u7bb1_66-65false_BLoot2",
+    "pos": [
+      2255.76,
+      451.08,
+      73.8
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u5de5\u5177\u67dc_27-97false_BLoot2",
+    "pos": [
+      1393.88,
+      -513.634,
+      -1776.101
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u9ad8\u7ea7\u50a8\u7269\u7bb1_69-68false_BLoot2",
+    "pos": [
+      1547.28,
+      -618.48,
+      -2343.6
+    ],
+    "ang": [
+      0.0,
+      317.675,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5916\u6d77\u533a\u57df_\u6f5c\u8247\u4fdd\u9669\u533a_\u9ad8\u7ea7\u50a8\u7269\u7bb1_23-10false_BLoot2",
+    "pos": [
+      6780.929,
+      -7666.151,
+      -641.917
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u9ad8\u7ea7\u50a8\u7269\u7bb1_34-40false_BLoot2",
+    "pos": [
+      -1820.52,
+      2522.52,
+      -467.466
+    ],
+    "ang": [
+      0.0,
+      230.625,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u9ad8\u7ea7\u50a8\u7269\u7bb1_10-70false_BLoot2",
+    "pos": [
+      -106.2,
+      5508.36,
+      88.28
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "wilderness_crate",
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u76d1\u72f1_\u5ba4\u5185\u5de5\u4e1a\u6cb3\u9053_\u666e\u901a\u533a\u57df_\u91ce\u5916\u6218\u5907\u7bb1_32-41false_BLoot2",
+    "pos": [
+      -3986.42,
+      2164.957,
+      2.212
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_2_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802\u4e8c\u697c_\u5de5\u5177\u67dc_76-40false_BLoot2",
+    "pos": [
+      -2028.686,
+      3962.14,
+      265.587
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5408\u540c_9424\u7206\u7834_\u9ad8\u7ea7\u50a8\u7269\u7bb1_21-2false_BLoot2",
+    "pos": [
+      -1866.24,
+      3464.28,
+      82.08
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247_\u9ad8\u7ea7\u50a8\u7269\u7bb1_73-20false_BLoot2",
+    "pos": [
+      -1319.76,
+      -71.64,
+      -1786.893
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u9ad8\u7ea7\u50a8\u7269\u7bb1_8-0false_BLoot2",
+    "pos": [
+      -1552.68,
+      -6624.0,
+      -419.76
+    ],
+    "ang": [
+      0.0,
+      169.079,
+      0.0
+    ]
+  },
+  {
+    "id": "tool_cabinet_b",
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u8d27\u67b6\u533a_\u5de5\u5177\u67dc_90-45false_BLoot2",
+    "pos": [
+      -3779.64,
+      -1418.76,
+      121.047
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "large_weapon_crate",
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u5927\u6b66\u5668\u7bb1_93-57false_BLoot2",
+    "pos": [
+      -887.4,
+      -298.08,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "ammo_crate",
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u666e\u901a\u533a\u57df_\u5f39\u836f\u7bb1_41-79false_BLoot2",
+    "pos": [
+      -2514.24,
+      -218.88,
+      -88.97
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u4e09\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f2_\u767b\u5c71\u5305_3-22false_BLoot0",
+    "pos": [
+      229.32,
+      2458.08,
+      -1321.56
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u4e09\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f_\u9ad8\u7ea7\u50a8\u7269\u7bb1_46-19false_BLoot0",
+    "pos": [
+      743.76,
+      645.48,
+      -1086.84
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u533b\u7597\u533a_\u751f\u7269\u6837\u672c\u5ba4\u94a5\u5319\u623f_\u670d\u52a1\u5668_37-56false_BLoot0",
+    "pos": [
+      3589.709,
+      57.622,
+      -169.828
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u666e\u901a\u533a\u57df_\u7535\u8111_1-11false_BLoot2",
+    "pos": [
+      3459.96,
+      1338.84,
+      -118.8
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u6c34\u5de5\u4e1a\u533a_\u666e\u901a\u533a\u57df_\u9ad8\u7ea7\u50a8\u7269\u7bb1_52-28false_BLoot0",
+    "pos": [
+      406.44,
+      5719.32,
+      87.12
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u72f1\u8b66\u529e\u516c\u5ba42_\u7535\u8111_92-53false_BLoot2",
+    "pos": [
+      1627.92,
+      3646.8,
+      92.16
+    ],
+    "ang": [
+      0.0,
+      165.937,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u4e2d\u592e\u6df1\u5c42\u76d1\u72f1_\u6f5c\u8247\u670d\u52a1\u5668\u5ba4_\u5927\u5de5\u5177\u76d2_12-6false_BLoot2",
+    "pos": [
+      260.28,
+      -1561.32,
+      -1556.182
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u4e00\u697c_\u9ad8\u7ea7\u65c5\u884c\u7bb1_51-47false_BLoot2",
+    "pos": [
+      3281.76,
+      -1772.28,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u5ba1\u8baf\u533a\u529e\u516c\u5ba4_\u624b\u63d0\u7bb1_37-7false_BLoot2",
+    "pos": [
+      3951.799,
+      -1916.608,
+      84.892
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u4e09\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f4_\u767b\u5c71\u5305_53-65false_BLoot0",
+    "pos": [
+      4009.32,
+      -986.76,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      210.938,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u4e09\u7ea7\u6743\u9650\u5361\u94a5\u5319\u623f3_\u767b\u5c71\u5305_14-97false_BLoot0",
+    "pos": [
+      3506.4,
+      -514.08,
+      75.24
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u76d1\u72f1\u5ba1\u8baf\u5ba4\u94a5\u5319\u623f_\u7535\u8111_29-99false_BLoot0",
+    "pos": [
+      3920.4,
+      -1224.36,
+      75.169
+    ],
+    "ang": [
+      0.0,
+      104.062,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7981\u95ed\u5ba4_\u76d1\u72f1\u5ba1\u8baf\u5ba4\u94a5\u5319\u623f_\u7535\u8111_28-91false_BLoot0",
+    "pos": [
+      3918.195,
+      -1256.288,
+      108.11
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "lab_coat",
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u76d1\u72f1_\u751f\u7269\u5b9e\u9a8c\u533a_\u4e00\u697c\u66f4\u8863\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_38-51false_BLoot2",
+    "pos": [
+      3956.04,
+      -2478.96,
+      -63.72
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c\u670d\u52a1\u5668\u5ba4_\u670d\u52a1\u5668_27-46false_BLoot2",
+    "pos": [
+      315.532,
+      -336.553,
+      -89.576
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "med_supply_pile",
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u7269\u8d44\u5806_2-91false_BLoot2",
+    "pos": [
+      1664.849,
+      -1615.993,
+      -118.44
+    ],
+    "ang": [
+      0.0,
+      360.0,
+      0.0
+    ]
+  },
+  {
+    "id": "medical_kit",
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u533b\u7597\u5305_53-51false_BLoot2",
+    "pos": [
+      1848.6,
+      -1398.96,
+      -89.242
+    ],
+    "ang": [
+      0.0,
+      45.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u5927\u5385_\u7535\u8111_91-21false_BLoot2",
+    "pos": [
+      183.96,
+      -1867.32,
+      -117.36
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5de5\u4f5c\u95f4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_47-41false_BLoot2",
+    "pos": [
+      385.448,
+      -3594.082,
+      -142.336
+    ],
+    "ang": [
+      0.0,
+      222.188,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u4f1a\u8bae\u5ba4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_12-40false_BLoot2",
+    "pos": [
+      621.555,
+      -3598.13,
+      81.678
+    ],
+    "ang": [
+      0.0,
+      115.312,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u533b\u7597\u533a_\u4e00\u697c_\u624b\u63d0\u7bb1_9-49false_BLoot2",
+    "pos": [
+      1690.56,
+      -2847.24,
+      -92.153
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u4f1a\u8bae\u5ba4_\u624b\u63d0\u7bb1_81-39false_BLoot2",
+    "pos": [
+      869.202,
+      -3241.675,
+      118.049
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7262\u623f\u533a_\u505c\u5c38\u95f4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_39-31false_BLoot2",
+    "pos": [
+      -1802.16,
+      2490.84,
+      -366.12
+    ],
+    "ang": [
+      0.0,
+      219.375,
+      0.0
+    ]
+  },
+  {
+    "id": "server_rack",
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u64cd\u63a7\u5ba4_\u670d\u52a1\u5668_8-0false_BLoot2",
+    "pos": [
+      -2633.694,
+      218.815,
+      119.659
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u9605\u89c8\u5ba4_\u62bd\u5c49\u67dc_72-96false_BLoot2",
+    "pos": [
+      -3122.28,
+      1281.96,
+      179.64
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u9ad8\u7ea7\u65c5\u884c\u7bb1_53-32false_BLoot2",
+    "pos": [
+      -2111.296,
+      5012.016,
+      79.148
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u5927\u5de5\u5177\u76d2_3-18false_BLoot2",
+    "pos": [
+      -851.4,
+      3881.88,
+      132.952
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "paper_box",
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u957f\u5eca_\u5feb\u9012\u7bb1_11-66false_BLoot2",
+    "pos": [
+      -1542.24,
+      3695.76,
+      81.303
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u4e8c\u697c\u81ea\u9009\u9910\u5385_\u9ad8\u7ea7\u65c5\u884c\u7bb1_38-52false_BLoot2",
+    "pos": [
+      -751.808,
+      2568.571,
+      264.866
+    ],
+    "ang": [
+      0.0,
+      225.0,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u6fa1\u5802_\u9ad8\u7ea7\u65c5\u884c\u7bb1_20-29false_BLoot2",
+    "pos": [
+      -792.0,
+      4283.28,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u76d1\u63a7\u5ba4_\u767b\u5c71\u5305_65-60false_BLoot0",
+    "pos": [
+      -988.56,
+      3314.52,
+      264.96
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "flight_case",
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u76d1\u72f1_\u7f6a\u72af\u6d3b\u52a8\u533a_\u98df\u5802\u6d17\u7897\u95f4\u94a5\u5319\u623f_\u9ad8\u7ea7\u50a8\u7269\u7bb1_53-95false_BLoot0",
+    "pos": [
+      -312.84,
+      2718.0,
+      81.36
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c_\u624b\u63d0\u7bb1_17-16false_BLoot2",
+    "pos": [
+      -1881.595,
+      635.905,
+      -112.069
+    ],
+    "ang": [
+      0.0,
+      348.75,
+      0.0
+    ]
+  },
+  {
+    "id": "luxury_suitcase",
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u76d1\u72f1_\u5408\u540c_9423\u7206\u7834_\u9ad8\u7ea7\u65c5\u884c\u7bb1_34-61false_BLoot2",
+    "pos": [
+      -1100.88,
+      -1002.6,
+      -115.92
+    ],
+    "ang": [
+      0.0,
+      59.062,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e00\u697c\u4f11\u606f\u5ba42_\u767b\u5c71\u5305_94-18false_BLoot2",
+    "pos": [
+      -883.44,
+      -1517.4,
+      -115.92
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u4f11\u606f\u529e\u516c\u533a_\u4e09\u53f7\u5168\u666f\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_51-67false_BLoot2",
+    "pos": [
+      -1039.68,
+      -259.92,
+      85.644
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6346\u7ed1play\u5ba4_\u624b\u63d0\u7bb1_67-54false_BLoot2",
+    "pos": [
+      -262.898,
+      -3187.858,
+      -136.654
+    ],
+    "ang": [
+      0.0,
+      232.188,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6b66\u5668\u5ba4_\u8863\u670d_11-38false_BLoot2",
+    "pos": [
+      -823.455,
+      -2527.277,
+      124.969
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u5178\u72f1\u957f\u6536\u85cf\u5ba4\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_20-11false_BLoot0",
+    "pos": [
+      -429.954,
+      -3341.437,
+      112.551
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
+  },
+  {
+    "id": "operational_bag",
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u76d1\u72f1_\u5178\u72f1\u957f\u533a_\u6346\u7ed1play\u5ba4_\u767b\u5c71\u5305_37-53false_BLoot0",
+    "pos": [
+      -9.0,
+      -2831.04,
+      -126.36
+    ],
+    "ang": [
+      0.0,
+      320.023,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u51fa\u53e3\u4ed3\u5e93_\u5927\u5de5\u5177\u76d2_63-23false_BLoot2",
+    "pos": [
+      -3874.368,
+      -2220.512,
+      -89.837
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "plastic_crate",
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u76d1\u72f1_\u5185\u6e56\u533a\u57df_\u6d45\u5c42\u6c34\u57df_\u5927\u5de5\u5177\u76d2_13-60false_BLoot0",
+    "pos": [
+      -815.04,
+      -6768.0,
+      -139.245
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "suitcase",
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u4ed3\u5e93\u533a\u76d1\u63a7\u623f\u94a5\u5319\u623f_\u624b\u63d0\u7bb1_66-14false_BLoot0",
+    "pos": [
+      -3864.158,
+      -1170.751,
+      130.394
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "hanging_coat",
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u529e\u516c\u5ba4_\u8863\u670d_2-14false_BLoot0",
+    "pos": [
+      -3736.44,
+      -812.88,
+      166.68
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "safe_code",
+    "bp": "BP_Interact_SmallSafebox_C",
+    "name": "BP_Interact_SmallSafebox_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u4ed3\u5e93\u533a\u76d1\u63a7\u623f\u94a5\u5319\u623f_\u5c0f\u4fdd\u9669\u7bb1_54-1false_BLoot0",
+    "pos": [
+      -3906.72,
+      -857.88,
+      152.806
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
+  },
+  {
+    "id": "computer_case",
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u4ed3\u5e93\u533a\u76d1\u63a7\u623f\u94a5\u5319\u623f_\u7535\u8111_56-77false_BLoot0",
+    "pos": [
+      -3900.24,
+      -944.28,
+      120.45
+    ],
+    "ang": [
+      0.0,
+      106.875,
+      0.0
+    ]
+  },
+  {
+    "id": "drawer_cabinet",
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u529e\u516c\u5ba4_\u62bd\u5c49\u67dc_5-73false_BLoot0",
+    "pos": [
+      -3723.84,
+      -961.2,
+      120.451
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "travel_bag",
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u76d1\u72f1_\u7801\u5934\u8d27\u7269\u96c6\u6563\u533a_\u51fa\u53e3\u4ed3\u5e93_\u5927\u86c7\u76ae\u53e3\u888b_86-37false_BLoot0",
+    "pos": [
+      -4511.886,
+      -2888.392,
+      -89.837
+    ],
+    "ang": [
+      0.0,
+      106.875,
+      0.0
+    ]
+  },
+  {
+    "id": "bird_nest",
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u76d1\u72f1_\u897f\u533a\u7901\u77f3\u91ce\u5916_\u666e\u901a\u533a\u57df_\u9e1f\u7a9d_88-77false_BLoot0",
+    "pos": [
+      -5585.385,
+      -5266.48,
+      1029.066
+    ],
+    "ang": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

@@ -1,0 +1,850 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using CUE4Parse.Compression;
+using CUE4Parse.Encryption.Aes;
+using CUE4Parse.FileProvider;
+using CUE4Parse.GameTypes.DFHO.Assets.Exports;
+using CUE4Parse.UE4.Assets;
+using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Component;
+using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
+using CUE4Parse.UE4.Assets.Exports.Material;
+using CUE4Parse.UE4.Assets.Exports.StaticMesh;
+using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse.UE4.Objects.Core.Math;
+using CUE4Parse.UE4.Objects.PhysicsEngine;
+using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
+using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Formats.Meshes;
+using CUE4Parse_Conversion.Options;
+using CUE4Parse_Conversion.Textures;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Serilog;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+
+Log.Logger = new LoggerConfiguration().MinimumLevel.Error().WriteTo.Console().CreateLogger();
+
+string extractRoot = @"F:\dfcs\df-extract-20261105";
+string dfPaksDir = @"F:\SteamLibrary\steamapps\common\Delta Force\Game\DeltaForce";
+string outRoot = @"F:\dfcs\df-tideprison-20261208";
+string mode = args.Length > 0 ? args[0] : "extract-all";
+Directory.CreateDirectory(outRoot);
+
+OodleHelper.Initialize(Path.Combine(extractRoot, "tools", "oodle-data-shared.dll"));
+
+var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+void LoadKeyJson(string path)
+{
+    if (!File.Exists(path)) return;
+    using var doc = JsonDocument.Parse(File.ReadAllText(path));
+    if (doc.RootElement.ValueKind == JsonValueKind.Object)
+    {
+        if (doc.RootElement.TryGetProperty("MainKey", out var mk) && mk.ValueKind == JsonValueKind.String)
+            keys["00000000000000000000000000000000"] = mk.GetString()!;
+        if (doc.RootElement.TryGetProperty("Keys", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var x in arr.EnumerateArray())
+            {
+                var g = x.GetProperty("guid").GetString()?.Replace("-", "").ToUpperInvariant();
+                var k = x.GetProperty("key").GetString();
+                if (!string.IsNullOrEmpty(g) && !string.IsNullOrEmpty(k)) keys[g] = k;
+            }
+    }
+    else if (doc.RootElement.ValueKind == JsonValueKind.Array)
+    {
+        foreach (var x in doc.RootElement.EnumerateArray())
+            if (x.TryGetProperty("guid", out var gp) && x.TryGetProperty("key", out var kp))
+            {
+                var g = gp.GetString()?.Replace("-", "").ToUpperInvariant();
+                var k = kp.GetString();
+                if (!string.IsNullOrEmpty(g) && !string.IsNullOrEmpty(k)) keys[g] = k;
+            }
+    }
+}
+LoadKeyJson(Path.Combine(extractRoot, "community-aes-keys.json"));
+LoadKeyJson(Path.Combine(extractRoot, "verified-keys.json"));
+
+using var provider = new StreamedFileProvider("DeltaForce", new VersionContainer(EGame.GAME_DeltaForce), StringComparer.OrdinalIgnoreCase);
+provider.Initialize();
+int pakCount = 0;
+foreach (var pak in Directory.EnumerateFiles(dfPaksDir, "*.pak", SearchOption.AllDirectories))
+{
+    provider.RegisterVfs(pak);
+    pakCount++;
+}
+int mounted = 0;
+foreach (var r in provider.UnloadedVfs.ToArray())
+{
+    var guid = r.EncryptionKeyGuid.ToString().Replace("-", "").ToUpperInvariant();
+    if (keys.TryGetValue(guid, out var key))
+        try { provider.SubmitKey(r.EncryptionKeyGuid, new FAesKey(key)); mounted++; } catch { }
+}
+ObjectTypeRegistry.RegisterClass("VirtualMaterialInstanceConstant", typeof(UVirtualMaterialInstanceConstant));
+ObjectTypeRegistry.RegisterClass("OpenWorldFoliageAsset", typeof(TideFoliageProbe));
+ObjectTypeRegistry.RegisterClass("Texture2DSpriteAtlas", typeof(UTexture2D));
+Console.WriteLine($"Mounted {mounted}/{pakCount} paks | Total files: {provider.Files.Count}");
+
+static string Hash16(string s)
+{
+    var b = SHA256.HashData(Encoding.UTF8.GetBytes(s.ToLowerInvariant()));
+    return Convert.ToHexString(b)[..16].ToLowerInvariant();
+}
+
+static string ObjPathToPkg(string objPath)
+{
+    string p = objPath.Trim();
+    int dot = p.LastIndexOf('.');
+    if (dot > 0) p = p[..dot];
+    if (p.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+        p = "DeltaForce/Content/" + p[6..];
+    else if (p.StartsWith("Game/", StringComparison.OrdinalIgnoreCase))
+        p = "DeltaForce/Content/" + p[5..];
+    if (!p.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+        p += ".uasset";
+    return p;
+}
+
+static FTransform ComposeChain(USceneComponent comp)
+{
+    var chain = new List<FTransform>();
+    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    USceneComponent? cur = comp;
+    while (cur != null)
+    {
+        var path = cur.GetPathName();
+        if (!seen.Add(path)) break;
+        var loc = cur.RelativeLocation;
+        var rot = cur.RelativeRotation.Quaternion();
+        var scl = cur.RelativeScale3D;
+        if (scl.X == 0 && scl.Y == 0 && scl.Z == 0) scl = FVector.OneVector;
+        chain.Add(new FTransform(rot, loc, scl));
+        if (cur.AttachParent == null || cur.AttachParent.IsNull) break;
+        try { cur = cur.AttachParent.Load<USceneComponent>(); }
+        catch { break; }
+    }
+    FTransform world = FTransform.Identity;
+    for (int i = chain.Count - 1; i >= 0; i--)
+        world = chain[i] * world;
+    return world;
+}
+
+static bool DecodeTextureToPng(UTexture2D tex, string outPngPath)
+{
+    var bm = tex.Decode(new ExportOptions());
+    if (bm == null) return false;
+    Image<Rgba32> img;
+    if (bm.PixelFormat.ToString().Contains("Bgra", StringComparison.OrdinalIgnoreCase) ||
+        bm.PixelFormat.ToString().Contains("B8G8R8A8", StringComparison.OrdinalIgnoreCase))
+    {
+        using var bgra = Image.LoadPixelData<Bgra32>(bm.Data, bm.Width, bm.Height);
+        img = bgra.CloneAs<Rgba32>();
+    }
+    else
+    {
+        img = Image.LoadPixelData<Rgba32>(bm.Data, bm.Width, bm.Height);
+    }
+    using (img)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(outPngPath)!);
+        img.SaveAsPng(outPngPath);
+    }
+    return true;
+}
+
+static double[] EulerRpyToUeQuat(double rDeg, double pDeg, double yDeg)
+{
+    double r = rDeg * Math.PI / 360.0;
+    double p = pDeg * Math.PI / 360.0;
+    double y = yDeg * Math.PI / 360.0;
+    double sr = Math.Sin(r), cr = Math.Cos(r);
+    double sp = Math.Sin(p), cp = Math.Cos(p);
+    double sy = Math.Sin(y), cy = Math.Cos(y);
+    return new[]
+    {
+        cr * sp * sy - sr * cp * cy,
+        -cr * sp * cy - sr * cp * sy,
+        cr * cp * sy - sr * sp * cy,
+        cr * cp * cy + sr * sp * sy
+    };
+}
+
+if (mode == "extract-all")
+{
+    var sw = Stopwatch.StartNew();
+    string exDir = Path.Combine(outRoot, "extracted");
+    string assetsDir = Path.Combine(outRoot, "assets");
+    string meshDir = Path.Combine(assetsDir, "meshes");
+    string texDir = Path.Combine(assetsDir, "textures");
+    Directory.CreateDirectory(exDir);
+    Directory.CreateDirectory(meshDir);
+    Directory.CreateDirectory(texDir);
+
+    // 1. Select all Tide Prison static geometry, water, terrain, and gameplay sublevels
+    var allowedRuntimeLayers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "BigMeshGroup", "MidMeshGroup", "SmallMeshGroup",
+        "Decorations", "Decorations_HQ", "Decorations_SQ", "Decorations_SSQ",
+        "Default", "POIResident", "Landmark",
+        "WaterData", "LandscapeCDLOD", "LandscapePhysics",
+    };
+
+    var targets = new List<(string Umap, string Scope, string Layer)>();
+    foreach (var u in provider.Files.Keys.Where(k => k.EndsWith(".umap", StringComparison.OrdinalIgnoreCase)).OrderBy(k => k))
+    {
+        var lo = u.ToLowerInvariant();
+        if (lo.Contains("/maps/buildmaps_hd/tide/runtime/"))
+        {
+            var rest = u.Split("/Runtime/", StringSplitOptions.None)[1];
+            var layer = rest.Split('/')[0];
+            if (allowedRuntimeLayers.Contains(layer))
+                targets.Add((u, "shared", layer));
+        }
+        else if (lo.EndsWith("/maps/tide/genericconfig/tide_watermesh_hd.umap") ||
+                 lo.EndsWith("/maps/tide/genericconfig/tide_waterconfig_hd.umap") ||
+                 lo.EndsWith("/maps/tide/clientconfig/tide_water_hd.umap"))
+        {
+            targets.Add((u, "water", "WaterMesh"));
+        }
+        else if (lo.Contains("/maps/tide/interactors/") ||
+                 lo.Contains("/maps/tide/interactors_hd/") ||
+                 lo.Contains("/maps/tide_level1/interactors/") ||
+                 lo.Contains("/maps/tide_level2/interactors/") ||
+                 lo.Contains("/maps/tide_level3/interactors/") ||
+                 lo.Contains("/maps/tide_level21/interactors/"))
+        {
+            if (!lo.Contains("/qa/"))
+                targets.Add((u, "gameplay", "InterActors"));
+        }
+        else if (lo.Contains("/maps/tide_level1/gameplayconfig/") ||
+                 lo.Contains("/maps/tide_level2/gameplayconfig/") ||
+                 lo.Contains("/maps/tide_level3/gameplayconfig/") ||
+                 lo.Contains("/maps/tide_level21/gameplayconfig/") ||
+                 lo.Contains("/maps/tide_level51/gameplayconfig/"))
+        {
+            targets.Add((u, "gameplay_cfg", "GameplayConfig"));
+        }
+    }
+
+    Console.WriteLine($"=== 1. EXTRACTING {targets.Count} TIDE PRISON SUBLEVELS ===");
+    foreach (var g in targets.GroupBy(t => $"{t.Scope}/{t.Layer}").OrderBy(g => g.Key))
+        Console.WriteLine($"  {g.Count(),4}  {g.Key}");
+
+    var placements = new ConcurrentBag<object>();
+    var gameplayActors = new ConcurrentBag<object>();
+    var interiorLights = new ConcurrentBag<object>();
+    var ziplineDetails = new ConcurrentBag<object>();
+    var terrainMeta = new ConcurrentBag<object>();
+    var waterMeta = new ConcurrentBag<object>();
+    var uniqueMeshes = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    var uniqueMats = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    int doneCount = 0;
+
+    Parallel.ForEach(targets, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount / 2) }, t =>
+    {
+        try
+        {
+            var pkg = provider.LoadPackage(t.Umap) as Package;
+            if (pkg == null) return;
+            foreach (var lazy in pkg.ExportsLazy)
+            {
+                UObject obj;
+                try { obj = lazy.Value; } catch { continue; }
+                string etype = obj.ExportType;
+
+                if (t.Layer is "LandscapeCDLOD" or "LandscapePhysics")
+                {
+                    if (etype != "World" && etype != "Level" && etype != "Model")
+                        terrainMeta.Add(new { umap = t.Umap, layer = t.Layer, name = obj.Name, type = etype, data = JObject.Parse(JsonConvert.SerializeObject(obj)) });
+                    continue;
+                }
+
+                // Interior lights
+                if (etype is "PointLightComponent" or "SpotLightComponent" or "RectLightComponent" && obj is USceneComponent lsc)
+                {
+                    var wt = ComposeChain(lsc);
+                    var j = JObject.Parse(JsonConvert.SerializeObject(obj));
+                    var props = j["Properties"] as JObject;
+                    float atten = (float?)props?["AttenuationRadius"] ?? 800f;
+                    var lc = props?["LightColor"] as JObject;
+                    int r = (int?)lc?["R"] ?? 255, g = (int?)lc?["G"] ?? 240, b = (int?)lc?["B"] ?? 220;
+                    interiorLights.Add(new { pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z }, atten, color = new[] { r, g, b }, type = etype });
+                }
+
+                // Zipline endpoints (RedStartPoint1 / GreenStartPoint1)
+                if ((obj.Name.Equals("RedStartPoint1", StringComparison.OrdinalIgnoreCase) ||
+                     obj.Name.Equals("GreenStartPoint1", StringComparison.OrdinalIgnoreCase)) && obj is USceneComponent zsc)
+                {
+                    var wt = ComposeChain(zsc);
+                    ziplineDetails.Add(new { umap = t.Umap, actor = obj.Outer?.Name.Text ?? obj.Name, comp = obj.Name, pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z } });
+                }
+
+                if (t.Scope is "gameplay" or "gameplay_cfg")
+                {
+                    if (obj is USceneComponent gsc && obj.Name.Equals("DefaultSceneRoot", StringComparison.OrdinalIgnoreCase) ||
+                        (obj is USceneComponent gsc2 && (etype.Contains("Capsule", StringComparison.OrdinalIgnoreCase) || etype.Contains("StaticMesh", StringComparison.OrdinalIgnoreCase) || etype.Contains("BoxComponent", StringComparison.OrdinalIgnoreCase))))
+                    {
+                        var sc = (USceneComponent)obj;
+                        var outer = obj.Outer?.Load();
+                        string aType = outer?.ExportType ?? etype;
+                        string aName = outer?.Name ?? obj.Name;
+                        bool interesting =
+                            aType.Contains("PlayerStart", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Exit", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Evac", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Container", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Interact", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Door", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Zipline", StringComparison.OrdinalIgnoreCase) ||
+                            aType.Contains("Loot", StringComparison.OrdinalIgnoreCase);
+                        if (interesting)
+                        {
+                            var wt = ComposeChain(sc);
+                            var rot = wt.Rotator();
+                            string? mpath = (obj is UStaticMeshComponent gsmc) ? gsmc.GetStaticMesh()?.ResolvedObject?.GetPathName() : null;
+                            gameplayActors.Add(new
+                            {
+                                umap = t.Umap,
+                                scope = t.Scope,
+                                name = aName,
+                                type = aType,
+                                comp = obj.Name,
+                                mesh = mpath,
+                                pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z },
+                                rot = new[] { rot.Pitch, rot.Yaw, rot.Roll },
+                                scale = new[] { wt.Scale3D.X, wt.Scale3D.Y, wt.Scale3D.Z }
+                            });
+                        }
+                    }
+                    continue;
+                }
+
+                if (t.Layer == "WaterData" || t.Scope == "water")
+                {
+                    if (obj is USceneComponent wsc && etype != "SceneComponent")
+                    {
+                        var wt = ComposeChain(wsc);
+                        waterMeta.Add(new { umap = t.Umap, name = obj.Name, type = etype, pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z }, scale = new[] { wt.Scale3D.X, wt.Scale3D.Y, wt.Scale3D.Z } });
+                    }
+                }
+
+                if (obj is UStaticMeshComponent smc)
+                {
+                    var meshPath = smc.GetStaticMesh()?.ResolvedObject?.GetPathName();
+                    if (string.IsNullOrEmpty(meshPath)) continue;
+                    uniqueMeshes.AddOrUpdate(meshPath, 1, (_, c) => c + 1);
+
+                    List<string?>? overrideMats = null;
+                    string? colEnabled = null, colProfile = null;
+                    try
+                    {
+                        var j = JObject.Parse(JsonConvert.SerializeObject(smc));
+                        var props = j["Properties"] as JObject;
+                        if (props?["OverrideMaterials"] is JArray oma && oma.Count > 0)
+                        {
+                            overrideMats = new();
+                            foreach (var m in oma)
+                            {
+                                var mp = m?["ObjectPath"]?.ToString();
+                                overrideMats.Add(mp);
+                                if (!string.IsNullOrEmpty(mp)) uniqueMats.AddOrUpdate(mp, 1, (_, c) => c + 1);
+                            }
+                        }
+                        var bi = props?["BodyInstance"] as JObject;
+                        if (bi != null)
+                        {
+                            colEnabled = bi["CollisionEnabled"]?.ToString();
+                            colProfile = bi["CollisionProfileName"]?.ToString();
+                        }
+                    }
+                    catch { }
+
+                    var compWorld = ComposeChain(smc);
+                    if (obj is UInstancedStaticMeshComponent ismc && ismc.PerInstanceSMData != null && ismc.PerInstanceSMData.Length > 0)
+                    {
+                        int idx = 0;
+                        foreach (var inst in ismc.PerInstanceSMData)
+                        {
+                            var wt = inst.TransformData * compWorld;
+                            var r = wt.Rotator();
+                            placements.Add(new { scope = t.Scope, layer = t.Layer, umap = t.Umap, actor = obj.Outer?.Name.Text ?? obj.Name, comp = obj.Name, instIdx = idx++, mesh = meshPath, overrideMats, colEnabled, colProfile, pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z }, rot = new[] { r.Pitch, r.Yaw, r.Roll }, scale = new[] { wt.Scale3D.X, wt.Scale3D.Y, wt.Scale3D.Z } });
+                        }
+                    }
+                    else
+                    {
+                        var r = compWorld.Rotator();
+                        placements.Add(new { scope = t.Scope, layer = t.Layer, umap = t.Umap, actor = obj.Outer?.Name.Text ?? obj.Name, comp = obj.Name, instIdx = -1, mesh = meshPath, overrideMats, colEnabled, colProfile, pos = new[] { compWorld.Translation.X, compWorld.Translation.Y, compWorld.Translation.Z }, rot = new[] { r.Pitch, r.Yaw, r.Roll }, scale = new[] { compWorld.Scale3D.X, compWorld.Scale3D.Y, compWorld.Scale3D.Z } });
+                    }
+                }
+            }
+        }
+        catch { }
+        int d = Interlocked.Increment(ref doneCount);
+        if (d % 150 == 0 || d == targets.Count)
+            Console.WriteLine($"  Sublevels {d}/{targets.Count} ({sw.Elapsed.TotalSeconds:F1}s) | placements={placements.Count:N0} gameplay={gameplayActors.Count:N0} uniqueMeshes={uniqueMeshes.Count:N0}");
+    });
+
+    using (var w = new StreamWriter(Path.Combine(exDir, "placements.jsonl"), false, new UTF8Encoding(false)))
+        foreach (var item in placements) w.WriteLine(JsonConvert.SerializeObject(item));
+    using (var w = new StreamWriter(Path.Combine(exDir, "all_gameplay_actors.jsonl"), false, new UTF8Encoding(false)))
+        foreach (var item in gameplayActors) w.WriteLine(JsonConvert.SerializeObject(item));
+    File.WriteAllText(Path.Combine(exDir, "interior_lights.json"), JsonConvert.SerializeObject(interiorLights.ToArray()));
+    File.WriteAllText(Path.Combine(exDir, "zipline_details.json"), JsonConvert.SerializeObject(ziplineDetails.ToArray(), Formatting.Indented));
+    File.WriteAllText(Path.Combine(exDir, "terrain_meta.json"), JsonConvert.SerializeObject(terrainMeta.ToArray(), Formatting.Indented));
+    File.WriteAllText(Path.Combine(exDir, "water_meta.json"), JsonConvert.SerializeObject(waterMeta.ToArray(), Formatting.Indented));
+
+    // 2. Decode ALL Tide Prison native OpenWorldFoliageAsset cells (57 + 4*overrides footer)
+    Console.WriteLine("=== 2. DECODING TIDE PRISON NATIVE FOLIAGE ===");
+    var folCells = provider.Files.Keys
+        .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                    k.Contains("/Maps/BuildMaps_HD/Tide/Runtime/", StringComparison.OrdinalIgnoreCase) &&
+                    (k.Contains("/Runtime/Tree/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Runtime/Bushes/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Runtime/Grass/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Runtime/DecorationFoliage/", StringComparison.OrdinalIgnoreCase)))
+        .OrderBy(k => k).ToList();
+
+    var folTypeCache = new ConcurrentDictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+    string? ResolveFolMesh(string ap)
+    {
+        if (string.IsNullOrWhiteSpace(ap)) return null;
+        return folTypeCache.GetOrAdd(ap, p =>
+        {
+            try
+            {
+                string pkgPath = ObjPathToPkg(p);
+                if (!provider.Files.ContainsKey(pkgPath)) return null;
+                var pkg = provider.LoadPackage(pkgPath) as Package;
+                if (pkg == null) return null;
+                foreach (var l in pkg.ExportsLazy)
+                {
+                    UObject exObj; try { exObj = l.Value; } catch { continue; }
+                    if (exObj.ExportType.Contains("FoliageType", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (exObj.TryGetValue(out FPackageIndex hdIdx, "HDMesh") && hdIdx != null && !hdIdx.IsNull)
+                            return hdIdx.ResolvedObject?.GetPathName();
+                        if (exObj.TryGetValue(out FPackageIndex mIdx, "Mesh") && mIdx != null && !mIdx.IsNull)
+                            return mIdx.ResolvedObject?.GetPathName();
+                    }
+                }
+            }
+            catch { }
+            return null;
+        });
+    }
+
+    var folChunks = new ConcurrentBag<string>();
+    var folCats = new ConcurrentDictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+    int folOk = 0, folErr = 0;
+    Parallel.ForEach(folCells, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount / 2) }, cellPath =>
+    {
+        try
+        {
+            var pkg = provider.LoadPackage(cellPath) as Package;
+            if (pkg == null) return;
+            TideFoliageProbe? probe = null;
+            foreach (var l in pkg.ExportsLazy)
+            {
+                UObject exObj; try { exObj = l.Value; } catch { continue; }
+                if (exObj is TideFoliageProbe owf) { probe = owf; break; }
+            }
+            if (probe == null || probe.Tail == null || probe.Tail.Length < 4) return;
+            string category = cellPath.Split("/Runtime/", StringSplitOptions.None)[1].Split('/')[0];
+            var j = JObject.Parse(JsonConvert.SerializeObject(probe));
+            var folArr = (j["Properties"] as JObject)?["FoliageData"] as JArray;
+            if (folArr == null || folArr.Count == 0) return;
+
+            byte[] b = probe.Tail;
+            if (BitConverter.ToInt32(b, 0) != 1) return;
+            int o = 4;
+            var sb = new StringBuilder();
+            for (int gi = 0; gi < folArr.Count; gi++)
+            {
+                string srcPath = (string?)(folArr[gi] as JObject)?["SourcePath"]?["AssetPathName"] ?? "";
+                string? meshPath = ResolveFolMesh(srcPath);
+                int n = BitConverter.ToInt32(b, o);
+                float ox = BitConverter.ToSingle(b, o + 4), oy = BitConverter.ToSingle(b, o + 8), oz = BitConverter.ToSingle(b, o + 12);
+                float extent = BitConverter.ToSingle(b, o + 16), maxscale = BitConverter.ToSingle(b, o + 20);
+                o += 24;
+                for (int i = 0; i < n; i++)
+                {
+                    short rx = BitConverter.ToInt16(b, o), ry = BitConverter.ToInt16(b, o + 2), rz = BitConverter.ToInt16(b, o + 4);
+                    short rRoll = BitConverter.ToInt16(b, o + 6), rPitch = BitConverter.ToInt16(b, o + 8), rYaw = BitConverter.ToInt16(b, o + 10);
+                    short rSc = BitConverter.ToInt16(b, o + 12);
+                    o += 14;
+                    if (!string.IsNullOrEmpty(meshPath))
+                    {
+                        double lx = ox + rx / 32767.0 * extent, ly = oy + ry / 32767.0 * extent, lz = oz + rz / 32767.0 * extent;
+                        double roll = rRoll / 32767.0 * 360.0, pitch = rPitch / 32767.0 * 360.0, yaw = rYaw / 32767.0 * 360.0;
+                        double sc = rSc / 127.0 * maxscale;
+                        sb.AppendLine(JsonConvert.SerializeObject(new { layer = category, mesh = meshPath, pos = new[] { Math.Round(lx, 3), Math.Round(ly, 3), Math.Round(lz, 3) }, rot = new[] { Math.Round(pitch, 3), Math.Round(yaw, 3), Math.Round(roll, 3) }, scale = new[] { Math.Round(sc, 4), Math.Round(sc, 4), Math.Round(sc, 4) } }));
+                        uniqueMeshes.AddOrUpdate(meshPath, 1, (_, c) => c + 1);
+                        folCats.AddOrUpdate(category, 1, (_, c) => c + 1);
+                    }
+                }
+                int overrides = BitConverter.ToInt32(b, o + 12);
+                o += 57 + 4 * overrides;
+            }
+            if (sb.Length > 0) folChunks.Add(sb.ToString());
+            Interlocked.Increment(ref folOk);
+        }
+        catch { Interlocked.Increment(ref folErr); }
+    });
+    using (var w = new StreamWriter(Path.Combine(exDir, "foliage_native_placements.jsonl"), false, new UTF8Encoding(false)))
+        foreach (var ch in folChunks) w.Write(ch);
+    Console.WriteLine($"  Native foliage: {folOk}/{folCells.Count} cells (err={folErr}) -> {folCats.Values.Sum():N0} instances: {JsonConvert.SerializeObject(folCats)}");
+
+    // 3. Extract Tide Prison LandscapeCDLOD heightfield + HD terrain textures + radar
+    Console.WriteLine("=== 3. EXTRACTING TIDE TERRAIN TEXTURES & RADAR ===");
+    string terTexDir = Path.Combine(exDir, "terrain_tex");
+    Directory.CreateDirectory(terTexDir);
+    var tFiles = provider.Files.Keys
+        .Where(k => k.Contains("/Maps/BuildMaps_HD/Tide/Runtime/LandscapeCDLOD/", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(k => k).ToList();
+    int tDec = 0;
+    foreach (var tf in tFiles)
+    {
+        try
+        {
+            var tex = provider.LoadPackage(tf).GetExports().OfType<UTexture2D>().FirstOrDefault();
+            if (tex != null && DecodeTextureToPng(tex, Path.Combine(terTexDir, Path.GetFileNameWithoutExtension(tf) + ".png"))) tDec++;
+        }
+        catch { }
+    }
+    Console.WriteLine($"  Decoded {tDec}/{tFiles.Count} Tide LandscapeCDLOD textures");
+
+    var mapTexKeys = provider.Files.Keys
+        .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) &&
+                    k.Contains("BluePrints/Map/Textures/Tide", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(k => k).ToList();
+    string radarDir = Path.Combine(exDir, "radar_raw");
+    Directory.CreateDirectory(radarDir);
+    int rOk = 0;
+    foreach (var rk in mapTexKeys)
+    {
+        try
+        {
+            var tex = provider.LoadPackage(rk).GetExports().OfType<UTexture2D>().FirstOrDefault();
+            if (tex != null)
+            {
+                int marker = rk.IndexOf("BluePrints/Map/Textures/", StringComparison.OrdinalIgnoreCase);
+                string rel = (marker >= 0 ? rk[(marker + "BluePrints/Map/Textures/".Length)..] : Path.GetFileName(rk)).Replace(".uasset", ".png");
+                if (DecodeTextureToPng(tex, Path.Combine(radarDir, rel))) rOk++;
+            }
+        }
+        catch { }
+    }
+    Console.WriteLine($"  Decoded {rOk}/{mapTexKeys.Count} Tide radar textures");
+
+    // 4. Export all unique StaticMeshes (glb + AggGeom physics + meta.json), materials_meta.json, and textures!
+    Console.WriteLine($"=== 4. EXPORTING {uniqueMeshes.Count:N0} UNIQUE TIDE STATIC MESHES ===");
+    var meshIdx = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    var allMatSet = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+    foreach (var mk in uniqueMats.Keys) allMatSet.TryAdd(mk, 0);
+
+    var exportOpts = new ExportOptions(meshFormat: EMeshFormat.Gltf2, meshQuality: EMeshQuality.Highest, exportMaterials: false, socketFormat: ESocketFormat.None, includeDisabledMeshSections: true);
+    int mOk = 0, mErr = 0;
+    Parallel.ForEach(uniqueMeshes.Keys.OrderBy(x => x), new ParallelOptions { MaxDegreeOfParallelism = 8 }, mpath =>
+    {
+        string h = Hash16(mpath);
+        string mdir = Path.Combine(meshDir, h);
+        Directory.CreateDirectory(mdir);
+        try
+        {
+            string pkgPath = ObjPathToPkg(mpath);
+            if (!provider.Files.ContainsKey(pkgPath)) { Interlocked.Increment(ref mErr); return; }
+            var pkg = provider.LoadPackage(pkgPath);
+            var sm = pkg.GetExports().OfType<UStaticMesh>().FirstOrDefault();
+            if (sm == null) { Interlocked.Increment(ref mErr); return; }
+            string glbOut = Path.Combine(mdir, h + ".glb");
+            if (!File.Exists(glbOut))
+            {
+                using var dto = new StaticMeshDto(sm, exportOpts);
+                foreach (var f in new GltfMeshFormat().BuildStaticMesh(sm.Name, sm.GetPathName(), exportOpts, dto))
+                    if (f.Extension.Equals("glb", StringComparison.OrdinalIgnoreCase)) { File.WriteAllBytes(glbOut, f.Data); break; }
+            }
+            var matSlots = new List<object>();
+            if (sm.StaticMaterials != null)
+            {
+                for (int si = 0; si < sm.StaticMaterials.Length; si++)
+                {
+                    var s = sm.StaticMaterials[si];
+                    var mp2 = s.MaterialInterface?.ResolvedObject?.GetPathName();
+                    if (!string.IsNullOrEmpty(mp2)) allMatSet.TryAdd(mp2, 0);
+                    matSlots.Add(new { slot = si, name = s.MaterialSlotName?.Text ?? $"slot_{si}", material = mp2 });
+                }
+            }
+            object? physMeta = null;
+            if (sm.BodySetup != null && !sm.BodySetup.IsNull)
+            {
+                try
+                {
+                    var bs = sm.BodySetup.Load<UBodySetup>();
+                    if (bs != null)
+                    {
+                        var boxes = new List<object>(); var spheres = new List<object>(); var sphyls = new List<object>(); var convexes = new List<object>();
+                        var ag = bs.AggGeom;
+                        if (ag?.BoxElems != null) foreach (var b in ag.BoxElems) boxes.Add(new { center = new[] { b.Center.X, b.Center.Y, b.Center.Z }, rotation = new[] { b.Rotation.Pitch, b.Rotation.Yaw, b.Rotation.Roll }, x = b.X, y = b.Y, z = b.Z });
+                        if (ag?.SphereElems != null) foreach (var sp in ag.SphereElems) spheres.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, radius = sp.Radius });
+                        if (ag?.SphylElems != null) foreach (var sp in ag.SphylElems) sphyls.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, rotation = new[] { sp.Rotation.Pitch, sp.Rotation.Yaw, sp.Rotation.Roll }, radius = sp.Radius, length = sp.Length });
+                        if (ag?.ConvexElems != null) foreach (var cv in ag.ConvexElems) if (cv.VertexData != null && cv.VertexData.Length >= 4) convexes.Add(new { verts = cv.VertexData.Select(v => new[] { v.X, v.Y, v.Z }).ToList() });
+                        string tf = bs.TryGetValue(out FName tfName, "CollisionTraceFlag") ? tfName.Text : "UNSET_DEFAULT";
+                        physMeta = new { traceFlag = tf, hasPhysxObj = false, boxes, spheres, sphyls, convexes };
+                    }
+                }
+                catch { }
+            }
+            var rd = sm.RenderData;
+            int lod0Tris = (rd?.LODs != null && rd.LODs.Length > 0 && rd.LODs[0].IndexBuffer != null) ? rd.LODs[0].IndexBuffer.Length / 3 : 0;
+            File.WriteAllText(Path.Combine(mdir, "meta.json"), JsonConvert.SerializeObject(new { hash = h, meshPath = mpath, pkgPath, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, materials = matSlots, physics = physMeta }, Formatting.Indented));
+            meshIdx[mpath] = new { hash = h, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, slots = matSlots.Count };
+            Interlocked.Increment(ref mOk);
+        }
+        catch { Interlocked.Increment(ref mErr); }
+    });
+    File.WriteAllText(Path.Combine(assetsDir, "mesh_index.json"), JsonConvert.SerializeObject(meshIdx, Formatting.Indented));
+    Console.WriteLine($"  Meshes exported: {mOk}/{uniqueMeshes.Count} (err={mErr}) | unique materials: {allMatSet.Count}");
+
+    var matMeta = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    var allTexSet = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+    int matOk = 0;
+    Parallel.ForEach(allMatSet.Keys.OrderBy(x => x), new ParallelOptions { MaxDegreeOfParallelism = 8 }, mpath =>
+    {
+        try
+        {
+            UObject? matObj = null;
+            string pkgPath = ObjPathToPkg(mpath);
+            if (provider.Files.ContainsKey(pkgPath))
+            {
+                var pkg = provider.LoadPackage(pkgPath) as Package;
+                if (pkg != null)
+                    foreach (var l in pkg.ExportsLazy)
+                    {
+                        UObject ex; try { ex = l.Value; } catch { continue; }
+                        if (ex is UMaterialInterface || ex.ExportType.Contains("Material", StringComparison.OrdinalIgnoreCase)) { matObj = ex; break; }
+                    }
+            }
+            if (matObj == null) return;
+            var scalars = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+            var vectors = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+            var switches = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var textures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var parentChain = new List<string>();
+            string blendMode = "BLEND_Opaque"; bool twoSided = false; float opacityClip = 0.333f;
+            UObject? cur = matObj;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (cur != null && seen.Add(cur.GetPathName()))
+            {
+                parentChain.Add(cur.Name);
+                var props = (JObject.Parse(JsonConvert.SerializeObject(cur))["Properties"]) as JObject;
+                if (props != null)
+                {
+                    if (blendMode == "BLEND_Opaque") { var bm = props["BlendMode"]?.ToString() ?? props["BasePropertyOverrides"]?["BlendMode"]?.ToString(); if (!string.IsNullOrEmpty(bm)) blendMode = bm; }
+                    if (!twoSided && ((bool?)props["TwoSided"] == true || (bool?)props["BasePropertyOverrides"]?["TwoSided"] == true)) twoSided = true;
+                    if (props["OpacityMaskClipValue"] != null) opacityClip = (float)props["OpacityMaskClipValue"]!;
+                    if (props["ScalarParameterValues"] is JArray spv)
+                        foreach (var e in spv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !scalars.ContainsKey(pn) && e["ParameterValue"] is JValue jv && jv.Value != null) scalars[pn] = Convert.ToSingle(jv.Value); }
+                    if (props["VectorParameterValues"] is JArray vpv)
+                        foreach (var e in vpv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !vectors.ContainsKey(pn) && e["ParameterValue"] is JObject vo) vectors[pn] = vo; }
+                    if ((props["StaticParameters"] as JObject)?["StaticSwitchParameters"] is JArray ssw)
+                        foreach (var e in ssw) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !switches.ContainsKey(pn) && e["Value"] is JValue bv && bv.Value != null) switches[pn] = Convert.ToBoolean(bv.Value); }
+                    if (props["TextureParameterValues"] is JArray tpv)
+                        foreach (var e in tpv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; string tp = (string?)(e["ParameterValue"] as JObject)?["ObjectPath"] ?? ""; if (!string.IsNullOrEmpty(pn) && !string.IsNullOrEmpty(tp) && !textures.ContainsKey(pn)) { textures[pn] = tp; allTexSet.TryAdd(tp, 0); } }
+                }
+                UObject? nextParent = null;
+                if (cur is UMaterialInstance mi) { try { nextParent = mi.Parent?.Load(); } catch { } }
+                else if (cur.TryGetValue(out FPackageIndex pIdx, "Parent") && pIdx != null && !pIdx.IsNull) { try { nextParent = pIdx.Load(); } catch { } }
+                cur = nextParent;
+            }
+            matMeta[mpath] = new { hash = Hash16(mpath), name = matObj.Name, blendMode, twoSided, opacityClip, parentChain, scalars, vectors, switches, textures };
+            Interlocked.Increment(ref matOk);
+        }
+        catch { }
+    });
+    File.WriteAllText(Path.Combine(assetsDir, "materials_meta.json"), JsonConvert.SerializeObject(matMeta, Formatting.Indented));
+    Console.WriteLine($"  Materials extracted: {matOk}/{allMatSet.Count} | unique textures: {allTexSet.Count}");
+
+    var texIdx = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var texMeta = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    int texOk = 0;
+    Parallel.ForEach(allTexSet.Keys.OrderBy(x => x), new ParallelOptions { MaxDegreeOfParallelism = 8 }, tpath =>
+    {
+        string th = Hash16(tpath);
+        string pngPath = Path.Combine(texDir, th + ".png");
+        try
+        {
+            string pkgPath = ObjPathToPkg(tpath);
+            if (!provider.Files.ContainsKey(pkgPath)) return;
+            var tex = provider.LoadPackage(pkgPath).GetExports().OfType<UTexture2D>().FirstOrDefault();
+            if (tex == null) return;
+            if (!File.Exists(pngPath)) DecodeTextureToPng(tex, pngPath);
+            if (File.Exists(pngPath))
+            {
+                texIdx[tpath] = th + ".png";
+                texMeta[tpath] = new { file = th + ".png", srgb = tex.SRGB, format = tex.Format.ToString(), width = tex.PlatformData?.SizeX ?? 0, height = tex.PlatformData?.SizeY ?? 0 };
+                Interlocked.Increment(ref texOk);
+            }
+        }
+        catch { }
+    });
+    File.WriteAllText(Path.Combine(assetsDir, "texture_index.json"), JsonConvert.SerializeObject(texIdx, Formatting.Indented));
+    File.WriteAllText(Path.Combine(assetsDir, "texture_meta.json"), JsonConvert.SerializeObject(texMeta, Formatting.Indented));
+    Console.WriteLine($"  Textures decoded: {texOk}/{allTexSet.Count} | ALL TIDE PRISON EXTRACTION DONE in {sw.Elapsed.TotalSeconds:F1}s!");
+}
+else if (mode == "extract-terrain")
+{
+    var exDir = Path.Combine(outRoot, "extracted");
+    var tm = JArray.Parse(File.ReadAllText(Path.Combine(exDir, "terrain_meta.json")));
+    var streamer = tm.FirstOrDefault(x => x["type"]?.ToString() == "LandscapeCollisionAssetsStreamer");
+    var tDir = Path.Combine(exDir, "terrain_tiles");
+    Directory.CreateDirectory(tDir);
+    int tilesDecoded = 0, tilesSkipped = 0, tilesFailed = 0;
+    var tileSummary = new List<object>();
+    if (streamer != null)
+    {
+        var props = streamer["data"]?["Properties"];
+        string tmpl = props?["AssetPathTemplate"]?.ToString() ?? "";
+        var assets = props?["Assets"] as JArray;
+        Console.WriteLine($"  Template={tmpl}, total tiles={assets?.Count ?? 0}");
+        if (assets != null)
+        {
+            foreach (var a in assets)
+            {
+                var id = a["ID"];
+                var b = a["Bounds"];
+                double ox = (double)(b?["Origin"]?["X"] ?? 0);
+                double oy = (double)(b?["Origin"]?["Y"] ?? 0);
+                double oz = (double)(b?["Origin"]?["Z"] ?? 0);
+                double ex_x = (double)(b?["BoxExtent"]?["X"] ?? 0);
+                double ex_y = (double)(b?["BoxExtent"]?["Y"] ?? 0);
+                int ix = (int)(id?["X"] ?? 0), iy = (int)(id?["Y"] ?? 0), iz = (int)(id?["Z"] ?? 0);
+                string uasset = tmpl.Replace("/Game/", "DeltaForce/Content/").Replace("_X%d_Y%d_%d", $"_X{ix}_Y{iy}_{iz}") + ".uasset";
+                string uexp = uasset[..^7] + ".uexp";
+                if (!provider.Files.ContainsKey(uasset) || !provider.Files.ContainsKey(uexp)) { tilesFailed++; continue; }
+                try
+                {
+                    var uassetBytes = provider.SaveAsset(uasset);
+                    var expBytes = provider.SaveAsset(uexp);
+                    var pkg = (Package)provider.LoadPackage(uasset);
+                    foreach (var em in pkg.ExportMap.Where(x => x.ObjectName.Text.StartsWith("BodySetup")))
+                    {
+                        long local = em.SerialOffset - uassetBytes.Length;
+                        if (local < 0 || em.SerialSize < 0 || local + em.SerialSize > expBytes.Length) continue;
+                        var buf = expBytes.AsSpan((int)local, (int)em.SerialSize).ToArray();
+                        int at = -1;
+                        for (int i = 0; i <= buf.Length - 4; i++)
+                            if (buf[i] == 83 && buf[i + 1] == 69 && buf[i + 2] == 66 && buf[i + 3] == 68) { at = i; break; }
+                        if (at < 0 || at + 580 > buf.Length) continue;
+                        int rows = BitConverter.ToInt32(buf, at + 312);
+                        int cols = BitConverter.ToInt32(buf, at + 316);
+                        int count = BitConverter.ToInt32(buf, at + 364);
+                        if (rows < 2 || cols < 2 || (long)rows * cols != count) continue;
+                        float lo = BitConverter.ToSingle(buf, at + 368);
+                        float hi = BitConverter.ToSingle(buf, at + 372);
+                        int sampleOff = -1;
+                        for (int off = 376; at + (long)off + count * 4L <= buf.Length; off += 4)
+                        {
+                            int mn = 32767, mx = -32768; bool ok = true;
+                            for (int k = 0; k < count; k++)
+                            {
+                                int h = BitConverter.ToInt16(buf, at + off + k * 4);
+                                if (h < lo || h > hi) { ok = false; break; }
+                                if (h < mn) mn = h; if (h > mx) mx = h;
+                            }
+                            if (ok && mn == lo && mx == hi) { sampleOff = off; break; }
+                        }
+                        if (sampleOff < 0) continue;
+                        int begin = at + sampleOff;
+                        float[] F3(int o, int n) => Enumerable.Range(0, n).Select(k => BitConverter.ToSingle(buf, at + o + 4 * k)).ToArray();
+                        var shapeQ = F3(512, 4);
+                        var shapeT = F3(528, 3);
+                        var geomScale = F3(568, 3);
+                        var heights = new short[count];
+                        var mat0 = new byte[count];
+                        for (int k = 0; k < count; k++)
+                        {
+                            heights[k] = BitConverter.ToInt16(buf, begin + k * 4);
+                            mat0[k] = buf[begin + k * 4 + 2];
+                        }
+                        string tname = $"tile_X{ix}_Y{iy}_{iz}";
+                        File.WriteAllText(Path.Combine(tDir, tname + ".json"), JsonConvert.SerializeObject(new
+                        {
+                            id = new[] { ix, iy, iz },
+                            boundsOrigin = new[] { ox, oy, oz },
+                            boundsExtent = new[] { ex_x, ex_y, (double)(b?["BoxExtent"]?["Z"] ?? 0) },
+                            rows, cols, min = lo, max = hi, shapeQ, shapeT, geomScale,
+                            heights, mat0
+                        }));
+                        tileSummary.Add(new { tname, rows, cols, boundsOrigin = new[] { ox, oy, oz }, geomScale });
+                        tilesDecoded++;
+                    }
+                }
+                catch { tilesFailed++; }
+            }
+        }
+    }
+    File.WriteAllText(Path.Combine(exDir, "terrain_tiles_summary.json"), JsonConvert.SerializeObject(tileSummary, Formatting.Indented));
+    Console.WriteLine($"Tide Prison terrain heightfield tiles decoded: {tilesDecoded}, skipped: {tilesSkipped}, failed: {tilesFailed}");
+}
+else if (mode == "reexport-lod1")
+{
+    var assetsDir = Path.Combine(outRoot, "assets");
+    var meshDir = Path.Combine(assetsDir, "meshes");
+    var mi = JObject.Parse(File.ReadAllText(Path.Combine(assetsDir, "mesh_index.json")));
+    var heavy = new List<(string Path, string Hash, int Tris)>();
+    foreach (var kv in mi)
+    {
+        int tris = (int)(kv.Value?["lod0Tris"] ?? 0);
+        if (tris > 4500)
+            heavy.Add((kv.Key, kv.Value!["hash"]!.ToString(), tris));
+    }
+    Console.WriteLine($"Re-exporting {heavy.Count} heavy Tide Prison meshes (>4,500 tris) at UE4 artist LOD1/LOD2...");
+    var optsAll = new ExportOptions(meshFormat: EMeshFormat.Gltf2, meshQuality: EMeshQuality.All, exportMaterials: false, socketFormat: ESocketFormat.None, includeDisabledMeshSections: true);
+    int ok = 0, kept = 0;
+    long trisBefore = 0, trisAfter = 0;
+    Parallel.ForEach(heavy, new ParallelOptions { MaxDegreeOfParallelism = 8 }, item =>
+    {
+        try
+        {
+            string pkgPath = ObjPathToPkg(item.Path);
+            if (!provider.Files.ContainsKey(pkgPath)) return;
+            var sm = provider.LoadPackage(pkgPath).GetExports().OfType<UStaticMesh>().FirstOrDefault();
+            if (sm == null) return;
+            using var dto = new StaticMeshDto(sm, optsAll);
+            if (dto.LODs.Count <= 1) { Interlocked.Increment(ref kept); return; }
+            int pick = 1;
+            if (item.Tris > 25000 && dto.LODs.Count >= 3 && (dto.LODs[2].Indices.Length / 3) >= 1200)
+                pick = 2;
+            var chosen = dto.LODs[pick];
+            int newTris = chosen.Indices.Length / 3;
+            if (newTris < 200 || newTris >= item.Tris * 0.92) { Interlocked.Increment(ref kept); return; }
+            dto.LODs.Clear();
+            dto.LODs.Add(chosen);
+            string glbOut = Path.Combine(meshDir, item.Hash, item.Hash + ".glb");
+            foreach (var f in new GltfMeshFormat().BuildStaticMesh(sm.Name, sm.GetPathName(), optsAll, dto))
+                if (f.Extension.Equals("glb", StringComparison.OrdinalIgnoreCase)) { File.WriteAllBytes(glbOut, f.Data); break; }
+            Interlocked.Add(ref trisBefore, item.Tris);
+            Interlocked.Add(ref trisAfter, newTris);
+            Interlocked.Increment(ref ok);
+        }
+        catch { }
+    });
+    Console.WriteLine($"Re-exported {ok}/{heavy.Count} heavy meshes to LOD1/LOD2 (kept={kept}) | tris: {trisBefore:N0} -> {trisAfter:N0} ({(trisBefore > 0 ? 100.0 * trisAfter / trisBefore : 100):F1}%)");
+}
+
+public class TideFoliageProbe : UObject
+{
+    public long BaseEnd;
+    public byte[]? Tail;
+    public override void Deserialize(CUE4Parse.UE4.Assets.Readers.FAssetArchive ar, long validPos)
+    {
+        base.Deserialize(ar, validPos);
+        BaseEnd = ar.Position;
+        if (validPos > ar.Position)
+            Tail = ar.ReadBytes((int)(validPos - ar.Position));
+    }
+}

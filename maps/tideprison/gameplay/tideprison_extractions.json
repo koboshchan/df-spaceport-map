@@ -1,0 +1,79 @@
+[
+  {
+    "name": "BP_PlayerExitNormalNewTide_diving",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      4030.012,
+      4487.801,
+      -1434.403
+    ],
+    "yaw": 0.0
+  },
+  {
+    "name": "BP_PlayerExitNormalNew_boat",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -1258.56,
+      -6540.84,
+      -141.502
+    ],
+    "yaw": 0.0
+  },
+  {
+    "name": "BP_PlayerExitNormalNew_boat",
+    "type": "BP_PlayerExitNormalNew_C",
+    "kind": "normal",
+    "pos": [
+      -606.96,
+      -6061.68,
+      152.389
+    ],
+    "yaw": 0.0
+  },
+  {
+    "name": "BP_PlayerExit_Trigger3_5",
+    "type": "BP_PlayerExitDam_C",
+    "kind": "normal",
+    "pos": [
+      -3171.24,
+      4419.0,
+      -3.003
+    ],
+    "yaw": 310.0
+  },
+  {
+    "name": "BP_PlayerExit_Trigger2_3",
+    "type": "BP_PlayerExitDam_C",
+    "kind": "normal",
+    "pos": [
+      4164.87,
+      2978.307,
+      -125.946
+    ],
+    "yaw": 310.0
+  },
+  {
+    "name": "BP_PlayerExit_Trigger1",
+    "type": "BP_PlayerExitDam_C",
+    "kind": "normal",
+    "pos": [
+      425.88,
+      5678.111,
+      -162.643
+    ],
+    "yaw": 0.0
+  },
+  {
+    "name": "BP_PlayerExit_NoMesh_2",
+    "type": "BP_PlayerExit_NoMesh_C",
+    "kind": "normal",
+    "pos": [
+      -18197.572,
+      -18115.183,
+      3274.034
+    ],
+    "yaw": 90.0
+  }
+]
