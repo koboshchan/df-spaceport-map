@@ -223,6 +223,18 @@ def main():
         if p.is_file():
             manifest[rel] = str(p)
             overlaid += 1
+    mv_ui_root = Path(r"F:\dfcs\df-containers-20261204\mapvote_ui\compiled")
+    for rel in (
+        "panorama/layout/custom_game/raid_mapvote.vxml_c",
+        "panorama/styles/custom_game/raid_mapvote.vcss_c",
+        "panorama/images/custom_game/mv_spaceport.vtex_c",
+        "panorama/images/custom_game/mv_zerodam.vtex_c",
+        "panorama/images/custom_game/mv_tideprison.vtex_c",
+    ):
+        p = mv_ui_root / rel
+        assert p.is_file(), f"Missing compiled MapVote UI file: {p}"
+        manifest[rel] = str(p)
+        overlaid += 1
     print(f"[3/3] Overlaid latest alpha-safe containers/items/ammo & Panorama UIs: {overlaid} (total manifest={len(manifest)})", flush=True)
 
     man_p = STAGE / "manifest.json"

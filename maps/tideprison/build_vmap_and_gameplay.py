@@ -148,7 +148,7 @@ def build_and_compile_vpost() -> str:
         '\t\t\tm_pLayerMask = null\n'
         '\t\t\tm_params =\n'
         '\t\t\t{\n'
-        '\t\t\t\tm_flExposureBias = 0.0\n'
+        '\t\t\t\tm_flExposureBias = 0.05\n'
         '\t\t\t\tm_flShoulderStrength = 0.15\n'
         '\t\t\t\tm_flLinearStrength = 0.50\n'
         '\t\t\t\tm_flLinearAngle = 0.10\n'
@@ -157,10 +157,10 @@ def build_and_compile_vpost() -> str:
         '\t\t\t\tm_flToeDenom = 0.30\n'
         '\t\t\t\tm_flWhitePoint = 3.8\n'
         '\t\t\t\tm_flLuminanceSource = 0.0\n'
-        '\t\t\t\tm_flExposureBiasShadows = 0.15\n'
+        '\t\t\t\tm_flExposureBiasShadows = 0.25\n'
         '\t\t\t\tm_flExposureBiasHighlights = 0.0\n'
         '\t\t\t\tm_flMinShadowLum = 0.0\n'
-        '\t\t\t\tm_flMaxShadowLum = 0.5\n'
+        '\t\t\t\tm_flMaxShadowLum = 0.6\n'
         '\t\t\t\tm_flMinHighlightLum = 2.0\n'
         '\t\t\t\tm_flMaxHighlightLum = 8.0\n'
         '\t\t\t}\n'
@@ -869,8 +869,8 @@ def main():
                     "postprocessing": vpost_rel,
                     "master": "1",
                     "enableexposure": "1",
-                    "minexposure": "0.75",
-                    "maxexposure": "1.50",
+                    "minexposure": "0.80",
+                    "maxexposure": "1.45",
                     "fadetime": "1.0",
                     "exposurespeedup": "1.2",
                     "exposurespeeddown": "0.85",
@@ -878,19 +878,22 @@ def main():
                 }.items():
                     ep_pp[k] = v
 
-            # Calibrated light_environment (SPEC.md §3.1.1 & §3.2)
+            # Calibrated light_environment (SPEC.md §3.1.1 & §3.2 + Stage 2 shadow crush fix)
             if c == "light_environment":
                 child["origin"] = Attribute.vec3("origin", [0.0, 0.0, 1200.0])
                 child["angles"] = Attribute.angle("angles", [51.87, 222.72, 0.0])
                 ep_le = child["entity_properties"].val_elem
                 for k, v in {
-                    "brightness": "2.7",
+                    "brightness": "2.9",
                     "color": "255 247 236",
-                    "bouncescale": "1.2",
+                    "skyintensity": "1.0",
+                    "skycolor": "220 232 248",
+                    "bouncescale": "1.45",
                     "angulardiameter": "1.2",
                     "skytexturescale": "1.1",
-                    "skybouncescale": "1.25",
-                    "skyambientbounce": "145 148 155",
+                    "skybouncescale": "1.6",
+                    "skyambientbounce": "180 188 205",
+                    "sunlightminbrightness": "36",
                     "skytexture": "df_v25_sky",
                     "directlight": "3",
                     "enabled": "1",
@@ -904,22 +907,22 @@ def main():
                 ep_sky = child["entity_properties"].val_elem
                 ep_sky["targetname"] = "df_v25_sky"
                 ep_sky["skyname"] = "materials/skybox/sky_de_nuke.vmat"
-                ep_sky["brightnessscale"] = "0.90"
+                ep_sky["brightnessscale"] = "1.0"
 
-            # Outer playable fallback env_combined_light_probe_volume (indoor_outdoor_level=0, flood_fill=1)
+            # Outer playable fallback env_combined_light_probe_volume (open sky origin, indoor_outdoor_level=0, flood_fill=0)
             if c == "env_combined_light_probe_volume":
                 if kept_outer_probe:
                     continue
                 kept_outer_probe = True
-                child["origin"] = Attribute.vec3("origin", [0.0, 0.0, 0.0])
+                child["origin"] = Attribute.vec3("origin", [0.0, -3500.0, 1800.0])
                 ep_lp = child["entity_properties"].val_elem
                 for k, v in {
                     "targetname": "df_lpv_outer",
                     "StartDisabled": "0",
-                    "box_mins": "-14500 -14500 -3500",
-                    "box_maxs": "14500 14500 4500",
+                    "box_mins": "-14500 -11000 -5300",
+                    "box_maxs": "14500 18000 2700",
                     "voxel_size": "108.0",
-                    "flood_fill": "1",
+                    "flood_fill": "0",
                     "voxelize": "1",
                     "indoor_outdoor_level": "0",
                     "edge_fade_dists": "64 64 32",
@@ -1275,7 +1278,8 @@ def main():
             cx, cy, cz = round((x0 + x1) * 0.5, 1), round((y0 + y1) * 0.5, 1), round((z0 + z1) * 0.5, 1)
             if max(abs(cx), abs(cy), abs(cz)) > 15950.0:
                 continue
-            vox = "36.0" if max(hx, hy) <= 900.0 else "48.0"
+            max_h = max(hx, hy, hz)
+            vox = "36.0" if max_h <= 650.0 else ("48.0" if max_h <= 1050.0 else "64.0")
             add_point_entity(
                 "env_combined_light_probe_volume",
                 [cx, cy, cz],
@@ -1286,7 +1290,7 @@ def main():
                     "box_mins": f"{-hx:.1f} {-hy:.1f} {-hz:.1f}",
                     "box_maxs": f"{hx:.1f} {hy:.1f} {hz:.1f}",
                     "voxel_size": vox,
-                    "flood_fill": "1",
+                    "flood_fill": "0",
                     "voxelize": "1",
                     "indoor_outdoor_level": "2",
                     "edge_fade_dists": "24 24 16",

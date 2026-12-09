@@ -69,35 +69,145 @@ def make_box_obj_yxz(x0: float, x1: float, y0: float, y1: float, z0: float, z1: 
     return lines, vi, vni, vti
 
 
+def make_prism_obj_yxz(pts_xy, z0: float, z1: float, uv_scale: float, v_off: int, vn_off: int, vt_off: int, mat_name: str):
+    """Build static watertight convex prism OBJ using even cyclic (x,y,z)->(y,z,x) so ModelDoc imports 1:1 with zero bone rotation."""
+    import math
+    lines = [f"usemtl {mat_name}"]
+    vi, vti, vni = v_off, vt_off, vn_off
+    n_pts = len(pts_xy)
+
+    # Top face (+Z)
+    lines.append("vn 0.0000 1.0000 0.0000")
+    for x, y in pts_xy:
+        lines.append(f"v {y:.4f} {z1:.4f} {x:.4f}")
+        lines.append(f"vt {x * uv_scale:.4f} {y * uv_scale:.4f}")
+    for i in range(1, n_pts - 1):
+        lines.append(f"f {vi}/{vti}/{vni} {vi+i}/{vti+i}/{vni} {vi+i+1}/{vti+i+1}/{vni}")
+    vi += n_pts
+    vti += n_pts
+    vni += 1
+
+    # Bottom face (-Z)
+    lines.append("vn 0.0000 -1.0000 0.0000")
+    for x, y in pts_xy:
+        lines.append(f"v {y:.4f} {z0:.4f} {x:.4f}")
+        lines.append(f"vt {x * uv_scale:.4f} {y * uv_scale:.4f}")
+    for i in range(1, n_pts - 1):
+        lines.append(f"f {vi}/{vti}/{vni} {vi+i+1}/{vti+i+1}/{vni} {vi+i}/{vti+i}/{vni}")
+    vi += n_pts
+    vti += n_pts
+    vni += 1
+
+    # Side walls (outward normals for CCW pts_xy)
+    for i in range(n_pts):
+        xa, ya = pts_xy[i]
+        xb, yb = pts_xy[(i + 1) % n_pts]
+        dx, dy = xb - xa, yb - ya
+        seg_len = math.hypot(dx, dy)
+        nx, ny = (dy / seg_len, -dx / seg_len) if seg_len > 1e-6 else (0.0, 0.0)
+        lines.append(f"vn {ny:.4f} 0.0000 {nx:.4f}")
+        quad = [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
+        for s_coord, (x, y, z) in zip([0.0, seg_len, seg_len, 0.0], quad):
+            lines.append(f"v {y:.4f} {z:.4f} {x:.4f}")
+            lines.append(f"vt {s_coord * uv_scale:.4f} {z * uv_scale:.4f}")
+        lines.append(f"f {vi}/{vti}/{vni} {vi+1}/{vti+1}/{vni} {vi+2}/{vti+2}/{vni}")
+        lines.append(f"f {vi}/{vti}/{vni} {vi+2}/{vti+2}/{vni} {vi+3}/{vti+3}/{vni}")
+        vi += 4
+        vti += 4
+        vni += 1
+    return lines, vi, vni, vti
+
+
 def build_planter_ground_fix():
-    print("=== STEP 1: Build sp_planter_ground_fix.vmdl (static OBJ, 0-deg) ===", flush=True)
-    # Ensure concrete/earth material mat_c4943c92106aaa6a.vmat + its textures are available in content/single for ModelDoc compile
-    for tname in ("0987779725e16628cad6941f.png", "normal.png", "rough.png", "black.png", "white.png"):
+    print("=== STEP 1: Build sp_planter_ground_fix.vmdl + sp_planter_sand_solid.vmat (static OBJ, 0-deg) ===", flush=True)
+    for tname in ("09f7a7393db6e541c35321a1.png", "0987779725e16628cad6941f.png", "normal.png", "rough.png", "black.png", "white.png"):
         ensure_tex(tname)
     mat_src = KAT_MATS / "mat_c4943c92106aaa6a.vmat"
     mat_dst = MAT_DIR / "mat_c4943c92106aaa6a.vmat"
     if not mat_dst.is_file() and mat_src.is_file():
         shutil.copy2(mat_src, mat_dst)
 
-    # Local origin sits at (-2856.0, 3730.0, 0.0) in world space!
-    # Box 1 (main strip closing m_ecd3fa71a628843e <-> m_5518063eb1c112f4 gap, north of canal curb Y=3395.78):
-    #   World X in [-2861.0, -2851.0] -> local [-5.0, +5.0]
-    #   World Y in [3396.0, 4080.0]   -> local [-334.0, +350.0]
-    #   World Z in [-16.0, 8.38]      -> local [-16.0, 8.38]
-    # Box 2 (north planter soil bed sealing alpha-tested sand/leaf gaps):
-    #   World X in [-2852.0, -2818.0] -> local [+4.0, +38.0]
-    #   World Y in [3940.0, 4080.0]   -> local [+210.0, +350.0]
-    #   World Z in [-16.0, 6.20]      -> local [-16.0, 6.20]
-    obj_lines = ["# sp_planter_ground_fix static OBJ"]
-    l1, vi, vni, vti = make_box_obj_yxz(-5.0, 5.0, -334.0, 350.0, -16.0, 8.38, 1.0 / 64.0, 1, 1, 1, "mat_c4943c92106aaa6a")
-    l2, vi, vni, vti = make_box_obj_yxz(4.0, 38.0, 210.0, 350.0, -16.0, 6.20, 1.0 / 64.0, vi, vni, vti, "mat_c4943c92106aaa6a")
-    obj_lines.extend(l1)
-    obj_lines.extend(l2)
+    # Opaque sand material matching mat_7e216fdcbb468202 (overlay509) albedo 09f7a7393db6e541c35321a1.png
+    sand_vmat = MAT_DIR / "sp_planter_sand_solid.vmat"
+    sand_vmat.write_text(
+        'Layer0\n'
+        '{\n'
+        '    shader "csgo_complex.vfx"\n'
+        '    F_PAINT_VERTEX_COLORS 0\n'
+        '    F_ALPHA_TEST 0\n'
+        '    F_TRANSLUCENT 0\n'
+        '    F_METALNESS_TEXTURE 1\n'
+        '    TextureColor "materials/df_v24/t/09f7a7393db6e541c35321a1.png"\n'
+        '    TextureNormal "materials/df_v24/t/normal.png"\n'
+        '    TextureRoughness "materials/df_v24/t/rough.png"\n'
+        '    TextureMetalness "materials/df_v24/t/black.png"\n'
+        '    TextureAmbientOcclusion "materials/df_v24/t/white.png"\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    rc_mat = subprocess.run(
+        [str(RC_EXE), "-i", str(sand_vmat), "-game", str(G), "-nop4", "-fshallow", "-outroot", str(R / "game")],
+        cwd=R, env=env, capture_output=True, text=True, timeout=180,
+    )
+    if rc_mat.returncode != 0:
+        print(rc_mat.stdout[-1500:], rc_mat.stderr[-1000:])
+        sys.exit(rc_mat.returncode)
+
+    # World origin of df_sp_planter_ground_fix in VMAP is (-2856.0, 3730.0, 0.0).
+    ox, oy = -2856.0, 3730.0
+    def to_local(pts):
+        return [(x - ox, y - oy) for x, y in pts]
+
+    # All slabs sit strictly BELOW wooden deck (Z=6.26) and BELOW overlay509 minima so nothing pokes above deck
+    # while 100% sealing transparent overlay509 decal holes + East planter pocket against the canal (-31..-114).
+    # Slab A (South planter bed): Y in [3448, 3576], East curb diagonal (-2626,3448)->(-2536,3566), Z in [-16.0, 3.70]
+    slab_a_w = [(-2908.0, 3448.0), (-2626.0, 3448.0), (-2536.0, 3566.0), (-2536.0, 3576.0), (-2908.0, 3576.0)]
+    # Slab B (East planter pocket south of stairs): X in [-2642, -2584], Y in [3684, 3777], Z in [-48.0, 2.40]
+    slab_b_w = [(-2642.0, 3684.0), (-2584.0, 3684.0), (-2584.0, 3777.0), (-2642.0, 3777.0)]
+    # Slab C1 (North planter west section): X in [-2925, -2635], Y in [4027, 4123], Z in [-16.0, 2.90]
+    slab_c1_w = [(-2925.0, 4027.0), (-2635.0, 4027.0), (-2635.0, 4123.0), (-2925.0, 4123.0)]
+    # Slab C2 (North planter east section, clear of stairs at Y=4025): X in [-2635, -2584], Y in [4031, 4123], Z in [-40.0, 2.90]
+    slab_c2_w = [(-2635.0, 4031.0), (-2584.0, 4031.0), (-2584.0, 4123.0), (-2635.0, 4123.0)]
+
+    obj_lines = ["# sp_planter_ground_fix static OBJ (opaque sand beneath overlay509 + east pocket)"]
+    la, vi, vni, vti = make_prism_obj_yxz(to_local(slab_a_w), -16.0, 3.70, 1.0 / 64.0, 1, 1, 1, "sp_planter_sand_solid")
+    lb, vi, vni, vti = make_prism_obj_yxz(to_local(slab_b_w), -48.0, 2.40, 1.0 / 64.0, vi, vni, vti, "sp_planter_sand_solid")
+    lc1, vi, vni, vti = make_prism_obj_yxz(to_local(slab_c1_w), -16.0, 2.90, 1.0 / 64.0, vi, vni, vti, "sp_planter_sand_solid")
+    lc2, vi, vni, vti = make_prism_obj_yxz(to_local(slab_c2_w), -40.0, 2.90, 1.0 / 64.0, vi, vni, vti, "sp_planter_sand_solid")
+    obj_lines.extend(la)
+    obj_lines.extend(lb)
+    obj_lines.extend(lc1)
+    obj_lines.extend(lc2)
 
     mdl_dir = C / "models" / "df_v24"
     mdl_dir.mkdir(parents=True, exist_ok=True)
     obj_path = mdl_dir / "sp_planter_ground_fix.obj"
     obj_path.write_text("\n".join(obj_lines) + "\n", encoding="utf-8")
+
+    def phys_box(xw0, xw1, yw0, yw1, zw0, zw1):
+        cx = 0.5 * (xw0 + xw1) - ox
+        cy = 0.5 * (yw0 + yw1) - oy
+        cz = 0.5 * (zw0 + zw1)
+        return (
+            '\t\t\t\t\t{\n'
+            '\t\t\t\t\t\t_class = "PhysicsShapeBox"\n'
+            '\t\t\t\t\t\tparent_bone = ""\n'
+            '\t\t\t\t\t\tsurface_prop = "dirt"\n'
+            '\t\t\t\t\t\tcollision_tags = "solid"\n'
+            f'\t\t\t\t\t\torigin = [ {cx:.3f}, {cy:.3f}, {cz:.3f} ]\n'
+            '\t\t\t\t\t\tangles = [ 0.0, 0.0, 0.0 ]\n'
+            f'\t\t\t\t\t\tdimensions = [ {xw1 - xw0:.3f}, {yw1 - yw0:.3f}, {zw1 - zw0:.3f} ]\n'
+            '\t\t\t\t\t},\n'
+        )
+
+    phys_boxes_kv = "".join([
+        phys_box(-2908.0, -2630.0, 3448.0, 3576.0, -16.0, 3.70),
+        phys_box(-2630.0, -2582.0, 3514.0, 3576.0, -16.0, 3.70),
+        phys_box(-2582.0, -2548.0, 3561.0, 3576.0, -16.0, 3.70),
+        phys_box(-2642.0, -2584.0, 3684.0, 3777.0, -48.0, 2.40),
+        phys_box(-2925.0, -2635.0, 4027.0, 4123.0, -16.0, 2.90),
+        phys_box(-2635.0, -2584.0, 4031.0, 4123.0, -40.0, 2.90),
+    ])
 
     vmdl_path = mdl_dir / "sp_planter_ground_fix.vmdl"
     vmdl_path.write_text(
@@ -114,9 +224,9 @@ def build_planter_ground_fix():
         '\t\t\t\t[\n'
         '\t\t\t\t\t{\n'
         '\t\t\t\t\t\t_class = "DefaultMaterialGroup"\n'
-        '\t\t\t\t\t\tremaps = [ { from = "mat_c4943c92106aaa6a.vmat" to = "materials/df_v24/mat_c4943c92106aaa6a.vmat" } ]\n'
+        '\t\t\t\t\t\tremaps = [ { from = "sp_planter_sand_solid.vmat" to = "materials/df_v24/sp_planter_sand_solid.vmat" } ]\n'
         '\t\t\t\t\t\tuse_global_default = true\n'
-        '\t\t\t\t\t\tglobal_default_material = "materials/df_v24/mat_c4943c92106aaa6a.vmat"\n'
+        '\t\t\t\t\t\tglobal_default_material = "materials/df_v24/sp_planter_sand_solid.vmat"\n'
         '\t\t\t\t\t},\n'
         '\t\t\t\t]\n'
         '\t\t\t},\n'
@@ -124,24 +234,7 @@ def build_planter_ground_fix():
         '\t\t\t\t_class = "PhysicsShapeList"\n'
         '\t\t\t\tchildren =\n'
         '\t\t\t\t[\n'
-        '\t\t\t\t\t{\n'
-        '\t\t\t\t\t\t_class = "PhysicsShapeBox"\n'
-        '\t\t\t\t\t\tparent_bone = ""\n'
-        '\t\t\t\t\t\tsurface_prop = "dirt"\n'
-        '\t\t\t\t\t\tcollision_tags = "solid"\n'
-        '\t\t\t\t\t\torigin = [ 0.0, 8.0, -3.81 ]\n'
-        '\t\t\t\t\t\tangles = [ 0.0, 0.0, 0.0 ]\n'
-        '\t\t\t\t\t\tdimensions = [ 10.0, 684.0, 24.38 ]\n'
-        '\t\t\t\t\t},\n'
-        '\t\t\t\t\t{\n'
-        '\t\t\t\t\t\t_class = "PhysicsShapeBox"\n'
-        '\t\t\t\t\t\tparent_bone = ""\n'
-        '\t\t\t\t\t\tsurface_prop = "dirt"\n'
-        '\t\t\t\t\t\tcollision_tags = "solid"\n'
-        '\t\t\t\t\t\torigin = [ 21.0, 280.0, -4.90 ]\n'
-        '\t\t\t\t\t\tangles = [ 0.0, 0.0, 0.0 ]\n'
-        '\t\t\t\t\t\tdimensions = [ 34.0, 140.0, 22.20 ]\n'
-        '\t\t\t\t\t},\n'
+        f'{phys_boxes_kv}'
         '\t\t\t\t]\n'
         '\t\t\t},\n'
         '\t\t\t{\n'
@@ -588,7 +681,7 @@ if __name__ == "__main__":
     build_planter_ground_fix()
     glass_list = build_glass_materials()
     emissive_list = build_emissive_materials()
-    fixed_all = sorted(set(glass_list + ["mat_c4943c92106aaa6a.vmat_c"] + emissive_list))
+    fixed_all = sorted(set(glass_list + ["mat_c4943c92106aaa6a.vmat_c", "sp_planter_sand_solid.vmat_c"] + emissive_list))
     manifest_p = R / "light_export" / "fixed_v24_vmats.json"
     manifest_p.write_text(json.dumps(fixed_all, indent=2), encoding="utf-8")
     print(f"  Wrote {manifest_p} ({len(fixed_all)} vmat_c entries)", flush=True)

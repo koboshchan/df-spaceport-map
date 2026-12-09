@@ -265,7 +265,19 @@ def main():
         p = G / rel
         assert p.is_file(), f"Missing compiled UI file: {p}"
         manifest[rel] = str(p)
-    print(f"[4/4] Panorama UI files staged: {len(ui_rels)} (total manifest={len(manifest)})", flush=True)
+    mv_ui_root = Path(r"F:\dfcs\df-containers-20261204\mapvote_ui\compiled")
+    mv_rels = [
+        "panorama/layout/custom_game/raid_mapvote.vxml_c",
+        "panorama/styles/custom_game/raid_mapvote.vcss_c",
+        "panorama/images/custom_game/mv_spaceport.vtex_c",
+        "panorama/images/custom_game/mv_zerodam.vtex_c",
+        "panorama/images/custom_game/mv_tideprison.vtex_c",
+    ]
+    for rel in mv_rels:
+        p = mv_ui_root / rel
+        assert p.is_file(), f"Missing compiled MapVote UI file: {p}"
+        manifest[rel] = str(p)
+    print(f"[4/4] Panorama UI files staged: {len(ui_rels) + len(mv_rels)} (total manifest={len(manifest)})", flush=True)
 
     man_p = STAGE_DIR / "manifest.json"
     rem_p = STAGE_DIR / "remove.json"
