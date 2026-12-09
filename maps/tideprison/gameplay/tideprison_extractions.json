@@ -64,16 +64,5 @@
       -162.643
     ],
     "yaw": 0.0
-  },
-  {
-    "name": "BP_PlayerExit_NoMesh_2",
-    "type": "BP_PlayerExit_NoMesh_C",
-    "kind": "normal",
-    "pos": [
-      -18197.572,
-      -18115.183,
-      3274.034
-    ],
-    "yaw": 90.0
   }
 ]

@@ -27,10 +27,70 @@ GAME = ROOT / "game" / "zerodam"
 TEMPLATE_VMAP = Path(r"F:\dfcs\spaceport-kat-rebuild-20261105\template.vmap")
 CS = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive")
 RC_EXE = CS / "game" / "bin" / "win64" / "resourcecompiler.exe"
+S2V_EXE = Path(r"F:\dfcs\spaceport-kat-rebuild-20261105\vrf\Source2Viewer-CLI.exe")
+
+
+def load_or_compute_model_diags() -> dict[str, float]:
+    """Load cached MDAT bounding diagonals for compiled models, or compute via Source2Viewer-CLI."""
+    cache_path = ASSETS / "model_diags.json"
+    mdl_dir = GAME / "models" / "df_zd"
+    files = sorted(mdl_dir.glob("*.vmdl_c"))
+    if cache_path.is_file():
+        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        if len(cached) >= len(files) and all(f.stem.lower() in cached for f in files[:50]):
+            return cached
+    import shutil
+    from concurrent.futures import ThreadPoolExecutor
+    tmp = ROOT / "env" / "diag_bins"
+    if tmp.exists():
+        shutil.rmtree(tmp, ignore_errors=True)
+    for i in range(8):
+        (tmp / f"b{i}").mkdir(parents=True, exist_ok=True)
+    for idx_f, fp in enumerate(files):
+        os.link(fp, tmp / f"b{idx_f % 8}" / fp.name)
+    def run_b(sd: Path) -> str:
+        return subprocess.run([str(S2V_EXE), "-i", str(sd), "--recursive", "--threads", "1", "-b", "MDAT"], capture_output=True, text=True).stdout
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        outs = list(ex.map(run_b, [tmp / f"b{i}" for i in range(8)]))
+    shutil.rmtree(tmp, ignore_errors=True)
+    file_pat = re.compile(r"^\[\d+/\d+\]\s+(.+?\.vmdl_c)\s*$")
+    min_pat = re.compile(r"m_vMinBounds\s*=\s*\[\s*([-\d.eE+]+),\s*([-\d.eE+]+),\s*([-\d.eE+]+)\s*\]")
+    max_pat = re.compile(r"m_vMaxBounds\s*=\s*\[\s*([-\d.eE+]+),\s*([-\d.eE+]+),\s*([-\d.eE+]+)\s*\]")
+    diags: dict[str, float] = {}
+    for out in outs:
+        cur = None
+        mn = None
+        for ln in out.splitlines():
+            fm = file_pat.match(ln)
+            if fm:
+                cur = Path(fm.group(1)).stem.lower()
+                mn = None
+                continue
+            if cur is None:
+                continue
+            if mn is None:
+                m1 = min_pat.search(ln)
+                if m1:
+                    mn = [float(m1.group(j)) for j in (1, 2, 3)]
+            else:
+                m2 = max_pat.search(ln)
+                if m2:
+                    mx = [float(m2.group(j)) for j in (1, 2, 3)]
+                    diags[cur] = round(math.sqrt(sum((mx[j] - mn[j]) ** 2 for j in range(3))), 3)
+                    cur = None
+                    mn = None
+    cache_path.write_text(json.dumps(diags, indent=2), encoding="utf-8")
+    return diags
 
 MAP_NAME = "kobosh_dfcs_zerodam"
 SCALE = 0.36
 OX, OY, OZ = -129600.0, -275760.0, 6120.0
+MAX_COORD = 15950.0
+CONTAINER_RULES_PATH = Path(r"F:\dfcs\df-containers-20261204\container_orientation_rules.json")
+
+
+def in_bounds_cs2(pos) -> bool:
+    return max(abs(float(pos[0])), abs(float(pos[1])), abs(float(pos[2]))) <= MAX_COORD
 
 # Verified MapInfoConfig_Dam.uasset world bounds for MS23_Dam_4K_Mip1.png
 RADAR_CX, RADAR_CY = 358155.7, -750191.75
@@ -97,6 +157,24 @@ def ue_to_cs2_ang(rot):
         round((-float(rot[1])) % 360.0, 3),
         round(float(rot[2]) % 360.0, 3),
     ]
+
+
+def kelvin_to_rgb01(temp_k: float) -> tuple[float, float, float]:
+    """Convert Kelvin color temperature [1500..15000] to sRGB [0..1] multiplier (Tanner Helland)."""
+    t = max(1000.0, min(40000.0, float(temp_k))) / 100.0
+    if t <= 66.0:
+        r = 255.0
+        g = 99.4708025861 * math.log(max(t, 1.0)) - 161.1195681661
+        b = 0.0 if t <= 19.0 else 138.5177312231 * math.log(max(t - 10.0, 1.0)) - 305.0447927307
+    else:
+        r = 329.698727446 * ((t - 60.0) ** -0.1332047592)
+        g = 288.1221695283 * ((t - 60.0) ** -0.0755148492)
+        b = 255.0
+    return (
+        max(0.0, min(1.0, r / 255.0)),
+        max(0.0, min(1.0, g / 255.0)),
+        max(0.0, min(1.0, b / 255.0)),
+    )
 
 
 def parse_vmap(text: str):
@@ -282,7 +360,42 @@ def export_gameplay_specs():
     seen_exit = []
     seen_cnt = set()
 
-    # Load per-container-BP internal SkeletalMesh RelativeRotation & RelativeLocation offsets!
+    def _ue_rot_mat(pitch_deg: float, yaw_deg: float, roll_deg: float) -> np.ndarray:
+        sp, cp = math.sin(math.radians(pitch_deg)), math.cos(math.radians(pitch_deg))
+        sy, cy = math.sin(math.radians(yaw_deg)), math.cos(math.radians(yaw_deg))
+        sr, cr = math.sin(math.radians(roll_deg)), math.cos(math.radians(roll_deg))
+        # Column-vector UE4 rotation matrix (columns = Forward X, Right Y, Up Z)
+        return np.array([
+            [cp * cy, sr * sp * cy - cr * sy, -(cr * sp * cy + sr * sy)],
+            [cp * sy, sr * sp * sy + cr * cy, cy * sr - cr * sp * sy],
+            [sp,      -sr * cp,               cr * cp],
+        ], dtype=np.float64)
+
+    def _cs2_qangle_mat(pitch_deg: float, yaw_deg: float, roll_deg: float) -> np.ndarray:
+        sp, cp = math.sin(math.radians(pitch_deg)), math.cos(math.radians(pitch_deg))
+        sy, cy = math.sin(math.radians(yaw_deg)), math.cos(math.radians(yaw_deg))
+        sr, cr = math.sin(math.radians(roll_deg)), math.cos(math.radians(roll_deg))
+        rz = np.array([[cy, -sy, 0.0], [sy, cy, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+        ry = np.array([[cp, 0.0, sp], [0.0, 1.0, 0.0], [-sp, 0.0, cp]], dtype=np.float64)
+        rx = np.array([[1.0, 0.0, 0.0], [0.0, cr, -sr], [0.0, sr, cr]], dtype=np.float64)
+        return rz @ ry @ rx
+
+    def _mat_to_cs2_qangle(R: np.ndarray):
+        s_neg = max(-1.0, min(1.0, float(-R[2, 0])))
+        pitch = math.degrees(math.asin(s_neg))
+        if abs(float(R[2, 0])) < 0.9999:
+            yaw = math.degrees(math.atan2(float(R[1, 0]), float(R[0, 0])))
+            roll = math.degrees(math.atan2(float(R[2, 1]), float(R[2, 2])))
+        else:
+            yaw = math.degrees(math.atan2(float(-R[0, 1]), float(R[1, 1])))
+            roll = 0.0
+        return pitch, yaw, roll
+
+    # Load M5 container_orientation_rules.json + fallback container_bp_offsets.json
+    c_rules_data = json.loads(CONTAINER_RULES_PATH.read_text(encoding="utf-8")) if CONTAINER_RULES_PATH.is_file() else {}
+    bp_overrides = {k.lower(): v for k, v in (c_rules_data.get("bp_component_overrides") or {}).items()}
+    cid_rules = c_rules_data.get("container_rules") or {}
+
     bp_off_path = EXTRACTED / "container_bp_offsets.json"
     bp_mesh_off = {}
     if bp_off_path.exists():
@@ -291,6 +404,8 @@ def export_gameplay_specs():
                 if "SkeletalMesh" in comp.get("type", "") and comp.get("mesh"):
                     bp_mesh_off[bp_name.lower()] = (comp.get("loc") or [0.0, 0.0, 0.0], comp.get("rot") or [0.0, 0.0, 0.0])
                     break
+
+    rz_m90 = _cs2_qangle_mat(0.0, -90.0, 0.0)
 
     for ln in open(EXTRACTED / "all_gameplay_actors.jsonl", encoding="utf-8"):
         d = json.loads(ln)
@@ -301,36 +416,64 @@ def export_gameplay_specs():
         key = (round(pos[0], 0), round(pos[1], 0), round(pos[2], 0))
 
         if t == "PlayerStart":
-            if key not in seen_spawn and abs(pos[0]) < 15800 and abs(pos[1]) < 15800:
+            if key not in seen_spawn and in_bounds_cs2([pos[0], pos[1], pos[2] + 16.0]):
                 seen_spawn.add(key)
                 spawns.append({"name": d["name"], "pos": pos, "yaw": ang[1], "tag": str(d.get("props", {}).get("PlayerStartTag", ""))})
         elif any(k in tl for k in ("playerexit", "solsluiceevacuation", "exitpayment")):
-            if not any(math.dist(pos, e["pos"]) < 180.0 for e in seen_exit):
+            if in_bounds_cs2(pos) and not any(math.dist(pos, e["pos"]) < 180.0 for e in seen_exit):
                 kind = "pay" if "payment" in tl else ("sluice" if "sluice" in tl else "normal")
                 ex_obj = {"name": d["name"], "type": t, "kind": kind, "pos": pos, "yaw": ang[1]}
                 seen_exit.append(ex_obj)
                 extractions.append(ex_obj)
-        elif tl in BP_TO_CONTAINER_ID:
-            if key not in seen_cnt and abs(pos[0]) < 15800 and abs(pos[1]) < 15800:
-                seen_cnt.add(key)
-                c_pos = pos
-                c_yaw = ang[1]
-                if tl in bp_mesh_off:
-                    rloc, rrot = bp_mesh_off[tl]
-                    ay_rad = math.radians(float(d["rot"][1]))
-                    ca, sa = math.cos(ay_rad), math.sin(ay_rad)
-                    ux = float(d["pos"][0]) + ca * float(rloc[0]) - sa * float(rloc[1])
-                    uy = float(d["pos"][1]) + sa * float(rloc[0]) + ca * float(rloc[1])
-                    uz = float(d["pos"][2]) + float(rloc[2])
-                    c_pos = ue_to_cs2_pos([ux, uy, uz])
-                    c_yaw = round((-(float(d["rot"][1]) + float(rrot[1]))) % 360.0, 3)
-                containers.append({
-                    "id": BP_TO_CONTAINER_ID[tl],
-                    "bp": t,
-                    "name": d["name"],
-                    "pos": c_pos,
-                    "ang": [0.0, c_yaw, 0.0],
-                })
+        elif tl in BP_TO_CONTAINER_ID or tl in bp_overrides:
+            if key not in seen_cnt:
+                cid = (bp_overrides[tl].get("container_id") if tl in bp_overrides else None) or BP_TO_CONTAINER_ID[tl]
+                if tl in bp_overrides:
+                    rloc = list(bp_overrides[tl].get("rloc") or [0.0, 0.0, 0.0])
+                    rrot = list(bp_overrides[tl].get("rrot") or [0.0, 0.0, 0.0])
+                elif tl in bp_mesh_off:
+                    rloc, rrot = list(bp_mesh_off[tl][0]), list(bp_mesh_off[tl][1])
+                else:
+                    rloc, rrot = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+
+                # Militarybox7/8 base crate StaticMesh (SM_Generic_Militarybox_01/02) is absent from df_zd; zero rloc.z so container rests on floor
+                if tl in ("bp_interactorcontainer_militarybox7_c", "bp_interactorcontainer_militarybox8_c"):
+                    rloc[2] = 0.0
+
+                pa, ya, ra = float(d["rot"][0]), float(d["rot"][1]), float(d["rot"][2])
+                pc, yc, rc = float(rrot[0]), float(rrot[1]), float(rrot[2])
+
+                world_pos_ue = np.asarray(d["pos"], dtype=np.float64) + _ue_rot_mat(pa, ya, ra) @ np.asarray(rloc, dtype=np.float64)
+                c_pos = ue_to_cs2_pos(world_pos_ue)
+
+                R_cs2 = _cs2_qangle_mat(-pa, -ya, ra) @ _cs2_qangle_mat(-pc, -yc, rc) @ rz_m90
+                cp_deg, cy_deg, cr_deg = _mat_to_cs2_qangle(R_cs2)
+
+                rule = cid_rules.get(cid) or {}
+                clamp_upright = bool(rule.get("clamp_upright", True))
+                max_tilt = float(rule.get("max_tilt_deg", 0.0))
+                if clamp_upright or max(abs(cp_deg), abs(cr_deg)) > max_tilt:
+                    cp_deg = 0.0
+                    cr_deg = 0.0
+                    if abs(float(R_cs2[2, 0])) > 0.98:
+                        cy_deg = (-ya - yc - 90.0) % 360.0
+                    else:
+                        cy_deg = math.degrees(math.atan2(float(R_cs2[1, 0]), float(R_cs2[0, 0]))) % 360.0
+                else:
+                    cp_deg = cp_deg % 360.0
+                    cy_deg = cy_deg % 360.0
+                    cr_deg = cr_deg % 360.0
+
+                c_ang = [round(cp_deg, 3) % 360.0, round(cy_deg, 3) % 360.0, round(cr_deg, 3) % 360.0]
+                if in_bounds_cs2(c_pos):
+                    seen_cnt.add(key)
+                    containers.append({
+                        "id": cid,
+                        "bp": t,
+                        "name": d["name"],
+                        "pos": c_pos,
+                        "ang": c_ang,
+                    })
 
     # Space out 32 distinct squad spawns across Zero Dam (>= 500 CS2 units apart!)
     spaced_spawns = []
@@ -349,14 +492,14 @@ def export_gameplay_specs():
         cid = c["id"]
         yaw_rad = math.radians(c["ang"][1])
         # Offset 38 units in front of container (containers face +X at yaw=0)
-        lx = round(c["pos"][0] + math.cos(yaw_rad) * 38.0, 2)
-        ly = round(c["pos"][1] + math.sin(yaw_rad) * 38.0, 2)
-        lz = round(c["pos"][2] + 6.0, 2)
+        lx = round(max(-MAX_COORD, min(MAX_COORD, c["pos"][0] + math.cos(yaw_rad) * 38.0)), 2)
+        ly = round(max(-MAX_COORD, min(MAX_COORD, c["pos"][1] + math.sin(yaw_rad) * 38.0)), 2)
+        lz = round(max(-MAX_COORD, min(MAX_COORD, c["pos"][2] + 6.0)), 2)
         pt = {"pos": [lx, ly, lz], "yaw": c["ang"][1], "label": f"zd_{cid}_{ci}"}
         if cid == "safe_code":
             loose_loot["safe"].append(pt)
             if len(loose_loot["hoa"]) < 8:
-                loose_loot["hoa"].append({"pos": [round(lx + 18.0, 2), ly, lz], "yaw": c["ang"][1], "label": f"zd_hoa_{ci}"})
+                loose_loot["hoa"].append({"pos": [round(max(-MAX_COORD, min(MAX_COORD, lx + 18.0)), 2), ly, lz], "yaw": c["ang"][1], "label": f"zd_hoa_{ci}"})
         elif cid in HIGH_VALUE_CONTAINERS:
             if len(loose_loot["hoa"]) < 8 and cid in ("server_rack", "aviation_crate"):
                 loose_loot["hoa"].append(pt)
@@ -416,6 +559,8 @@ def main():
     seen_static = set()
     ov_applied = 0
 
+    SKIP_NAME_SUBSTRS = ("fogbox", "sm_emissive_plane")
+
     for ln in open(EXTRACTED / "placements.jsonl", encoding="utf-8"):
         d = json.loads(ln)
         sc = d["scope"]
@@ -426,19 +571,22 @@ def main():
         h16 = info["hash"]
         if f"m_{h16}" not in compiled_props:
             continue
-        # Skip FogBox helper meshes completely so they never occlude interiors!
-        if "fogbox" in info["name"].lower():
+        if d["layer"] in ("Decorations_SQ", "Decorations_SSQ"):
+            continue
+        nm_lo = info["name"].lower()
+        if nm_lo == "cube" or any(k in nm_lo for k in SKIP_NAME_SUBSTRS):
             continue
 
         pos = ue_to_cs2_pos(d["pos"])
         if abs(d["pos"][0]) < 1.0 and abs(d["pos"][1]) < 1.0:
             continue
-        if sc == "shared" and (abs(pos[0]) > 20000.0 or abs(pos[1]) > 20000.0):
+        # Strictly clamp ALL scopes (shared, underground, without_event, with_event, etc.) inside [-15950, +15950]!
+        if not in_bounds_cs2(pos):
             continue
 
         ang = ue_to_cs2_ang(d["rot"])
         scl = [round(float(s), 4) for s in d["scale"]]
-        if any(abs(s) < 1e-4 or abs(s) > 200.0 for s in scl):
+        if any(abs(s) < 1e-4 or abs(s) > 20.0 for s in scl):
             continue
         solid = is_solid_placement(info["name"], d["layer"], d.get("colEnabled"), d.get("colProfile"))
         model_rel = resolve_model_rel(h16, d.get("overrideMats"))
@@ -460,7 +608,7 @@ def main():
             if dedup_k in seen_static:
                 continue
             seen_static.add(dedup_k)
-            static_props.append((model_rel, pos, ang, scl, solid, d["actor"], d["layer"], int(info.get("lod0Tris", 0))))
+            static_props.append((model_rel, pos, ang, scl, solid, d["actor"], d["layer"], int(info.get("lod0Tris", 0)), info["name"]))
 
     # Add decoded native foliage (Trees, Bushes, DecorationFoliage, Grass) from foliage_native_placements.jsonl
     fol_added = 0
@@ -472,6 +620,8 @@ def main():
         for ln in open(fol_native_path, encoding="utf-8-sig"):
             f = json.loads(ln)
             layer = f["layer"]
+            if layer in ("Decorations_SQ", "Decorations_SSQ"):
+                continue
             info = mi.get(f["mesh"])
             if not info or f"m_{info['hash']}" not in compiled_props:
                 continue
@@ -480,15 +630,16 @@ def main():
             scl = [round(float(s), 4) for s in f["scale"]]
             if any(s < 0.05 or s > 20.0 for s in scl):
                 continue
+            if not in_bounds_cs2(pos):
+                continue
             if layer == "Tree":
-                if abs(pos[0]) > 19500.0 or abs(pos[1]) > 19500.0:
-                    continue
+                pass
             elif layer == "DecorationFoliage":
-                if not (-16500.0 <= pos[0] <= 16000.0 and -14000.0 <= pos[1] <= 15000.0):
+                if not (-15950.0 <= pos[0] <= 15950.0 and -14000.0 <= pos[1] <= 15000.0):
                     continue
             else:
                 # Playable Zero Dam bounds for Bushes & Grass
-                if not (-16000.0 <= pos[0] <= 15500.0 and -13500.0 <= pos[1] <= 14500.0):
+                if not (-15950.0 <= pos[0] <= 15500.0 and -13500.0 <= pos[1] <= 14500.0):
                     continue
                 if layer == "Bushes" and "small_rock" in mname_lo:
                     # Thin 18k tiny 1000-tri pebbles (17M tris) to 1 in 5 while keeping 100% of real bushes!
@@ -507,7 +658,7 @@ def main():
             if dedup_k in seen_static:
                 continue
             seen_static.add(dedup_k)
-            static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, False, layer, layer, int(info.get("lod0Tris", 0))))
+            static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, False, layer, layer, int(info.get("lod0Tris", 0)), info["name"]))
             fol_added += 1
             fol_cat_counts[layer] += 1
         print(f"Loaded native foliage placements: {fol_added:,} {dict(fol_cat_counts)}", flush=True)
@@ -519,7 +670,7 @@ def main():
                 if not info or f"m_{info['hash']}" not in compiled_props:
                     continue
                 pos = ue_to_cs2_pos(f["pos"])
-                if abs(pos[0]) > 19500.0 or abs(pos[1]) > 19500.0:
+                if not in_bounds_cs2(pos):
                     continue
                 ang = ue_to_cs2_ang(f["rot"])
                 scl = [round(float(s), 4) for s in f["scale"]]
@@ -530,7 +681,7 @@ def main():
                 if dedup_k in seen_static:
                     continue
                 seen_static.add(dedup_k)
-                static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, False, f["layer"], f["layer"], int(info.get("lod0Tris", 0))))
+                static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, False, f["layer"], f["layer"], int(info.get("lod0Tris", 0)), info["name"]))
                 fol_added += 1
 
     # Add extracted InterActor doors & vehicle glass panels (interactor_meshes.json)
@@ -542,11 +693,11 @@ def main():
             if not info or f"m_{info['hash']}" not in compiled_props:
                 continue
             pos = ue_to_cs2_pos(ia["pos"])
-            if abs(pos[0]) > 18000.0 or abs(pos[1]) > 18000.0:
+            if not in_bounds_cs2(pos):
                 continue
             ang = ue_to_cs2_ang(ia["rot"])
             scl = [round(float(s), 4) for s in ia["scale"]]
-            if any(abs(s) < 1e-4 or abs(s) > 50.0 for s in scl):
+            if any(abs(s) < 1e-4 or abs(s) > 20.0 for s in scl):
                 continue
             mstem = f"m_{info['hash']}"
             dedup_k = (mstem, round(pos[0], 1), round(pos[1], 1), round(pos[2], 1), round(ang[1], 1))
@@ -555,7 +706,7 @@ def main():
             seen_static.add(dedup_k)
             # Keep doors non-blocking so players can walk into buildings cleanly, glass solid/non-blocking!
             is_door = "door" in ia.get("actorType", "").lower() or "door" in info["name"].lower()
-            static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, not is_door, ia["actor"], "InterActors", int(info.get("lod0Tris", 0))))
+            static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, not is_door, ia["actor"], "InterActors", int(info.get("lod0Tris", 0)), info["name"]))
             ia_added += 1
 
     (ROOT / "gameplay" / "dam_event_states.json").write_text(json.dumps(dam_event_states, indent=2), encoding="utf-8")
@@ -565,16 +716,86 @@ def main():
         flush=True,
     )
 
-    # Assemble CS2 VMAP from template.vmap with Spaceport R30 clean daylight lighting!
+    # Write and compile calibrated Zero Dam .vpost tonemapper asset (SPEC.md §3.1.5)
+    vpost_src = CONTENT / "lighting" / "postprocessing" / "zerodam_postprocess.vpost"
+    vpost_src.parent.mkdir(parents=True, exist_ok=True)
+    vpost_src.write_text(
+        '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->\n'
+        '{\n'
+        '\t_class = "CPostProcessData"\n'
+        '\tm_layers =\n'
+        '\t[\n'
+        '\t\t{\n'
+        '\t\t\t_class = "CToneMappingLayer"\n'
+        '\t\t\tm_name = "Tone Mapping"\n'
+        '\t\t\tm_nOpacityPercent = 100\n'
+        '\t\t\tm_bVisible = true\n'
+        '\t\t\tm_pLayerMask = null\n'
+        '\t\t\tm_params =\n'
+        '\t\t\t{\n'
+        '\t\t\t\tm_flExposureBias = 0.0\n'
+        '\t\t\t\tm_flShoulderStrength = 0.15\n'
+        '\t\t\t\tm_flLinearStrength = 0.50\n'
+        '\t\t\t\tm_flLinearAngle = 0.10\n'
+        '\t\t\t\tm_flToeStrength = 0.22\n'
+        '\t\t\t\tm_flToeNum = 0.02\n'
+        '\t\t\t\tm_flToeDenom = 0.30\n'
+        '\t\t\t\tm_flWhitePoint = 3.8\n'
+        '\t\t\t\tm_flLuminanceSource = 0.0\n'
+        '\t\t\t\tm_flExposureBiasShadows = 0.15\n'
+        '\t\t\t\tm_flExposureBiasHighlights = 0.0\n'
+        '\t\t\t\tm_flMinShadowLum = 0.0\n'
+        '\t\t\t\tm_flMaxShadowLum = 0.0\n'
+        '\t\t\t\tm_flMinHighlightLum = 0.0\n'
+        '\t\t\t\tm_flMaxHighlightLum = 0.0\n'
+        '\t\t\t}\n'
+        '\t\t},\n'
+        '\t\t{\n'
+        '\t\t\t_class = "CBloomLayer"\n'
+        '\t\t\tm_name = "Bloom"\n'
+        '\t\t\tm_nOpacityPercent = 100\n'
+        '\t\t\tm_bVisible = true\n'
+        '\t\t\tm_pLayerMask = null\n'
+        '\t\t\tm_params =\n'
+        '\t\t\t{\n'
+        '\t\t\t\tm_blendMode = "BLOOM_BLEND_SCREEN"\n'
+        '\t\t\t\tm_flBloomStrength = 0.03\n'
+        '\t\t\t\tm_flScreenBloomStrength = 1.0\n'
+        '\t\t\t\tm_flBlurBloomStrength = 0.0\n'
+        '\t\t\t\tm_flBloomThreshold = 1.15\n'
+        '\t\t\t\tm_flBloomThresholdWidth = 1.0\n'
+        '\t\t\t\tm_flSkyboxBloomStrength = 1.0\n'
+        '\t\t\t\tm_flBloomStartValue = 1.0\n'
+        '\t\t\t\tm_flComputeBloomStrength = 0.03\n'
+        '\t\t\t\tm_flComputeBloomThreshold = 1.15\n'
+        '\t\t\t\tm_flComputeBloomRadius = 0.6\n'
+        '\t\t\t\tm_flBlurWeight = [ 0.2, 0.2, 0.2, 0.2, 0.2 ]\n'
+        '\t\t\t\tm_vBlurTint = [ [ 1.0, 1.0, 1.0 ], [ 1.0, 1.0, 1.0 ], [ 1.0, 1.0, 1.0 ], [ 1.0, 1.0, 1.0 ], [ 1.0, 1.0, 1.0 ] ]\n'
+        '\t\t\t}\n'
+        '\t\t},\n'
+        '\t]\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    rc_env = os.environ.copy()
+    for k in ["TEMP", "TMP", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "HOME"]:
+        p = ROOT / "env" / k
+        p.mkdir(parents=True, exist_ok=True)
+        rc_env[k] = str(p)
+    subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f", str(vpost_src)], env=rc_env, check=True)
+
+    # Assemble CS2 VMAP from template.vmap with calibrated SPEC.md §3.1 lighting!
     root = parse_vmap(TEMPLATE_VMAP.read_text(encoding="utf-8"))
     world = root["world"].val_elem
     proto_prop = next(e for e in walk_dmx(root) if elem_cls(e) == "prop_static")
 
     spawn_proto_t = None
     spawn_proto_ct = None
+    kept_ppv = False
+    kept_outer_probe = False
 
     def strip_and_fix_lighting(e):
-        nonlocal spawn_proto_t, spawn_proto_ct
+        nonlocal spawn_proto_t, spawn_proto_ct, kept_ppv, kept_outer_probe
         if "children" not in e:
             return
         keep = []
@@ -584,27 +805,49 @@ def main():
                 spawn_proto_t = copy.deepcopy(child)
             elif c == "info_player_counterterrorist" and spawn_proto_ct is None:
                 spawn_proto_ct = copy.deepcopy(child)
-            # Strip old template props, spawns, triggers, AND dim dust2/anubis post_processing_volume & env_cubemap_fog!
+            # Strip old template props, spawns, triggers, and fog volumes
             if c in (
                 "prop_static", "prop_dynamic", "prop_dynamic_override", "prop_physics",
                 "info_player_terrorist", "info_player_counterterrorist",
                 "func_bomb_target", "func_buyzone", "light_omni2",
-                "post_processing_volume", "env_cubemap_fog", "env_gradient_fog",
+                "env_cubemap_fog", "env_gradient_fog",
             ):
                 continue
 
-            # Upgrade light_environment to exact Spaceport R30 crisp daylight!
+            if c == "post_processing_volume":
+                if kept_ppv:
+                    continue
+                kept_ppv = True
+                child["origin"] = Attribute.vec3("origin", [0.0, 0.0, 0.0])
+                child["angles"] = Attribute.angle("angles", [0.0, 0.0, 0.0])
+                ep_pp = child["entity_properties"].val_elem
+                for k, v in {
+                    "targetname": "zd_master_postprocess",
+                    "startdisabled": "0",
+                    "master": "1",
+                    "enableexposure": "1",
+                    "minexposure": "0.80",
+                    "maxexposure": "1.35",
+                    "fadetime": "1.0",
+                    "exposurespeedup": "1.2",
+                    "exposurespeeddown": "0.85",
+                    "exposurecompensation": "0.0",
+                    "postprocessing": "lighting/postprocessing/zerodam_postprocess.vpost",
+                }.items():
+                    ep_pp[k] = v
+
+            # Calibrated SPEC.md §3.1.1 Zero Dam light_environment
             if c == "light_environment":
-                child["angles"] = Attribute.angle("angles", [42.0, 235.0, 0.0])
+                child["angles"] = Attribute.angle("angles", [48.32, 244.86, 0.0])
                 ep_le = child["entity_properties"].val_elem
                 for k, v in {
-                    "brightness": "4.5",
+                    "brightness": "3.0",
                     "color": "255 247 236",
-                    "bouncescale": "1.3",
+                    "bouncescale": "1.2",
                     "angulardiameter": "1.2",
-                    "skytexturescale": "1.5",
-                    "skybouncescale": "1.3",
-                    "skyambientbounce": "140 130 115",
+                    "skytexturescale": "1.1",
+                    "skybouncescale": "1.25",
+                    "skyambientbounce": "145 148 155",
                     "skytexture": "df_v25_sky",
                     "directlight": "3",
                     "enabled": "1",
@@ -612,26 +855,31 @@ def main():
                 }.items():
                     ep_le[k] = v
 
-            # Upgrade env_sky to Spaceport R30 clean blue daylight sky (sky_de_nuke)!
+            # Calibrated env_sky
             if c == "env_sky":
                 ep_sky = child["entity_properties"].val_elem
                 ep_sky["targetname"] = "df_v25_sky"
                 ep_sky["skyname"] = "materials/skybox/sky_de_nuke.vmat"
                 ep_sky["brightnessscale"] = "1.0"
 
-            # Upgrade env_combined_light_probe_volume to Spaceport R30 clean probe grid covering all of Zero Dam!
+            # Outer playable fallback env_combined_light_probe_volume (zoned interior volumes added below!)
             if c == "env_combined_light_probe_volume":
+                if kept_outer_probe:
+                    continue
+                kept_outer_probe = True
                 child["origin"] = Attribute.vec3("origin", [0.0, 0.0, 500.0])
                 ep_lp = child["entity_properties"].val_elem
                 for k, v in {
-                    "box_mins": "-16500 -16500 -2500",
-                    "box_maxs": "16500 16500 3500",
-                    "voxel_size": "128.0",
-                    "flood_fill": "0",
+                    "targetname": "zd_outer_probe",
+                    "box_mins": "-15950 -15950 -2500",
+                    "box_maxs": "15950 15950 4500",
+                    "voxel_size": "108.0",
+                    "flood_fill": "1",
                     "voxelize": "1",
+                    "indoor_outdoor_level": "0",
                     "bakenearz": "2.0",
                     "bakefarz": "16384.0",
-                    "edge_fade_dists": "0 0 0",
+                    "edge_fade_dists": "64 64 32",
                 }.items():
                     ep_lp[k] = v
 
@@ -644,7 +892,7 @@ def main():
     new_children = []
     idx_counter = 0
 
-    def add_prop_static(model_rel, pos, ang, scl, solid, tag, bake_light=False, cast_shadow=True, fade_min=None, fade_max=None):
+    def add_prop_static(model_rel, pos, ang, scl, solid, tag, bake_light=False, cast_shadow=True, fade_min=None, fade_max=None, in_cubemap=None):
         nonlocal idx_counter
         ep = Element("entity_properties", "EditGameClassProps", uuid.uuid5(uuid.NAMESPACE_URL, f"df-zerodam/prop/{idx_counter}/ep"))
         ep["classname"] = "prop_static"
@@ -654,7 +902,7 @@ def main():
         ep["baketoworld"] = "false"
         ep["bakelighting"] = "1" if bake_light else "0"
         ep["disablemerging"] = "true"
-        ep["rendertocubemaps"] = "0" if not solid else "1"
+        ep["rendertocubemaps"] = "1" if (in_cubemap if in_cubemap is not None else solid) else "0"
         if fade_min is not None and fade_max is not None:
             ep["fademindist"] = str(fade_min)
             ep["fademaxdist"] = str(fade_max)
@@ -686,61 +934,303 @@ def main():
         new_children.append(e)
         idx_counter += 1
 
-    # 1. Add all Zero Dam terrain chunks (lightmapped + shadows!)
+    # 1. Add all Zero Dam terrain chunks (lightmapped + shadows, clamped to +-15950!)
     ter_man = json.loads((EXTRACTED / "terrain_chunks_manifest.json").read_text(encoding="utf-8"))
     ter_added = 0
     for tc in ter_man:
-        if tc["name"] in compiled_terrain:
-            add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True)
+        if tc["name"] in compiled_terrain and in_bounds_cs2(tc["origin"]):
+            add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True, in_cubemap=True)
             ter_added += 1
 
-    # 2. Add all Zero Dam static props, foliage & interactors
+    # 2. Add all Zero Dam static props, foliage & interactors (bakelighting="1" on diag >= 150u structural/building/rock/cliff props, sized <= 2040 MiB!)
+    model_diags = load_or_compute_model_diags()
+    NO_BAKE_KW = (
+        "lamp", "chandelier", "coin", "tree", "bush", "grass", "hedge",
+        "strelitzia", "datepalm", "door", "glass", "foliage",
+    )
     baked_prop_cnt = 0
-    for model_rel, pos, ang, scl, solid, actor, layer, tris in static_props:
-        is_major = layer in ("BigMeshGroup", "Landmark")
-        cast_shadow = (is_major and (tris <= 4000)) or (layer == "Tree" and (tris <= 8000))
-        bake_light = is_major and (tris <= 1500) and (baked_prop_cnt < 800) and abs(pos[0]) < 16000 and abs(pos[1]) < 16000
+    baked_ge150_cnt = 0
+    struct_ge150_cnt = 0
+    baked_tris = 0
+    for model_rel, pos, ang, scl, solid, actor, layer, tris, mesh_name in static_props:
+        mlo = mesh_name.lower()
+        mstem = Path(model_rel).stem.lower()
+        diag = model_diags.get(mstem, 0.0)
+        is_structural = layer in ("BigMeshGroup", "MidMeshGroup", "Landmark", "LandmarkWater", "Default")
+        is_decal_or_water = (layer == "WaterMesh") or any(k in mlo for k in NON_SOLID_KEYWORDS)
+        if is_structural and diag >= 150.0 and "glass" not in mlo and "foliage" not in mlo:
+            struct_ge150_cnt += 1
+        is_arch_shell = (layer in ("Landmark", "LandmarkWater")) or (
+            is_structural
+            and diag >= 150.0
+            and not is_decal_or_water
+            and not any(k in mlo for k in NO_BAKE_KW)
+            and tris <= 7000
+        )
+        cast_shadow = (layer in ("BigMeshGroup", "MidMeshGroup", "Landmark", "LandmarkWater", "Default") and (tris <= 15000)) or (layer == "Tree" and (tris <= 8000))
+        bake_light = is_arch_shell and in_bounds_cs2(pos)
         if bake_light:
             baked_prop_cnt += 1
+            baked_tris += tris
+            if diag >= 150.0:
+                baked_ge150_cnt += 1
         fmin, fmax = (2400, 3400) if layer == "Grass" else (None, None)
-        add_prop_static(model_rel, pos, ang, scl, solid, actor, bake_light=bake_light, cast_shadow=cast_shadow, fade_min=fmin, fade_max=fmax)
+        add_prop_static(model_rel, pos, ang, scl, solid, actor, bake_light=bake_light, cast_shadow=cast_shadow, fade_min=fmin, fade_max=fmax, in_cubemap=is_structural)
+    print(f"Static props placed: {len(static_props):,} (bakelighting=1 total: {baked_prop_cnt:,}, diag>=150: {baked_ge150_cnt:,}/{struct_ge150_cnt:,} + {ter_added} terrain, baked_tris={baked_tris:,})", flush=True)
 
-    # 3. Add Zero Dam UE4 interior & underground lights (light_omni2, baked/dynamic fill, no heavy shadow casting)
+    # 3. Calibrated Zero Dam UE4 Local Lights (SPEC.md §3.1.2: light_omni2 / light_rect / light_barn, power-law + cluster norm!)
     lights_added = 0
     lights_path = EXTRACTED / "interior_lights.json"
+    kept_light_records = []
     if lights_path.exists():
-        seen_lights = []
-        for lt in json.loads(lights_path.read_text(encoding="utf-8")):
-            pos = ue_to_cs2_pos(lt["pos"])
-            if abs(pos[0]) > 16000.0 or abs(pos[1]) > 16000.0:
+        raw_lights = json.loads(lights_path.read_text(encoding="utf-8"))
+        candidates = []
+        for lt in raw_lights:
+            pos = list(lt.get("cs2_pos") or ue_to_cs2_pos(lt["pos"]))
+            if not in_bounds_cs2(pos):
                 continue
-            if any(math.dist(pos, p) < 120.0 for p in seen_lights):
+            if not lt.get("visible", True) or not lt.get("affects_world", True):
                 continue
-            seen_lights.append(pos)
-            c = lt.get("color", [255, 240, 220])
-            rng = max(140.0, min(420.0, float(lt.get("atten", 800.0)) * SCALE))
+            raw_int = float(lt.get("intensity", 0.0))
+            if raw_int <= 0.0:
+                continue
+
+            ltype = str(lt.get("type") or lt.get("class") or "PointLightComponent")
+            inv_sq = bool(lt.get("bUseInverseSquaredFalloff", True))
+            units = str(lt.get("units", "Default"))
+            if (not inv_sq) or (units in ("Default", "None", "ELightUnits::Unitless") and raw_int <= 5000.0):
+                L_ue = max(150.0, min(8000.0, raw_int * 3.0))
+            else:
+                L_ue = max(150.0, raw_int)
+
+            ang = list(lt.get("cs2_ang") or ue_to_cs2_ang(lt.get("ue_rot", [0.0, 0.0, 0.0])))
+            outer_cone = float(lt.get("outer_cone", 44.0))
+            inner_cone = float(lt.get("inner_cone", 0.0))
+            src_rad_in = max(0.0, (float(lt.get("src_rad_cs2", 0.0)) / SCALE) * 0.3937)
+
+            if "RectLight" in ltype:
+                cls = "light_rect"
+                K_type, L_min, L_max = 550.0, 120.0, 1800.0
+                # Offset 3u off sconce/ceiling along forward vector
+                pr, yr = math.radians(ang[0]), math.radians(ang[1])
+                fwd = [math.cos(pr) * math.cos(yr), math.cos(pr) * math.sin(yr), -math.sin(pr)]
+                pos = [
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[0] + fwd[0] * 3.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[1] + fwd[1] * 3.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[2] + fwd[2] * 3.0)), 3),
+                ]
+            elif "SpotLight" in ltype:
+                if outer_cone >= 75.0:
+                    cls = "light_omni2"
+                    K_type, L_min, L_max = 420.0, 120.0, 1600.0
+                    ang = [0.0, 0.0, 0.0]
+                else:
+                    cls = "light_barn"
+                    K_type, L_min, L_max = 650.0, 150.0, 2800.0
+            else:
+                cls = "light_omni2"
+                K_type, L_min, L_max = 450.0, 120.0, 1800.0
+                ang = [0.0, 0.0, 0.0]
+
+            L_cs2 = max(L_min, min(L_max, K_type * ((L_ue / 8000.0) ** 0.52)))
+            atten_ue = float(lt.get("atten_ue", lt.get("atten", 800.0)))
+            rng = max(128.0, min(960.0, atten_ue * 0.3937))
+            indirect = float(lt.get("indirect", 1.0))
+            bscale = 0.0 if indirect == 0.0 else max(1.0, min(1.85, 1.0 + 0.35 * (indirect - 1.0)))
+            cast_sh = "2" if lt.get("cast_shadows", True) else "0"
+            if cast_sh == "0" and cls == "light_omni2":
+                # Slight 2u offset if unshadowed near housing
+                pos[2] = round(max(-MAX_COORD, min(MAX_COORD, pos[2] - 2.0)), 3)
+
+            c = lt.get("color", [255, 247, 236])
+            cr, cg, cb = float(c[0]), float(c[1]), float(c[2])
+            if lt.get("use_temp", False):
+                kr, kg, kb = kelvin_to_rgb01(float(lt.get("temp", 6500.0)))
+                cr, cg, cb = cr * kr, cg * kg, cb * kb
+            cr_i = max(0, min(255, int(round(cr))))
+            cg_i = max(0, min(255, int(round(cg))))
+            cb_i = max(0, min(255, int(round(cb))))
+            w_in = max(6.0, min(128.0, (float(lt.get("rect_w_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
+            h_in = max(6.0, min(128.0, (float(lt.get("rect_h_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
+
+            candidates.append({
+                "cls": cls, "pos": pos, "ang": ang, "lumens": L_cs2,
+                "L_min": L_min, "L_max": L_max, "range": rng,
+                "bouncescale": bscale, "castshadows": cast_sh,
+                "color": [cr_i, cg_i, cb_i],
+                "src_rad_in": src_rad_in, "w_in": w_in, "h_in": h_in,
+                "inner_cone": inner_cone, "outer_cone": outer_cone,
+            })
+
+        # Sort descending by lumens so brightest key lights win same-type 36u dedup
+        candidates.sort(key=lambda x: -x["lumens"])
+        dedup_grid = collections.defaultdict(list)
+        deduped = []
+        for cand in candidates:
+            px, py, pz = cand["pos"]
+            gx, gy, gz = int(px // 36.0), int(py // 36.0), int(pz // 36.0)
+            dup = False
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for prev in dedup_grid[(gx + dx, gy + dy, gz + dz)]:
+                            if prev["cls"] == cand["cls"] and math.dist(cand["pos"], prev["pos"]) < 36.0:
+                                dup = True
+                                break
+                        if dup:
+                            break
+                    if dup:
+                        break
+                if dup:
+                    break
+            if not dup:
+                dedup_grid[(gx, gy, gz)].append(cand)
+                deduped.append(cand)
+
+        # Density weighting W_i over 240u & 256u sphere <= 4,500 lm enforcement
+        norm_grid = collections.defaultdict(list)
+        for i, lt in enumerate(deduped):
+            px, py, pz = lt["pos"]
+            norm_grid[(int(px // 256.0), int(py // 256.0), int(pz // 256.0))].append(i)
+
+        def neighbors_within(idx: int, rad: float):
+            p = deduped[idx]["pos"]
+            gx, gy, gz = int(p[0] // 256.0), int(p[1] // 256.0), int(p[2] // 256.0)
+            out = []
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for j in norm_grid[(gx + dx, gy + dy, gz + dz)]:
+                            if math.dist(p, deduped[j]["pos"]) <= rad:
+                                out.append(j)
+            return out
+
+        for i, lt in enumerate(deduped):
+            nbrs = neighbors_within(i, 240.0)
+            W_i = sum(math.exp(-(math.dist(lt["pos"], deduped[j]["pos"]) ** 2) / (2.0 * 160.0 * 160.0)) for j in nbrs)
+            lt["lumens"] = max(lt["L_min"], lt["lumens"] / max(1.0, W_i ** 0.65))
+
+        # Enforce 256u-radius sphere sum <= 4,500 lm (4490.0 pre-rounding margin) while keeping every kept light >= L_min
+        dropped = set()
+        for _ in range(16):
+            changed = False
+            for i in range(len(deduped)):
+                if i in dropped:
+                    continue
+                nbrs = [j for j in neighbors_within(i, 256.0) if j not in dropped]
+                tot = sum(round(deduped[j]["lumens"], 1) for j in nbrs)
+                if tot > 4490.0:
+                    scale_f = 4490.0 / tot
+                    for j in nbrs:
+                        deduped[j]["lumens"] = round(max(deduped[j]["L_min"], deduped[j]["lumens"] * scale_f), 1)
+                    # If L_min floor still exceeds 4,490 lm in dense cluster, iteratively drop lowest-contribution lights
+                    while len(nbrs) > 1 and sum(round(deduped[j]["lumens"], 1) for j in nbrs) > 4490.0:
+                        weakest = min(nbrs, key=lambda j: (deduped[j]["lumens"], 0 if deduped[j]["castshadows"] == "0" else 1))
+                        dropped.add(weakest)
+                        nbrs.remove(weakest)
+                    changed = True
+            if not changed:
+                break
+
+        for i, lt in enumerate(deduped):
+            lt["lumens"] = round(lt["lumens"], 1)
+
+        max_256_sum = 0.0
+        for i in range(len(deduped)):
+            if i in dropped:
+                continue
+            s_i = sum(deduped[j]["lumens"] for j in neighbors_within(i, 256.0) if j not in dropped)
+            if s_i > max_256_sum:
+                max_256_sum = s_i
+
+        cls_counts = collections.Counter()
+        for i, lt in enumerate(deduped):
+            if i in dropped:
+                continue
+            cls = lt["cls"]
+            c = lt["color"]
+            props = {
+                "enabled": "1",
+                "color": f"{c[0]} {c[1]} {c[2]}",
+                "colormode": "0",
+                "brightness_units": "1",
+                "brightness_lumens": f"{lt['lumens']:.1f}",
+                "range": f"{lt['range']:.1f}",
+                "directlight": "1",
+                "castshadows": lt["castshadows"],
+                "bouncescale": f"{lt['bouncescale']:.2f}",
+                "fade_size_start": "0.025",
+                "fade_size_end": "0.01",
+            }
+            if cls == "light_omni2":
+                props["shape"] = "0"
+                props["size_params"] = f"{max(lt['src_rad_in'], 2.0):.2f} 0.0 0.15"
+            elif cls == "light_rect":
+                props["shape"] = "0"
+                props["size_params"] = f"{lt['w_in']:.2f} {lt['h_in']:.2f} 0.15"
+            elif cls == "light_barn":
+                soft_val = max(0.15, min(0.90, (lt["outer_cone"] - lt["inner_cone"]) / max(lt["outer_cone"], 1.0)))
+                spread = max(0.04, min(0.85, lt["outer_cone"] / 90.0 * 0.5))
+                props["luminaire_shape"] = "1"
+                props["luminaire_size"] = f"{max(6.0, min(48.0, lt['src_rad_in'] * 2.0)):.2f}"
+                props["shape"] = "1"
+                props["size_params"] = f"16.0 16.0 {spread:.4f}"
+                props["soft_x"] = f"{soft_val:.3f}"
+                props["soft_y"] = f"{soft_val:.3f}"
+                props["skirt"] = "0.15"
+            add_point_entity(cls, lt["pos"], lt["ang"], props, f"lt_{lights_added}")
+            kept_light_records.append(lt)
+            cls_counts[cls] += 1
+            lights_added += 1
+        print(f"Calibrated local lights placed: {lights_added} (from {len(raw_lights)}, deduped={len(deduped)}, dropped={len(dropped)}, max_256u={max_256_sum:.1f}lm) -> {dict(cls_counts)}", flush=True)
+
+    # 3a. Zoned Interior env_combined_light_probe_volume Boxes (localized 2200u grid bins, indoor_outdoor_level=2, voxel_size 36-48)
+    if kept_light_records:
+        zone_bins = collections.defaultdict(list)
+        for lt in kept_light_records:
+            px, py, pz = lt["pos"]
+            gx = int(math.floor(px / 2200.0))
+            gy = int(math.floor(py / 2200.0))
+            gz = int(math.floor(pz / 1200.0))
+            zone_bins[(gx, gy, gz)].append((px, py, pz))
+        probe_idx = 0
+        for (gx, gy, gz), pts in sorted(zone_bins.items()):
+            if len(pts) < 4:
+                continue
+            x0 = max(-15900.0, min(p[0] for p in pts) - 240.0)
+            x1 = min(15900.0, max(p[0] for p in pts) + 240.0)
+            y0 = max(-15900.0, min(p[1] for p in pts) - 240.0)
+            y1 = min(15900.0, max(p[1] for p in pts) + 240.0)
+            z0 = max(-15900.0, min(p[2] for p in pts) - 180.0)
+            z1 = min(15900.0, max(p[2] for p in pts) + 240.0)
+            cx, cy, cz = round((x0 + x1) * 0.5, 1), round((y0 + y1) * 0.5, 1), round((z0 + z1) * 0.5, 1)
+            hx = max(256.0, round((x1 - x0) * 0.5, 1))
+            hy = max(256.0, round((y1 - y0) * 0.5, 1))
+            hz = max(192.0, round((z1 - z0) * 0.5, 1))
+            if max(abs(cx), abs(cy), abs(cz)) > MAX_COORD:
+                continue
+            vox = "36.0" if max(hx, hy) <= 900.0 else "48.0"
             add_point_entity(
-                "light_omni2",
-                pos,
+                "env_combined_light_probe_volume",
+                [cx, cy, cz],
                 [0.0, 0.0, 0.0],
                 {
-                    "enabled": "1",
-                    "color": f"{int(c[0])} {int(c[1])} {int(c[2])}",
-                    "brightness_units": "3",
-                    "brightness_legacy": "1.6",
-                    "colormode": "0",
-                    "range": f"{max(240.0, rng * 1.4):.1f}",
-                    "directlight": "1",
-                    "castshadows": "0",
-                    "bouncescale": "1.2",
-                    "fade_size_start": "0.025",
-                    "fade_size_end": "0.01",
+                    "targetname": f"zd_interior_probe_{probe_idx}",
+                    "startdisabled": "0",
+                    "box_mins": f"{-hx:.1f} {-hy:.1f} {-hz:.1f}",
+                    "box_maxs": f"{hx:.1f} {hy:.1f} {hz:.1f}",
+                    "voxel_size": vox,
+                    "flood_fill": "1",
+                    "voxelize": "1",
+                    "indoor_outdoor_level": "2",
+                    "bakenearz": "2.0",
+                    "bakefarz": "8192.0",
+                    "edge_fade_dists": "24 24 16",
                 },
-                f"lt_{lights_added}",
+                f"probe_int_{probe_idx}",
             )
-            lights_added += 1
-            if lights_added >= 320:
-                break
+            probe_idx += 1
+        print(f"Placed {probe_idx} zoned interior env_combined_light_probe_volume boxes (2200u grid, voxel_size=36..48)", flush=True)
 
     # 3b. Add interactive [E]-openable CS2 prop_door_rotating doors for Zero Dam BP_Interactor_RotateDoor* & KickDoor*!
     doors_added = 0
@@ -753,7 +1243,7 @@ def main():
             if not any(k in tl for k in ("rotatedoor", "kickdoor")):
                 continue
             pos = ue_to_cs2_pos(d["pos"])
-            if abs(pos[0]) > 16000.0 or abs(pos[1]) > 16000.0:
+            if not in_bounds_cs2(pos):
                 continue
             if any(math.dist(pos, p) < 28.0 for p in seen_doors):
                 continue
@@ -824,11 +1314,105 @@ def main():
             add_point_entity("info_target", pt["pos"], [0.0, pt["yaw"], 0.0], {"targetname": f"df_loot_{tier}_{i}"}, f"df_loot_{tier}_{i}")
             meta_counts[f"loot_{tier}"] += 1
 
-    # 5e. Zipline Endpoints: df_zip_<id>_a & df_zip_<id>_b
-    for z in ziplines:
+    # 5e. Zipline Endpoints (df_zip_<id>_a & _b) + VISIBLE 3D STEEL CABLE & YELLOW ANCHOR MODELS (zip_01..zip_11)!
+    zip_dir = CONTENT / "models" / "df_zd_ziplines"
+    zip_dir.mkdir(parents=True, exist_ok=True)
+    zip_mat_dir = CONTENT / "materials" / "df_zd"
+    cable_vmat = zip_mat_dir / "mat_zipline_cable.vmat"
+    anchor_vmat = zip_mat_dir / "mat_zipline_anchor.vmat"
+    cable_vmat.write_text(
+        'Layer0\n{\n\tshader "csgo_complex.vfx"\n\tg_vColorTint "[0.16 0.17 0.19 1.0]"\n'
+        '\tTextureColor "materials/df_zd/shared/white.png"\n\tTextureNormal "materials/df_zd/shared/normal_flat.png"\n'
+        '\tTextureRoughness "materials/df_zd/shared/white.png"\n\tTextureMetalness "materials/df_zd/shared/white.png"\n'
+        '\tTextureAmbientOcclusion "materials/df_zd/shared/white.png"\n}\n',
+        encoding="utf-8",
+    )
+    anchor_vmat.write_text(
+        'Layer0\n{\n\tshader "csgo_complex.vfx"\n\tg_vColorTint "[0.96 0.72 0.08 1.0]"\n'
+        '\tTextureColor "materials/df_zd/shared/white.png"\n\tTextureNormal "materials/df_zd/shared/normal_flat.png"\n'
+        '\tTextureRoughness "materials/df_zd/shared/white.png"\n\tTextureMetalness "materials/df_zd/shared/black.png"\n'
+        '\tTextureAmbientOcclusion "materials/df_zd/shared/white.png"\n}\n',
+        encoding="utf-8",
+    )
+    zip_compile_targets = [str(cable_vmat), str(anchor_vmat)]
+    for zi, z in enumerate(ziplines):
+        a = np.array(z["a"], dtype=np.float64)
+        b = np.array(z["b"], dtype=np.float64)
+        if not (in_bounds_cs2(a) and in_bounds_cs2(b)):
+            continue
         add_point_entity("info_target", z["a"], [0.0, 0.0, 0.0], {"targetname": f"df_zip_{z['id']}_a"}, f"df_zip_{z['id']}_a")
         add_point_entity("info_target", z["b"], [0.0, 0.0, 0.0], {"targetname": f"df_zip_{z['id']}_b"}, f"df_zip_{z['id']}_b")
         meta_counts["zipline"] += 1
+
+        mid = (a + b) * 0.5
+        dvec = b - a
+        dlen = float(np.linalg.norm(dvec))
+        if dlen >= 20.0:
+            fwd = dvec / dlen
+            up_ref = np.array([0.0, 0.0, 1.0]) if abs(fwd[2]) < 0.95 else np.array([1.0, 0.0, 0.0])
+            side1 = np.cross(fwd, up_ref)
+            side1 /= np.linalg.norm(side1)
+            side2 = np.cross(fwd, side1)
+            v_ls, f_ls = [], []
+            vi = 1
+
+            def add_cyl(p0, p1, rad, mat_name, sides=8):
+                nonlocal vi
+                f_ls.append(f"g g_{mat_name}_{vi}\nusemtl {mat_name}\n")
+                for k in range(sides):
+                    ang_k = 2.0 * math.pi * k / sides
+                    off = (side1 * math.cos(ang_k) + side2 * math.sin(ang_k)) * rad
+                    for pt in (p0 + off, p1 + off):
+                        # ModelDoc OBJ: (obj_x, obj_y, obj_z) = (cs2_y, cs2_z, cs2_x)
+                        v_ls.append(f"v {pt[1]:.4f} {pt[2]:.4f} {pt[0]:.4f}\n")
+                for k in range(sides):
+                    k2 = (k + 1) % sides
+                    a0, b0 = vi + 2 * k, vi + 2 * k + 1
+                    a1, b1 = vi + 2 * k2, vi + 2 * k2 + 1
+                    f_ls.append(f"f {a0} {b0} {b1}\nf {a0} {b1} {a1}\n")
+                vi += 2 * sides
+
+            pa, pb = a - mid, b - mid
+            add_cyl(pa, pb, 2.2, "cable_mat", 8)
+            add_cyl(pa, pa + fwd * min(22.0, dlen * 0.2), 5.5, "anchor_mat", 8)
+            add_cyl(pb - fwd * min(22.0, dlen * 0.2), pb, 5.5, "anchor_mat", 8)
+            zname = f"zip_{zi + 1:02d}"
+            (zip_dir / f"{zname}.obj").write_text("".join(v_ls) + "".join(f_ls), encoding="ascii")
+            zvmdl = zip_dir / f"{zname}.vmdl"
+            zvmdl.write_text(
+                '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc32:version{c5dcef98-b629-46ab-88e3-a17c005c935e} -->\n'
+                '{\n\trootNode =\n\t{\n\t\t_class = "RootNode"\n\t\tchildren =\n\t\t[\n'
+                '\t\t\t{\n\t\t\t\t_class = "MaterialGroupList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
+                '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "DefaultMaterialGroup"\n'
+                '\t\t\t\t\t\tremaps = [\n'
+                '\t\t\t\t\t\t\t{ from = "cable_mat.vmat" to = "materials/df_zd/mat_zipline_cable.vmat" },\n'
+                '\t\t\t\t\t\t\t{ from = "anchor_mat.vmat" to = "materials/df_zd/mat_zipline_anchor.vmat" },\n'
+                '\t\t\t\t\t\t]\n'
+                '\t\t\t\t\t\tuse_global_default = false\n\t\t\t\t\t\tglobal_default_material = ""\n'
+                '\t\t\t\t\t},\n'
+                '\t\t\t\t]\n\t\t\t},\n'
+                '\t\t\t{\n\t\t\t\t_class = "RenderMeshList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
+                '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "RenderMeshFile"\n'
+                f'\t\t\t\t\t\tfilename = "models/df_zd_ziplines/{zname}.obj"\n\t\t\t\t\t\timport_scale = 1.0\n\t\t\t\t\t}},\n'
+                '\t\t\t\t]\n\t\t\t},\n'
+                '\t\t]\n\t\tmodel_archetype = ""\n\t\tprimary_associated_entity = ""\n\t\tanim_graph_name = ""\n\t}\n}\n',
+                encoding="utf-8",
+            )
+            zip_compile_targets.append(str(zvmdl))
+            add_prop_static(
+                f"models/df_zd_ziplines/{zname}.vmdl",
+                [round(float(mid[0]), 2), round(float(mid[1]), 2), round(float(mid[2]), 2)],
+                [0.0, 0.0, 0.0],
+                [1.0, 1.0, 1.0],
+                False,
+                zname,
+                bake_light=False,
+                cast_shadow=False,
+                in_cubemap=False,
+            )
+    if zip_compile_targets:
+        subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f"] + zip_compile_targets, env=rc_env, check=True)
+        print(f"Compiled {len(zip_compile_targets) - 2} visible Zero Dam zipline cable models!", flush=True)
 
     print(f"Embedded VMAP gameplay metadata info_target entities: {dict(meta_counts)} | lights={lights_added}", flush=True)
 

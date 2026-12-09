@@ -14,12 +14,13 @@ RC = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\gam
 
 SP_IMG = Path(r"F:\dfcs\df-spaceport-single-20261201\spaceport_radar_1024.png")
 ZD_IMG = CONTENT / "panorama" / "images" / "overheadmaps" / "kobosh_dfcs_zerodam_radar.png"
+TP_IMG = Path(r"F:\dfcs\df-tideprison-20261208\extracted\radar_raw\Tide\Tide_She2_8K.png")
 
 MAPS = [
     ("kobosh_dfcs_spaceport_dev_0293d40", "SPACEPORT",   "HAZARD OPERATIONS  //  OCEAN LAUNCH FACILITY", SP_IMG, (18, 128, 195)),
     ("kobosh_dfcs_spaceport",             "SPACEPORT",   "HAZARD OPERATIONS  //  OCEAN LAUNCH FACILITY", SP_IMG, (18, 128, 195)),
     ("kobosh_dfcs_zerodam",               "ZERO DAM",    "HAZARD OPERATIONS  //  HYDROELECTRIC VALLEY",  ZD_IMG, (212, 148, 42)),
-    ("kobosh_dfcs_tideprison",            "TIDE PRISON", "HAZARD OPERATIONS  //  OFFSHORE PENITENTIARY", None,   (34, 168, 152)),
+    ("kobosh_dfcs_tideprison",            "TIDE PRISON", "HAZARD OPERATIONS  //  OFFSHORE PENITENTIARY", TP_IMG, (34, 168, 152)),
 ]
 
 SIZES = [

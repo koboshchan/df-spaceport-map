@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -36,7 +37,7 @@ OX, OY, OZ = -18144.0, -18144.0, 3240.0
 NON_SOLID_KEYWORDS = (
     "decal", "rebar", "decor_grass", "litter", "papers", "bullet",
     "trafficcone", "macadam", "weathercloth", "watermesh", "generateriver",
-    "water_surface", "puddle", "cobweb", "graffiti", "poster", "sticker",
+    "water_surface", "waterplan", "puddle", "cobweb", "graffiti", "poster", "sticker",
 )
 
 
@@ -261,6 +262,11 @@ def build_one_model(args):
     if not remaps:
         remaps.append(("slot_0", slot_to_vmat.get(0, "materials/df_tp/mat_fallback.vmat")))
 
+    mname_low = (meta.get("name") or "").lower()
+    is_water_plane = ("waterplan" in mname_low) or (mname_low == "plane")
+    if is_water_plane:
+        remaps = [(omat, "materials/df_tp/mat_tide_ocean.vmat") for omat, _ in remaps]
+
     # Write visual OBJ in ModelDoc OBJ coordinates: GLB (gx,gy,gz) -> (-36*gz, 36*gy, 36*gx) (det=+1!)
     v_lines = []
     vt_lines = []
@@ -336,8 +342,7 @@ def build_one_model(args):
         vis_obj.write_text(obj_txt, encoding="ascii")
 
     # Build UE4 Physics Shape(s)
-    mname_low = (meta.get("name") or "").lower()
-    is_non_solid = any(k in mname_low for k in NON_SOLID_KEYWORDS)
+    is_non_solid = is_water_plane or any(k in mname_low for k in NON_SOLID_KEYWORDS)
     phys = meta.get("physics") or {}
     trace_flag = phys.get("traceFlag", "UNSET_DEFAULT")
     phys_children = []
@@ -588,21 +593,232 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
     return ov_targets
 
 
+def _bake_hd_tide_terrain_textures(kept_tiles):
+    """Bake rich 2048x2048 HD albedo + normal map from real extracted UE4 HD Tide Prison terrain textures!
+    Replaces monochrome gray Tide_She2_8K.png so land dirt/grass/cliff rock looks vibrant and seabed refracts bright turquoise."""
+    tex_src_dir = EXTRACTED / "terrain_tex"
+    out_c = MAT_C / "t" / "terrain_tide_prison_c.png"
+    out_n = MAT_C / "t" / "terrain_tide_prison_n.png"
+    N = 2048
+
+    H_grid = np.full((N, N), -9500.0, dtype=np.float32)
+    for t in kept_tiles:
+        bx, by, _ = t["boundsOrigin"]
+        R, C = t["rows"], t["cols"]
+        hs = float(t["geomScale"][0])
+        H = (np.asarray(t["heights"], dtype=np.float32).reshape(R, C) * hs)
+        x0 = max(0, int(round((bx - 6300.0) / 100800.0 * N)))
+        x1 = min(N, int(round((bx + 6300.0) / 100800.0 * N)))
+        y0 = max(0, int(round((by - 6300.0 + 100800.0) / 100800.0 * N)))
+        y1 = min(N, int(round((by + 6300.0 + 100800.0) / 100800.0 * N)))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        H_yx = H[::-1, :].T
+        H_im = Image.fromarray(H_yx, mode="F").resize((x1 - x0, y1 - y0), Image.Resampling.BILINEAR)
+        H_grid[y0:y1, x0:x1] = np.asarray(H_im, dtype=np.float32)
+
+    Z_cs2 = H_grid * SCALE + OZ
+    gy, gx = np.gradient(Z_cs2, 36288.0 / N)
+    slope = np.sqrt(gx * gx + gy * gy)
+
+    radar_src = EXTRACTED / "radar_raw" / "Tide" / "Tide_She2_8K.png"
+    if radar_src.exists():
+        with Image.open(radar_src) as rim:
+            luma = np.asarray(rim.convert("L").resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
+    else:
+        luma = np.full((N, N), 0.35, dtype=np.float32)
+
+    def load_tiled(fname: str, tile_size: int = 256, fallback_rgb=(128, 128, 128)):
+        tp = tex_src_dir / fname
+        if tp.exists():
+            with Image.open(tp) as im:
+                arr = np.asarray(im.convert("RGB").resize((tile_size, tile_size), Image.Resampling.LANCZOS), dtype=np.float32)
+        else:
+            arr = np.full((tile_size, tile_size, 3), fallback_rgb, dtype=np.float32)
+        rep = N // tile_size
+        return np.tile(arr, (rep, rep, 1))
+
+    sand_c = load_tiled("T_Terrain_Sand_10_HD_C.png", 256, (158, 146, 122))
+    sand_n = load_tiled("T_Terrain_Sand_10_HD_N.png", 256, (128, 128, 255))
+    grass_c = load_tiled("T_Terrain_Grass_10_HD_C.png", 256, (76, 98, 56))
+    grass_n = load_tiled("T_Terrain_Grass_10_HD_N.png", 256, (128, 128, 255))
+    soil_c = load_tiled("T_Terrain_Soil_03_HD_C.png", 256, (112, 92, 72))
+    soil_n = load_tiled("T_Terrain_Soil_03_HD_N.png", 256, (128, 128, 255))
+    gravel_c = load_tiled("T_Tide_Terrain_Gravel_14B_HD_C.png", 256, (124, 118, 108))
+    gravel_n = load_tiled("T_Terrain_Gravel_14B_HD_N.png", 256, (128, 128, 255))
+    rock_c = load_tiled("T_Terrain_Rock_05_Tide_HD_C.png", 256, (116, 112, 104))
+    rock_n = load_tiled("T_Terrain_Rock_05_HD_N.png", 256, (128, 128, 255))
+
+    seabed_c = np.clip(sand_c * 0.72 + gravel_c * 0.28 + 26.0, 0, 255)
+    seabed_n = sand_n
+
+    def smoothstep(e0, e1, x):
+        t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    w_seabed = 1.0 - smoothstep(370.0, 440.0, Z_cs2)
+    w_shore = (1.0 - w_seabed) * (1.0 - smoothstep(440.0, 560.0, Z_cs2))
+    w_rock = (1.0 - w_seabed) * smoothstep(0.34, 0.72, slope)
+    w_land = np.clip(1.0 - w_seabed - w_shore - w_rock, 0.0, 1.0)
+
+    w_gravel_frac = smoothstep(0.32, 0.56, luma)
+    w_grass_frac = (1.0 - w_gravel_frac) * smoothstep(0.10, 0.30, luma)
+    w_soil_frac = np.clip(1.0 - w_gravel_frac - w_grass_frac, 0.0, 1.0)
+
+    land_c = grass_c * w_grass_frac[..., None] + soil_c * w_soil_frac[..., None] + gravel_c * w_gravel_frac[..., None]
+    land_n = grass_n * w_grass_frac[..., None] + soil_n * w_soil_frac[..., None] + gravel_n * w_gravel_frac[..., None]
+
+    albedo = (
+        seabed_c * w_seabed[..., None]
+        + sand_c * w_shore[..., None]
+        + rock_c * w_rock[..., None]
+        + land_c * w_land[..., None]
+    )
+    macro = 0.90 + 0.22 * np.clip((luma - 0.12) / 0.65, 0.0, 1.0)
+    albedo = np.clip(albedo * (w_seabed[..., None] + (1.0 - w_seabed[..., None]) * macro[..., None]), 0, 255)
+
+    normal = (
+        seabed_n * w_seabed[..., None]
+        + sand_n * w_shore[..., None]
+        + rock_n * w_rock[..., None]
+        + land_n * w_land[..., None]
+    )
+    Image.fromarray(albedo.astype(np.uint8), mode="RGB").save(out_c)
+    Image.fromarray(np.clip(normal, 0, 255).astype(np.uint8), mode="RGB").save(out_n)
+    print(f"Baked HD Tide Prison terrain textures ({N}x{N}): mean_rgb={albedo.mean(axis=(0,1)).round(1).tolist()}", flush=True)
+
+
+def _write_tide_ocean_vmat():
+    """Create bright, crisp, non-oily coastal turquoise csgo_water_fancy material for Tide Prison ocean & harbors."""
+    src_shared = Path(r"F:\dfcs\df-spaceport-single-20261201\banner_water_work\content\bwfix\materials\df_v24\water_shared")
+    dst_shared = MAT_C / "water_shared"
+    dst_shared.mkdir(parents=True, exist_ok=True)
+    if src_shared.is_dir():
+        for fp in src_shared.iterdir():
+            if fp.is_file():
+                shutil.copy2(fp, dst_shared / fp.name)
+    src_def_tga = src_shared.parent.parent / "default" / "default.tga"
+    if src_def_tga.is_file():
+        dst_def_tga = CONTENT / "materials" / "default" / "default.tga"
+        dst_def_tga.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_def_tga, dst_def_tga)
+    ocean_vmat = MAT_C / "mat_tide_ocean.vmat"
+    ocean_vmat.write_text(
+        '"Layer0"\n'
+        '{\n'
+        '\t"shader"\t"csgo_water_fancy.vfx"\n'
+        '\t"DynamicShaderCompile"\t"1"\n'
+        '\t"F_CAUSTICS"\t"1"\n'
+        '\t"F_INTERACTION_EFFECTS"\t"1"\n'
+        '\t"F_REFLECTION_TYPE"\t"2"\n'
+        '\t"F_REFRACTION"\t"1"\n'
+        '\t"g_bFogEnabled"\t"1"\n'
+        '\t"g_bUseTriplanarCaustics"\t"0"\n'
+        '\t"g_flCausticDepthFallOffDistance"\t"160"\n'
+        '\t"g_flCausticSharpness"\t"1"\n'
+        '\t"g_flCausticsStrength"\t"4.5"\n'
+        '\t"g_flDebrisMax"\t"0"\n'
+        '\t"g_flDebrisMin"\t"0"\n'
+        '\t"g_flDebrisOilyness"\t"0"\n'
+        '\t"g_flDebrisReflectance"\t"0"\n'
+        '\t"g_flDebrisScale"\t"220"\n'
+        '\t"g_flDebrisWobble"\t"0"\n'
+        '\t"g_flEdgeHardness"\t"280"\n'
+        '\t"g_flEdgeShapeEffect"\t"3"\n'
+        '\t"g_flEnvironmentMapBrightness"\t"1.25"\n'
+        '\t"g_flFoamMax"\t"0.35"\n'
+        '\t"g_flFoamMin"\t"0"\n'
+        '\t"g_flFoamScale"\t"140"\n'
+        '\t"g_flFoamWobble"\t"1"\n'
+        '\t"g_flFresnelExponent"\t"5"\n'
+        '\t"g_flGlossiness"\t"1"\n'
+        '\t"g_flLowEndCubeMapIntensity"\t"1.2"\n'
+        '\t"g_flSkyBoxFadeRange"\t"0"\n'
+        '\t"g_flSkyBoxScale"\t"16"\n'
+        '\t"g_flSpecularBloomBoostStrength"\t"50"\n'
+        '\t"g_flSpecularNormalMultiple"\t"1.6"\n'
+        '\t"g_flSpecularPower"\t"240"\n'
+        '\t"g_flSSRBoost"\t"0"\n'
+        '\t"g_flSSRBoostThreshold"\t"1"\n'
+        '\t"g_flSSRBrightness"\t"1.1"\n'
+        '\t"g_flTexCoordRotation"\t"0"\n'
+        '\t"g_flWaterDecayStrength"\t"2.2"\n'
+        '\t"g_flWaterEffectDisturbanceStrength"\t"1"\n'
+        '\t"g_flWaterEffectFoamStrength"\t"1"\n'
+        '\t"g_flWaterEffectSiltStrength"\t"0.5"\n'
+        '\t"g_flWaterMaxDepth"\t"280"\n'
+        '\t"g_flWaterPlaneOffset"\t"0"\n'
+        '\t"g_flWaterRoughnessMax"\t"0.85"\n'
+        '\t"g_flWavesHeightOffset"\t"0"\n'
+        '\t"g_flWavesNormalStrength"\t"0.85"\n'
+        '\t"g_nScaleTexCoordUByModelScaleAxis"\t"0"\n'
+        '\t"g_nScaleTexCoordVByModelScaleAxis"\t"0"\n'
+        '\t"g_nSSRMaxForwardSteps"\t"35"\n'
+        '\t"g_nTextureAddressModeU"\t"0"\n'
+        '\t"g_nTextureAddressModeV"\t"0"\n'
+        '\t"g_nWaveIterations"\t"3"\n'
+        '\t"g_flCausticDistortion"\t"0.35"\n'
+        '\t"g_flCausticShadowCutOff"\t"0.2"\n'
+        '\t"g_flCausticUVScaleMultiple"\t"1.2"\n'
+        '\t"g_flHighFreqWeight"\t"0.16"\n'
+        '\t"g_flLowFreqWeight"\t"0.22"\n'
+        '\t"g_flMedFreqWeight"\t"0.22"\n'
+        '\t"g_flReflectance"\t"0.32"\n'
+        '\t"g_flReflectionDistanceEffect"\t"0.25"\n'
+        '\t"g_flRefractionLimit"\t"0.10"\n'
+        '\t"g_flSpecularBloomBoostThreshold"\t"0.75"\n'
+        '\t"g_flSSRMaxThickness"\t"2.5"\n'
+        '\t"g_flSSRSampleJitter"\t"0.005"\n'
+        '\t"g_flSSRStepSize"\t"0.1"\n'
+        '\t"g_flUnderwaterDarkening"\t"0.28"\n'
+        '\t"g_flWaterEffectCausticStrength"\t"0.7"\n'
+        '\t"g_flWaterEffectsRippleStrength"\t"0.35"\n'
+        '\t"g_flWaterFogShadowStrength"\t"0.4"\n'
+        '\t"g_flWaterFogStrength"\t"0.28"\n'
+        '\t"g_flWaterInitialDirection"\t"2.483"\n'
+        '\t"g_flWaterRoughnessMin"\t"0.07"\n'
+        '\t"g_flWavesNormalJitter"\t"0.10"\n'
+        '\t"g_flWavesPhaseOffset"\t"0.398"\n'
+        '\t"g_flWavesSharpness"\t"0.28"\n'
+        '\t"g_flWavesSpeed"\t"0.42"\n'
+        '\t"g_vCausticsTint"\t"[0.520000 0.720000 0.760000 1.000000]"\n'
+        '\t"g_vColorTint"\t"[1.000000 1.000000 1.000000 0.000000]"\n'
+        '\t"g_vDebrisTint"\t"[1.000000 1.000000 1.000000 0.000000]"\n'
+        '\t"g_vFoamColor"\t"[0.900000 0.940000 0.960000 1.000000]"\n'
+        '\t"g_vMapUVMax"\t"[16000.000000 16000.000000 0.000000 0.000000]"\n'
+        '\t"g_vMapUVMin"\t"[-16000.000000 -16000.000000 0.000000 0.000000]"\n'
+        '\t"g_vTexCoordCenter"\t"[0.500000 0.500000 0.000000 0.000000]"\n'
+        '\t"g_vTexCoordOffset"\t"[0.000000 0.000000 0.000000 0.000000]"\n'
+        '\t"g_vTexCoordScale"\t"[1.000000 1.000000 0.000000 0.000000]"\n'
+        '\t"g_vTexCoordScrollSpeed"\t"[0.000000 0.000000 0.000000 0.000000]"\n'
+        '\t"g_vWaterDecayColor"\t"[0.140000 0.340000 0.440000 1.000000]"\n'
+        '\t"g_vWaterFogColor"\t"[0.090000 0.240000 0.340000 1.000000]"\n'
+        '\t"g_vWaveScale"\t"[16.000000 16.000000 0.000000 0.000000]"\n'
+        '\t"TextureColor"\t"[1.000000 1.000000 1.000000 0.000000]"\n'
+        '\t"TextureDebris"\t"materials/df_tp/water_shared/water_debris_ancient_color_psd_32a805d0.png"\n'
+        '\t"TextureDebrisNormal"\t"materials/df_tp/water_shared/water_debris_ancient_normal_psd_e1389471.png"\n'
+        '\t"TextureFoam"\t"materials/df_tp/water_shared/water_foam_normal_psd_9e59106f.png"\n'
+        '\t"TextureLowEndCubeMap"\t"materials/df_tp/water_shared/sky_dust_cube_pfm_22d042c9.exr"\n'
+        '\t"TextureWavesNormalHeight"\t"materials/default/default.tga"\n'
+        '\t"Attributes"\n\t{\n\t\t"mapbuilder.nonsolid"\t"1"\n\t\t"mapbuilder.water"\t"1"\n\t}\n'
+        '\t"SystemAttributes"\n\t{\n\t\t"PhysicsSurfaceProperties"\t"water"\n\t}\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    return ocean_vmat
+
+
 def build_terrain_models():
     """Build chunked Tide Prison PhysX 3.4 heightfield terrain VMDLs + seamless ocean water mesh + exact 2D swim rects!"""
     TER_DIR.mkdir(parents=True, exist_ok=True)
     (MAT_C / "t").mkdir(parents=True, exist_ok=True)
 
-    # 1. Terrain texture from official 8K Tide Prison overhead map (Tide_She2_8K.png -> 2048x2048)
-    radar_src = EXTRACTED / "radar_raw" / "Tide" / "Tide_She2_8K.png"
-    ter_tex_dst = MAT_C / "t" / "terrain_tide_prison_c.png"
-    if radar_src.exists():
-        with Image.open(radar_src) as im:
-            im_rgb = im.convert("RGB").resize((2048, 2048), Image.Resampling.LANCZOS)
-            arr = np.asarray(im_rgb, dtype=np.float32) * 1.40
-            Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").save(ter_tex_dst)
-    else:
-        Image.new("RGB", (64, 64), (96, 98, 90)).save(ter_tex_dst)
+    ocean_vmat = _write_tide_ocean_vmat()
+
+    tile_files = sorted((EXTRACTED / "terrain_tiles").glob("*.json"))
+    kept_tiles = [json.loads(tf.read_text(encoding="utf-8-sig")) for tf in tile_files]
+
+    _bake_hd_tide_terrain_textures(kept_tiles)
 
     ter_vmat = MAT_C / "terrain_tide_prison.vmat"
     ter_vmat.write_text(
@@ -613,7 +829,7 @@ def build_terrain_models():
         '\tF_ALPHA_TEST 0\n'
         '\tF_TRANSLUCENT 0\n'
         '\tTextureColor "materials/df_tp/t/terrain_tide_prison_c.png"\n'
-        '\tTextureNormal "materials/df_tp/shared/normal_flat.png"\n'
+        '\tTextureNormal "materials/df_tp/t/terrain_tide_prison_n.png"\n'
         '\tTextureRoughness "materials/df_tp/shared/white.png"\n'
         '\tTextureMetalness "materials/df_tp/shared/black.png"\n'
         '\tTextureAmbientOcclusion "materials/df_tp/shared/white.png"\n'
@@ -621,14 +837,9 @@ def build_terrain_models():
         encoding="utf-8",
     )
 
-    # Exact Tide Prison ClipmapActor_0 world bounds: X=[0..100800], Y=[-100800..0]
     uv_x0, uv_x_span = 0.0, 100800.0
     uv_y0, uv_y_span = -100800.0, 100800.0
 
-    tile_files = sorted((EXTRACTED / "terrain_tiles").glob("*.json"))
-    kept_tiles = [json.loads(tf.read_text(encoding="utf-8-sig")) for tf in tile_files]
-
-    # Group 8x8 tiles into 4x4 macro chunks (25200cm each = 9072 CS2 units)
     chunks = {}
     for t in kept_tiles:
         bx, by, _ = t["boundsOrigin"]
@@ -639,6 +850,7 @@ def build_terrain_models():
     terrain_vmdls = []
     terrain_manifest = []
     step = 2
+    MAX_COORD = 15950.0
 
     for (cx, cy), tlist in sorted(chunks.items()):
         cname = f"terrain_c{cx}_{cy}"
@@ -667,19 +879,27 @@ def build_terrain_models():
             if cs[-1] != C - 1: cs.append(C - 1)
             nr, nc = len(rs), len(cs)
 
-            for ri in rs:
+            in_bounds = np.zeros((nr, nc), dtype=bool)
+            for i, ri in enumerate(rs):
                 ue_x = (bx + 6300.0) - ri * 100.0
-                for ci in cs:
+                cs_x = SCALE * ue_x + OX
+                for j, ci in enumerate(cs):
                     ue_y = (by - 6300.0) + ci * 100.0
+                    cs_y = -SCALE * ue_y + OY
                     ue_z = H[ri, ci]
-                    dx, dy, dz = ue_x - mean_ue_x, ue_y - mean_ue_y, ue_z - mean_ue_z
-                    v_lines.append(f"v {-SCALE * dy:.4f} {SCALE * dz:.4f} {SCALE * dx:.4f}\n")
+                    in_bounds[i, j] = (abs(cs_x) <= MAX_COORD and abs(cs_y) <= MAX_COORD)
+                    dx = max(-MAX_COORD, min(MAX_COORD, cs_x)) - chunk_cs2[0]
+                    dy_cs = max(-MAX_COORD, min(MAX_COORD, cs_y)) - chunk_cs2[1]
+                    dz_cs = (SCALE * ue_z + OZ) - chunk_cs2[2]
+                    v_lines.append(f"v {dy_cs:.4f} {dz_cs:.4f} {dx:.4f}\n")
                     u = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
                     v = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
                     vt_lines.append(f"vt {u:.5f} {v:.5f}\n")
 
             for i in range(nr - 1):
                 for j in range(nc - 1):
+                    if not (in_bounds[i, j] and in_bounds[i + 1, j] and in_bounds[i, j + 1] and in_bounds[i + 1, j + 1]):
+                        continue
                     r0, c0 = rs[i], cs[j]
                     if (int(M[r0, c0]) & 127) == 127 or (int(M[r0, min(c0 + 1, C - 1)]) & 127) == 127:
                         continue
@@ -701,7 +921,8 @@ def build_terrain_models():
             '\t\t\t{\n\t\t\t\t_class = "MaterialGroupList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
             '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "DefaultMaterialGroup"\n'
             '\t\t\t\t\t\tremaps = [ { from = "terrain_mat.vmat" to = "materials/df_tp/terrain_tide_prison.vmat" }, ]\n'
-            '\t\t\t\t\t\tuse_global_default = false\n\t\t\t\t\t\tglobal_default_material = ""\n\t\t\t\t\t},\n'
+            '\t\t\t\t\t\tuse_global_default = false\n\t\t\t\t\t\tglobal_default_material = ""\n'
+            '\t\t\t\t\t},\n'
             '\t\t\t\t]\n\t\t\t},\n'
             '\t\t\t{\n\t\t\t\t_class = "PhysicsShapeList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
             '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "PhysicsMeshFile"\n'
@@ -720,27 +941,24 @@ def build_terrain_models():
         terrain_vmdls.append(str(vmdl_p))
         terrain_manifest.append({"name": cname, "model": f"models/df_tp_terrain/{cname}.vmdl", "origin": chunk_cs2, "tris": tri_cnt, "tiles": len(tlist)})
 
-    # 2. Build Tide Prison's seamless csgo_water_fancy ocean surface (exact dry-island cutout from SM_WaterPlan_50cm!)
-    #    AND greedily merged 2D swimmable ocean rectangles for WaterSwim (df_water_rect_*)!
     ocean_cells = set()
     STEP_UE = 1000.0
     OCEAN_Z_UE = -7850.0
-    OCEAN_Z_CS2 = round(SCALE * OCEAN_Z_UE + OZ, 3)  # +414.0
+    OCEAN_Z_CS2 = round(SCALE * OCEAN_Z_UE + OZ, 3)
     for ln in open(EXTRACTED / "placements.jsonl", encoding="utf-8-sig"):
         d = json.loads(ln)
         if d["layer"] != "WaterMesh" or abs(d["pos"][2] - OCEAN_Z_UE) > 10.0:
             continue
         cx_cs2 = SCALE * d["pos"][0] + OX
         cy_cs2 = -SCALE * d["pos"][1] + OY
-        if abs(cx_cs2) > 17600.0 or abs(cy_cs2) > 17600.0:
+        if abs(cx_cs2) > 15750.0 or abs(cy_cs2) > 15750.0:
             continue
         gx = int(round(d["pos"][0] / STEP_UE))
         gy = int(round(d["pos"][1] / STEP_UE))
         ocean_cells.add((gx, gy))
 
-    # Greedy 2D maximal rectangle merge on ocean_cells -> minimal clean quads & swim rects!
     remaining = set(ocean_cells)
-    merged_rects = []  # (gx0, gy0, gx1, gy1) inclusive
+    merged_rects = []
     for gx, gy in sorted(ocean_cells):
         if (gx, gy) not in remaining:
             continue
@@ -755,7 +973,6 @@ def build_terrain_models():
                 remaining.remove((x, y))
         merged_rects.append((gx, gy, x1, y1))
 
-    # Build ocean OBJ & VMDL (non-solid visual ocean surface at origin [0, 0, OCEAN_Z_CS2])
     ov_lines, ovt_lines, of_lines = [], [], ["usemtl ocean_mat\n"]
     swim_rects = []
     vi = 1
@@ -764,16 +981,18 @@ def build_terrain_models():
         ue_x1 = (gx1 + 0.5) * STEP_UE
         ue_y0 = (gy0 - 0.5) * STEP_UE
         ue_y1 = (gy1 + 0.5) * STEP_UE
-        x0, x1 = SCALE * ue_x0 + OX, SCALE * ue_x1 + OX
-        y0, y1 = -SCALE * ue_y1 + OY, -SCALE * ue_y0 + OY  # y0 < y1 in CS2
-        # ModelDoc OBJ coords: obj_x = -cs2_y, obj_y = cs2_z, obj_z = cs2_x
+        x0 = max(-15950.0, min(15950.0, SCALE * ue_x0 + OX))
+        x1 = max(-15950.0, min(15950.0, SCALE * ue_x1 + OX))
+        y0 = max(-15950.0, min(15950.0, -SCALE * ue_y1 + OY))
+        y1 = max(-15950.0, min(15950.0, -SCALE * ue_y0 + OY))
+        if x1 <= x0 + 1.0 or y1 <= y0 + 1.0:
+            continue
         pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         for px, py in pts:
-            ov_lines.append(f"v {-py:.4f} 0.0000 {px:.4f}\n")
+            ov_lines.append(f"v {py:.4f} 0.0000 {px:.4f}\n")
             ovt_lines.append(f"vt {px / 512.0:.4f} {py / 512.0:.4f}\n")
-        # Upward (+Y in OBJ) winding
-        of_lines.append(f"f {vi}/{vi} {vi+2}/{vi+2} {vi+1}/{vi+1}\n")
-        of_lines.append(f"f {vi}/{vi} {vi+3}/{vi+3} {vi+2}/{vi+2}\n")
+        of_lines.append(f"f {vi}/{vi} {vi+1}/{vi+1} {vi+2}/{vi+2}\n")
+        of_lines.append(f"f {vi}/{vi} {vi+2}/{vi+2} {vi+3}/{vi+3}\n")
         vi += 4
         swim_rects.append({
             "cx": round((x0 + x1) * 0.5, 2),
@@ -785,6 +1004,36 @@ def build_terrain_models():
             "tag": "ocean",
         })
 
+    INTERIOR_WATER_BASINS = [
+        (-4906.0, -2314.0, -8366.0, -5774.0, -144.0, 900.0, "harbor_02j"),
+        (-2314.0,  1574.0, -8510.0, -5774.0, -144.0, 900.0, "harbor_02i"),
+        ( 1574.0,  4886.0, -8510.0, -5774.0, -144.0, 900.0, "harbor_02h"),
+        (-2314.0,  1574.0, -5774.0, -3038.0, -144.0, 900.0, "harbor_02g"),
+        (-5482.0, -2314.0, -5774.0, -2894.0, -144.0, 900.0, "harbor_02f"),
+        (-5194.0, -2602.0, -2894.0,   -14.0, -144.0, 900.0, "harbor_02e"),
+        (-4906.0, -2602.0,   -14.0,  3280.0, -144.0, 900.0, "harbor_02d"),
+        (-4906.0, -1162.0,  3280.0,  6034.0, -144.0, 900.0, "harbor_02c"),
+        (-1162.0,  1718.0,  4882.0,  6610.0, -144.0, 900.0, "harbor_02b"),
+        (   62.0,  1358.0,  2740.0,  4882.0, -144.0, 900.0, "harbor_02a"),
+        ( 1574.0,  4886.0, -5774.0, -3038.0, -144.0, 900.0, "harbor_02"),
+        ( 4467.0,  5581.0,  5408.0,  6514.0,  113.7, 700.0, "canal_03a"),
+        ( 4993.0,  6676.0,  4662.0,  6191.0,  429.2, 700.0, "canal_03b"),
+        ( 2575.0,  5654.0,  2924.0,  6003.0, -221.9, 700.0, "canal_05"),
+        (-2728.0,  -818.0,  1906.0,  3816.0, -388.8, 700.0, "dungeon_plane"),
+        (-1934.0,  2278.0, -1709.0,   343.0, -1921.7, 700.0, "deep_06a"),
+        (-1934.0,  2278.0,   612.0,  2664.0, -1921.7, 700.0, "deep_06b"),
+    ]
+    for x0, x1, y0, y1, sz, dep, tag in INTERIOR_WATER_BASINS:
+        swim_rects.append({
+            "cx": round((x0 + x1) * 0.5, 2),
+            "cy": round((y0 + y1) * 0.5, 2),
+            "surface_z": sz,
+            "hx": round((x1 - x0) * 0.5, 2),
+            "hy": round((y1 - y0) * 0.5, 2),
+            "depth": dep,
+            "tag": tag,
+        })
+
     ocean_obj = TER_DIR / "tide_ocean_surface.obj"
     ocean_vmdl = TER_DIR / "tide_ocean_surface.vmdl"
     ocean_obj.write_text("".join(ov_lines) + "".join(ovt_lines) + "".join(of_lines), encoding="ascii")
@@ -793,8 +1042,9 @@ def build_terrain_models():
         '{\n\trootNode =\n\t{\n\t\t_class = "RootNode"\n\t\tchildren =\n\t\t[\n'
         '\t\t\t{\n\t\t\t\t_class = "MaterialGroupList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
         '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "DefaultMaterialGroup"\n'
-        '\t\t\t\t\t\tremaps = [ { from = "ocean_mat.vmat" to = "materials/df_v263_water/anubis_canal_no_offset.vmat" }, ]\n'
-        '\t\t\t\t\t\tuse_global_default = false\n\t\t\t\t\t\tglobal_default_material = ""\n\t\t\t\t\t},\n'
+        '\t\t\t\t\t\tremaps = [ { from = "ocean_mat.vmat" to = "materials/df_tp/mat_tide_ocean.vmat" }, ]\n'
+        '\t\t\t\t\t\tuse_global_default = false\n\t\t\t\t\t\tglobal_default_material = ""\n'
+        '\t\t\t\t\t},\n'
         '\t\t\t\t]\n\t\t\t},\n'
         '\t\t\t{\n\t\t\t\t_class = "RenderMeshList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
         '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "RenderMeshFile"\n'
@@ -807,8 +1057,8 @@ def build_terrain_models():
     terrain_manifest.append({"name": "tide_ocean_surface", "model": "models/df_tp_terrain/tide_ocean_surface.vmdl", "origin": [0.0, 0.0, OCEAN_Z_CS2], "tris": len(merged_rects) * 2, "tiles": len(ocean_cells), "solid": False})
     (EXTRACTED / "water_swim_rects.json").write_text(json.dumps(swim_rects, indent=2), encoding="utf-8")
     (EXTRACTED / "terrain_chunks_manifest.json").write_text(json.dumps(terrain_manifest, indent=2), encoding="utf-8")
-    print(f"Built {len(terrain_vmdls)-1} Tide Prison terrain chunks + 1 seamless ocean surface ({len(ocean_cells)} cells -> {len(merged_rects)} merged rects @ Z={OCEAN_Z_CS2})", flush=True)
-    return [str(ter_vmat)] + terrain_vmdls
+    print(f"Built {len(terrain_vmdls)-1} Tide Prison terrain chunks + 1 seamless ocean surface ({len(ocean_cells)} cells -> {len(merged_rects)} ocean rects + {len(INTERIOR_WATER_BASINS)} interior water rects)", flush=True)
+    return [str(ocean_vmat), str(ter_vmat)] + terrain_vmdls
 
 def main():
     t0 = time.time()

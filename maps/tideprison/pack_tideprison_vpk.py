@@ -107,28 +107,65 @@ def main():
 
     manifest = {}
 
-    # Collect exact referenced models/df_tp from compiled map VPK so unused _ov_ / clutter models aren't bloated into VPK!
+    # Collect exact referenced models/df_tp & materials/df_tp from compiled map VPK so unused assets aren't bloated into VPK!
     map_idx = read_vpk_index(COMPILED_MAP_VPK)
     used_tp_models = set()
+    direct_tp_mats = set()
     with open(COMPILED_MAP_VPK, "rb") as mf:
         for k, (_, off, elen, pl) in map_idx.items():
             if k.endswith((".vwnod_c", ".vents_c", ".vwrld_c", ".vmdl_c", ".vrman_c", ".vmap_c")):
                 mf.seek(off)
                 blob = pl + mf.read(elen)
                 for ref in parse_rerl(blob):
-                    if ref.startswith("models/df_tp/"):
-                        used_tp_models.add(ref if ref.endswith("_c") else ref + "_c")
-    print(f"Referenced models/df_tp in compiled map VPK: {len(used_tp_models)}", flush=True)
+                    rc = ref if ref.endswith("_c") else ref + "_c"
+                    if rc.startswith("models/df_tp/"):
+                        used_tp_models.add(rc)
+                    elif rc.startswith("materials/df_tp/"):
+                        direct_tp_mats.add(rc)
 
-    # 1. All Tide Prison compiled materials, referenced prop models, terrain chunks, radar, and map vote thumbnails!
-    for sub in ("materials/df_tp", "models/df_tp", "models/df_tp_terrain", "panorama/images/overheadmaps", "panorama/images/map_icons", "resource/overviews"):
+    mat_q = collections.deque(direct_tp_mats)
+    for sub in ("models/df_tp_terrain", "models/df_tp_ziplines"):
+        d = G_TP / sub
+        if d.is_dir():
+            for p in d.rglob("*.vmdl_c"):
+                for ref in parse_rerl(p.read_bytes()):
+                    rc = ref if ref.endswith("_c") else ref + "_c"
+                    if rc.startswith("materials/df_tp/"):
+                        mat_q.append(rc)
+    for rel in used_tp_models:
+        p = G_TP / rel
+        if p.is_file():
+            for ref in parse_rerl(p.read_bytes()):
+                rc = ref if ref.endswith("_c") else ref + "_c"
+                if rc.startswith("materials/df_tp/"):
+                    mat_q.append(rc)
+
+    used_tp_mats = set()
+    while mat_q:
+        cur = mat_q.popleft()
+        if cur in used_tp_mats:
+            continue
+        p = G_TP / cur
+        if not p.is_file():
+            continue
+        used_tp_mats.add(cur)
+        for ref in parse_rerl(p.read_bytes()):
+            rc = ref if ref.endswith("_c") else ref + "_c"
+            if rc.startswith("materials/df_tp/") and rc not in used_tp_mats:
+                mat_q.append(rc)
+    print(f"Referenced in compiled map VPK: models/df_tp={len(used_tp_models)}, materials/df_tp={len(used_tp_mats)}", flush=True)
+
+    # 1. All Tide Prison compiled materials, referenced prop models, terrain chunks, ziplines, postprocessing, radar, and map vote thumbnails!
+    for sub in ("materials/df_tp", "materials/default", "models/df_tp", "models/df_tp_terrain", "models/df_tp_ziplines", "lighting/postprocessing", "panorama/images/overheadmaps", "panorama/images/map_icons", "resource/overviews"):
         d = G_TP / sub
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
-            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".txt")):
+            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vpost_c", ".txt")):
                 rel = p.relative_to(G_TP).as_posix().lower()
                 if sub == "models/df_tp" and used_tp_models and rel not in used_tp_models:
+                    continue
+                if sub == "materials/df_tp" and used_tp_mats and rel not in used_tp_mats:
                     continue
                 manifest[rel] = str(p)
     print(f"[1/3] Staged Tide Prison map assets (materials, models, terrain, radar): {len(manifest)}", flush=True)
@@ -150,12 +187,11 @@ def main():
         "models/df_lever/",
         "materials/df_lever/",
     )
-    # Transitive deps of shared containers + Tide Prison's clean non-oily csgo_water_fancy ocean material!
+    # Transitive deps of shared containers (dumpster -> df_v24)
     extra_sp_queue = collections.deque([
         "materials/df_v24/mat_031750daaf9c4547.vmat_c",
         "materials/df_v24/mat_3744be68d52966dc.vmat_c",
         "materials/df_v24/mat_d172c567ecbb9122.vmat_c",
-        "materials/df_v263_water/anubis_canal_no_offset.vmat_c",
     ])
     extracted_shared = 0
     with open(SP_BASE_VPK, "rb") as sf:
@@ -189,21 +225,21 @@ def main():
                         extra_sp_queue.append(cand)
     print(f"[2/3] Staged shared DFCS base gameplay assets from Spaceport VPK: {extracted_shared}", flush=True)
 
-    # 3. Overlay latest compiled containers, items, ammo & Panorama UIs from G_SP (includes alpha-safe safe/container textures + latest Armory/Search/AmmoWheel UI!)
+    # 3. Overlay latest compiled containers (models + materials), items, ammo & Panorama UIs from G_SP
     overlaid = 0
     for sub in (
+        "models/df_containers",
         "materials/df_containers",
         "materials/df_items_all",
         "materials/df_ammo",
         "models/df_ammo",
         "panorama/images/custom_game/df_ammo",
-        "materials/df_v263_water",
     ):
         d = G_SP / sub
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
-            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c")):
+            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vmesh_c", ".vanim_c")):
                 rel = p.relative_to(G_SP).as_posix().lower()
                 manifest[rel] = str(p)
                 overlaid += 1
@@ -230,6 +266,24 @@ def main():
         if p.is_file():
             manifest[rel] = str(p)
             overlaid += 1
+    # Overlay compiled map_icons (vote screenshots for Spaceport, Zero Dam, Tide Prison) from Zero Dam build!
+    zd_icons = Path(r"F:\dfcs\df-zerodam-20261208\game\zerodam\panorama\images\map_icons")
+    if zd_icons.is_dir():
+        for p in sorted(zd_icons.rglob("*.vtex_c")):
+            rel = p.relative_to(Path(r"F:\dfcs\df-zerodam-20261208\game\zerodam")).as_posix().lower()
+            manifest[rel] = str(p)
+            overlaid += 1
+
+    # Verify all 12 required map vote icons + .vpost_c are staged
+    required_icons = [
+        f"panorama/images/map_icons/screenshots/{res}/{m}_png.vtex_c"
+        for res in ("360p", "720p", "1080p")
+        for m in ("kobosh_dfcs_spaceport", "kobosh_dfcs_spaceport_dev_0293d40", "kobosh_dfcs_zerodam", "kobosh_dfcs_tideprison")
+    ]
+    missing_icons = [ic for ic in required_icons if ic not in manifest]
+    assert not missing_icons, f"Missing required map_icons in manifest: {missing_icons}"
+    assert "lighting/postprocessing/tideprison_post.vpost_c" in manifest, "Missing compiled tideprison_post.vpost_c in manifest"
+
     print(f"[3/3] Overlaid latest alpha-safe containers/items/ammo & Panorama UIs: {overlaid} (total manifest={len(manifest)})", flush=True)
 
     man_p = STAGE / "manifest.json"
@@ -252,7 +306,7 @@ def main():
     assert vr.returncode == 0, (vr.stdout, vr.stderr)
     print("Source2Viewer-CLI --vpk_verify: PASS", flush=True)
 
-    # Zero-missing-RERL gate
+    # Full-VPK zero-missing-RERL gate across ALL compiled resource entries
     final_entries = read_vpk_index(OUT_VPK)
     csgo_keys = set(read_vpk_index(CS / "game/csgo/pak01_dir.vpk").keys())
     core_keys = set(read_vpk_index(CS / "game/core/pak01_dir.vpk").keys())
@@ -260,15 +314,15 @@ def main():
     missing = collections.defaultdict(list)
     with open(OUT_VPK, "rb") as f:
         for k in final_entries.keys():
-            if k.endswith((".vmat_c", ".vmdl_c", ".vmap_c", ".vxml_c", ".vcss_c")):
+            if k.endswith((".vmat_c", ".vmdl_c", ".vmap_c", ".vwrld_c", ".vwnod_c", ".vents_c", ".vrman_c", ".vpost_c", ".vxml_c", ".vcss_c")):
                 _, off, elen, pl = final_entries[k]
                 f.seek(off)
                 blob = pl + f.read(elen)
                 for ref in parse_rerl(blob):
-                    if ref.startswith(("materials/df_", "models/df_", "panorama/images/custom_game/", "panorama/styles/custom_game/")):
+                    if ref.startswith(("materials/", "models/", "lighting/", "panorama/")) and not ref.endswith(".vmap"):
                         if (ref not in available) and ((ref + "_c") not in available):
                             missing[ref].append(k)
-    print(f"Missing custom RERL refs in final VPK: {len(missing)}", flush=True)
+    print(f"Missing RERL refs across all {len(final_entries)} VPK entries: {len(missing)}", flush=True)
     if missing:
         for r, owners in list(missing.items())[:15]:
             print(f"  MISSING: {r} (from {owners[:2]})", flush=True)

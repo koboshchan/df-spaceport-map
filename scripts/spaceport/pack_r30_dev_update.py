@@ -94,14 +94,17 @@ def parse_rerl(blob: bytes):
 
 def main():
     assert BASE_VPK.is_file(), f"Missing base VPK: {BASE_VPK}"
-    assert COMPILED_MAP_VPK.is_file(), f"Missing compiled map VPK: {COMPILED_MAP_VPK}"
-
     # Optional CLI arg: --map-name <name> (e.g. kobosh_dfcs_spaceport or kobosh_dfcs_spaceport_dev_<hash>)
     map_name = "df_spaceport_release30_0"
     if "--map-name" in sys.argv:
         idx = sys.argv.index("--map-name")
         if idx + 1 < len(sys.argv):
             map_name = sys.argv[idx + 1].strip()
+    mn = map_name.lower()
+    compiled_vpk = G / "maps" / f"{mn}.vpk"
+    if not compiled_vpk.is_file():
+        compiled_vpk = COMPILED_MAP_VPK
+    assert compiled_vpk.is_file(), f"Missing compiled map VPK: {compiled_vpk}"
     out_vpk = R / "out" / f"{map_name}.vpk" if map_name != "df_spaceport_release30_0" else OUT_VPK
 
     if STAGE_DIR.exists():
@@ -110,64 +113,41 @@ def main():
 
     manifest = {}
 
-    # 1. Extract updated physics from COMPILED_MAP_VPK, and keep FULL baked vmap_c (700KB, all 6 lightmaps + 1,385 worldnodes) from BASE_VPK!
+    # 1. Option A: Extract ALL compiled map lumps (vmap_c, world.vwrld_c, world.vrman_c, world_visibility.vvis_c,
+    #    world_physics.*, worldnodes/*, entities/*, lightmaps/*, cubemaps/*) from fresh compiled_vpk!
     base_entries = read_vpk_index(BASE_VPK)
-    map_idx = read_vpk_index(COMPILED_MAP_VPK)
+    map_idx = read_vpk_index(compiled_vpk)
     remove_prefixes = []
-    with open(BASE_VPK, "rb") as bf:
-        _, off, elen, pl = base_entries["maps/df_spaceport_release30_0.vmap_c"]
-        bf.seek(off)
-        vmap_blob = pl + bf.read(elen)
-    wphys_vmdl_blob = None
-    wphys_vrman_blob = None
-    with open(COMPILED_MAP_VPK, "rb") as f:
-        for rel in (
-            "maps/df_spaceport_release30_0/world_physics.vmdl_c",
-            "maps/df_spaceport_release30_0/world_physics.vrman_c",
-        ):
-            if rel in map_idx:
-                _, off, elen, pl = map_idx[rel]
+
+    map_lumps_extracted = 0
+    with open(compiled_vpk, "rb") as f:
+        for rel, (_, off, elen, pl) in sorted(map_idx.items()):
+            if rel == f"maps/{mn}.vmap_c" or rel.startswith(f"maps/{mn}/"):
                 f.seek(off)
                 blob = pl + f.read(elen)
-                if rel == "maps/df_spaceport_release30_0/world_physics.vmdl_c":
-                    wphys_vmdl_blob = blob
-                elif rel == "maps/df_spaceport_release30_0/world_physics.vrman_c":
-                    wphys_vrman_blob = blob
-                if map_name == "df_spaceport_release30_0":
-                    out_p = STAGE_DIR / rel
-                    out_p.parent.mkdir(parents=True, exist_ok=True)
-                    out_p.write_bytes(blob)
-                    manifest[rel] = str(out_p)
-    # Register full map-name alias (maps/<mn>.vmap_c + world.vrman_c/vwrld_c/world_physics.vrman_c/world_physics.vmdl_c/vvis_c)
-    # so CS2 loads <mn> natively WITH FULL WORLD PHYSICS & displays <mn> on the loading screen without duplicating 211MB physics!
-    if map_name != "df_spaceport_release30_0" and vmap_blob is not None:
-        mn = map_name.lower()
-        alias_game_dir = G / "maps" / mn
-        alias_content_dir = R / "content" / "single" / "maps" / mn
-        alias_game_dir.mkdir(parents=True, exist_ok=True)
-        alias_content_dir.mkdir(parents=True, exist_ok=True)
+                out_p = STAGE_DIR / rel
+                out_p.parent.mkdir(parents=True, exist_ok=True)
+                out_p.write_bytes(blob)
+                manifest[rel] = str(out_p)
+                map_lumps_extracted += 1
+    assert f"maps/{mn}.vmap_c" in manifest, f"Missing maps/{mn}.vmap_c in {compiled_vpk}"
+    assert f"maps/{mn}/world_physics.vmdl_c" in manifest, f"Missing maps/{mn}/world_physics.vmdl_c in {compiled_vpk}"
 
+    # If compiled_vpk omitted world_visibility.vvis_c (e.g. partial compile without vis build), carry over BASE_VPK vvis_c so world.vrman_c resolves 100%!
+    vvis_rel = f"maps/{mn}/world_visibility.vvis_c"
+    if vvis_rel not in manifest and "maps/df_spaceport_release30_0/world_visibility.vvis_c" in base_entries:
         with open(BASE_VPK, "rb") as bf:
-            for base_rel, dst_name in (
-                ("maps/df_spaceport_release30_0/world.vwrld_c", "world.vwrld_c"),
-                ("maps/df_spaceport_release30_0/world_visibility.vvis_c", "world_visibility.vvis_c"),
-            ):
-                _, off, elen, pl = base_entries[base_rel]
-                bf.seek(off)
-                (alias_game_dir / dst_name).write_bytes(pl + bf.read(elen))
+            _, off, elen, pl = base_entries["maps/df_spaceport_release30_0/world_visibility.vvis_c"]
+            bf.seek(off)
+            vvis_dst = STAGE_DIR / vvis_rel
+            vvis_dst.parent.mkdir(parents=True, exist_ok=True)
+            vvis_dst.write_bytes(pl + bf.read(elen))
+            manifest[vvis_rel] = str(vvis_dst)
+            map_lumps_extracted += 1
 
-            # Alias ALL 6 lightmaps & ambient probe atlases under maps/<mn>/lightmaps/ so lighting matches public 1:1!
-            lm_dir = STAGE_DIR / f"maps/{mn}/lightmaps"
-            lm_dir.mkdir(parents=True, exist_ok=True)
-            for lm_rel, (_, off, elen, pl) in base_entries.items():
-                if lm_rel.startswith("maps/df_spaceport_release30_0/lightmaps/"):
-                    lm_name = lm_rel.split("/")[-1]
-                    lm_dst = lm_dir / lm_name
-                    bf.seek(off)
-                    lm_dst.write_bytes(pl + bf.read(elen))
-                    manifest[f"maps/{mn}/lightmaps/{lm_name}"] = str(lm_dst)
-
-            # Alias radar overview txt + overhead map texture under <mn> so CS2 displays the Spaceport radar!
+    # Alias radar overview txt + overhead map texture under <mn> and strip stale df_spaceport_release30_0 map lumps!
+    if mn != "df_spaceport_release30_0":
+        with open(BASE_VPK, "rb") as bf:
             ov_key = "resource/overviews/df_spaceport_release30_0.txt"
             if ov_key in base_entries:
                 _, off, elen, pl = base_entries[ov_key]
@@ -185,51 +165,11 @@ def main():
                 rd_dst.parent.mkdir(parents=True, exist_ok=True)
                 rd_dst.write_bytes(pl + bf.read(elen))
                 manifest[f"panorama/images/overheadmaps/{mn}_radar_psd.vtex_c"] = str(rd_dst)
-        assert wphys_vmdl_blob is not None
-        (alias_game_dir / "world_physics.vmdl_c").write_bytes(wphys_vmdl_blob)
-
-        wphys_vrman_src = alias_content_dir / "world_physics.vrman"
-        wphys_vrman_src.write_text(
-            '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->\n'
-            '{\n'
-            '\tresourceManifest = \n'
-            '\t[\n'
-            f'\t\t"maps/{mn}/world_physics.vmdl",\n'
-            '\t]\n'
-            '}\n',
-            encoding="utf-8",
-        )
-        vrman_src = alias_content_dir / "world.vrman"
-        vrman_src.write_text(
-            '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->\n'
-            '{\n'
-            '\tresourceManifest = \n'
-            '\t[\n'
-            f'\t\t"maps/{mn}/world.vwrld",\n'
-            f'\t\t"maps/{mn}/world_physics.vrman",\n'
-            f'\t\t"maps/{mn}/world_visibility.vvis",\n'
-            '\t]\n'
-            '}\n',
-            encoding="utf-8",
-        )
-        rc = CS / "game" / "bin" / "win64" / "resourcecompiler.exe"
-        subprocess.run([str(rc), "-game", str(G), "-i", str(wphys_vrman_src)], check=True)
-        subprocess.run([str(rc), "-game", str(G), "-i", str(vrman_src)], check=True)
-        assert (alias_game_dir / "world_physics.vrman_c").is_file(), "Failed to compile alias world_physics.vrman_c"
-        assert (alias_game_dir / "world.vrman_c").is_file(), "Failed to compile alias world.vrman_c"
-
-        alias_vmap = STAGE_DIR / f"maps/{mn}.vmap_c"
-        alias_vmap.parent.mkdir(parents=True, exist_ok=True)
-        alias_vmap.write_bytes(vmap_blob)
-        manifest[f"maps/{mn}.vmap_c"] = str(alias_vmap)
-        for fn in ("world.vrman_c", "world.vwrld_c", "world_physics.vrman_c", "world_physics.vmdl_c", "world_visibility.vvis_c"):
-            manifest[f"maps/{mn}/{fn}"] = str(alias_game_dir / fn)
-        # Remove only old unaliased 211MB world_physics.vmdl_c & top-level vmap_c so VPK size stays ~1.80 GiB!
         remove_prefixes.extend([
             "maps/df_spaceport_release30_0.vmap_c",
-            "maps/df_spaceport_release30_0/world_physics.vmdl_c",
+            "maps/df_spaceport_release30_0/",
         ])
-    print(f"[1/4] Map physics/vmap lumps staged (map_name={map_name}): {len(manifest)}", flush=True)
+    print(f"[1/4] Compiled map lumps staged from {compiled_vpk.name} (map_name={map_name}): {map_lumps_extracted}", flush=True)
 
     # 2. Replace ONLY rebuilt df_v24 physics models that already exist in BASE_VPK (static props are already baked into world_physics.vmdl_c!)
     n_phys_models = 0
@@ -242,24 +182,66 @@ def main():
     if interwall.is_file():
         manifest["models/df_v24/m_7e858303c1082f97.vmdl_c"] = str(interwall)
         n_phys_models += 1
-    print(f"[2/4] Rebuilt df_v24 physics models replacing base entries: {n_phys_models}", flush=True)
+    planter_mdl = G / "models" / "df_v24" / "sp_planter_ground_fix.vmdl_c"
+    assert planter_mdl.is_file(), f"Missing compiled planter model: {planter_mdl}"
+    manifest["models/df_v24/sp_planter_ground_fix.vmdl_c"] = str(planter_mdl)
+    n_phys_models += 1
+    print(f"[2/4] Rebuilt df_v24 models replacing/adding base entries: {n_phys_models}", flush=True)
 
-    # 3. Add rebuilt container, dropped-item & real DF ammo models/materials/textures + 3 swapped-slot item models
+    # 3. Add rebuilt container models+materials, dropped-item, DF ammo, glass overrides + RERL textures, .vpost_c, and map_icons
     n_mats = 0
-    for sub in ("materials/df_containers", "materials/df_items_all", "materials/df_ammo", "models/df_ammo", "panorama/images/custom_game/df_ammo"):
+    for sub in ("models/df_containers", "materials/df_containers", "materials/df_items_all", "materials/df_ammo", "models/df_ammo", "panorama/images/custom_game/df_ammo"):
         d = G / sub
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
-            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c")):
+            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vmesh_c", ".vrman_c")):
                 rel = p.relative_to(G).as_posix().lower()
                 manifest[rel] = str(p)
                 n_mats += 1
+    # Spaceport non-breakable patterned glass overrides + planter material + calibrated emissives + their RERL textures
+    fixed_v24_json = R / "light_export" / "fixed_v24_vmats.json"
+    if fixed_v24_json.is_file():
+        fixed_v24_vmats = json.loads(fixed_v24_json.read_text(encoding="utf-8"))
+    else:
+        fixed_v24_vmats = [
+            "mat_3568c3d4868e875d.vmat_c", "mat_d6de8550c60fe949.vmat_c",
+            "mat_9622fee5925d6921.vmat_c", "mat_d3b85114af25b58d.vmat_c",
+            "mat_c3584f10be320f61.vmat_c", "mat_770e12ecb840cba1.vmat_c",
+            "mat_9bbac425dc26ecfd.vmat_c", "mat_edb34bd41fdf5287.vmat_c",
+            "mat_bec21c195df77729.vmat_c", "mat_5c162a1cab107fa4.vmat_c",
+            "mat_c4943c92106aaa6a.vmat_c",
+        ]
+    for vn in fixed_v24_vmats:
+        vp = G / "materials" / "df_v24" / vn
+        if not vp.is_file():
+            continue
+        manifest[f"materials/df_v24/{vn}"] = str(vp)
+        n_mats += 1
+        for ref in parse_rerl(vp.read_bytes()):
+            ref_c = ref if ref.endswith("_c") else (ref + "_c")
+            tp = G / ref_c
+            if tp.is_file():
+                manifest[ref_c] = str(tp)
+                n_mats += 1
+    vpost_p = G / "lighting" / "postprocessing" / "spaceport_postprocess.vpost_c"
+    assert vpost_p.is_file(), f"Missing compiled postprocessing: {vpost_p}"
+    manifest["lighting/postprocessing/spaceport_postprocess.vpost_c"] = str(vpost_p)
+    n_mats += 1
+
+    zerodam_game = Path(r"F:\dfcs\df-zerodam-20261208\game\zerodam")
+    map_icons_dir = zerodam_game / "panorama" / "images" / "map_icons"
+    if map_icons_dir.is_dir():
+        for p in sorted(map_icons_dir.rglob("*.vtex_c")):
+            rel = p.relative_to(zerodam_game).as_posix().lower()
+            manifest[rel] = str(p)
+            n_mats += 1
+
     for swapped in ("m_843b24a61a6c23ae", "m_b3e20118e7d24b8a", "m_e995509be38cdc3e"):
         mp = G / "models" / "df_items_all" / f"{swapped}.vmdl_c"
         if mp.is_file():
             manifest[f"models/df_items_all/{swapped}.vmdl_c"] = str(mp)
-    print(f"[3/4] Container, dropped-item & real DF ammo assets staged: {n_mats}", flush=True)
+    print(f"[3/4] Container, dropped-item, ammo, glass, vpost & map_icons staged: {n_mats}", flush=True)
 
     # 4. Add new 3-segment Hold-[R] Ammo Wheel + updated Armory/Inventory/Container Panorama UI
     ui_rels = [
@@ -306,26 +288,28 @@ def main():
     assert vr.returncode == 0, (vr.stdout, vr.stderr)
     print("Source2Viewer-CLI --vpk_verify: PASS", flush=True)
 
-    # Zero-missing-RERL gate on all new/replaced assets
+    # Full-VPK zero-missing-RERL gate across ALL entries in final_entries.keys()
     final_entries = read_vpk_index(out_vpk)
     csgo_keys = set(read_vpk_index(CS / "game/csgo/pak01_dir.vpk").keys())
     core_keys = set(read_vpk_index(CS / "game/core/pak01_dir.vpk").keys())
     available = set(final_entries.keys()) | csgo_keys | core_keys
     missing = collections.defaultdict(list)
+    check_exts = (".vmat_c", ".vmdl_c", ".vmap_c", ".vwrld_c", ".vwnod_c", ".vents_c", ".vpost_c", ".vrman_c", ".vxml_c", ".vcss_c")
+    ref_prefixes = ("materials/", "models/", "lighting/", "maps/", "panorama/")
+    ref_exts = (".vmat", ".vmat_c", ".vmdl", ".vmdl_c", ".vtex", ".vtex_c", ".vpost", ".vpost_c", ".vmesh", ".vmesh_c", ".vrman", ".vrman_c", ".vwrld", ".vwrld_c", ".vwnod", ".vwnod_c", ".vents", ".vents_c", ".vvis", ".vvis_c", ".vxml", ".vxml_c", ".vcss", ".vcss_c")
     with open(out_vpk, "rb") as f:
         for k in manifest.keys():
             if k not in final_entries:
                 missing[k].append("NOT_IN_FINAL_VPK")
-                continue
-            if k.endswith((".vmat_c", ".vmdl_c", ".vmap_c", ".vxml_c", ".vcss_c")):
-                _, off, elen, pl = final_entries[k]
+        for k, (_, off, elen, pl) in final_entries.items():
+            if k.endswith(check_exts):
                 f.seek(off)
                 blob = pl + f.read(elen)
                 for ref in parse_rerl(blob):
-                    if ref.startswith(("materials/df_", "models/df_", "panorama/images/custom_game/", "panorama/styles/custom_game/")):
+                    if ref.startswith(ref_prefixes) and ref.endswith(ref_exts):
                         if (ref not in available) and ((ref + "_c") not in available):
                             missing[ref].append(k)
-    print(f"Missing custom RERL refs in new/replaced entries: {len(missing)}", flush=True)
+    print(f"Missing RERL refs across ALL {len(final_entries)} VPK entries: {len(missing)}", flush=True)
     assert not missing, f"ABORT: missing refs: {list(missing.items())[:10]}"
 
     sz = out_vpk.stat().st_size

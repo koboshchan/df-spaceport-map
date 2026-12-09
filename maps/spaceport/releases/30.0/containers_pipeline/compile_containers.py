@@ -8,6 +8,11 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from df_pbr_materials import (
+    build_shared_neutral_textures as _build_shared_pbr,
+    build_vmat_and_textures,
+    resolve_gltf_mat_to_vmat,
+)
 
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.dont_write_bytecode = True
@@ -116,19 +121,17 @@ def mat3_to_euler_xyz(R):
 
 def gltf_world_to_cs2_mat4(W_gltf):
     W_cs2 = np.eye(4, dtype=np.float64)
-    W_cs2[:3, :3] = M_BASIS @ W_gltf[:3, :3] @ M_BASIS.T
+    R = M_BASIS @ W_gltf[:3, :3] @ M_BASIS.T
+    # Deterministically cancel uniform negative bone scale (-1,-1,-1) so both bind & anim stay proper rotations (det=+1)
+    if np.linalg.det(R) < 0:
+        R = -R
+    W_cs2[:3, :3] = R
     W_cs2[:3, 3] = (M_BASIS @ W_gltf[:3, 3]) * SCALE
     return W_cs2
 
 
 def build_shared_neutral_textures():
-    tdir = CONTENT_ROOT / "materials/df_containers/shared"
-    tdir.mkdir(parents=True, exist_ok=True)
-    Image.new("RGB", (4, 4), (140, 140, 140)).save(tdir / "rough_med.png")
-    Image.new("RGB", (4, 4), (48, 48, 48)).save(tdir / "metal_low.png")
-    Image.new("RGB", (4, 4), (255, 255, 255)).save(tdir / "white.png")
-    Image.new("RGB", (4, 4), (128, 128, 255)).save(tdir / "normal_flat.png")
-    Image.new("RGB", (4, 4), (0, 0, 0)).save(tdir / "black.png")
+    _build_shared_pbr(CONTENT_ROOT / "materials/df_containers/shared")
 
 
 def sanitize_mat_name(name: str, idx: int) -> str:
@@ -148,70 +151,59 @@ def build_container(spec: dict):
     anims = json.loads(anim_path.read_text(encoding="utf-8"))
     mats = json.loads(mat_path.read_text(encoding="utf-8"))
 
-    # 1. Build materials & copy textures
+    if cid == "trash_can":
+        # Fix trash_can animation export bug: cap_Bone001 is a sibling of body_Bone001 under root,
+        # not a child, so its +25.119072 cm offset in clips floated +9u above the body rim,
+        # and body_Bone001 in 'open' missed its -25.119072 cm Z translation.
+        for cname, cdata in anims.items():
+            for b in cdata.get("bones", []):
+                if b["name"] == "cap_Bone001":
+                    for fr in b.get("frames", []):
+                        if fr["t"][2] > 30.0:
+                            fr["t"][2] -= 25.119072
+                elif b["name"] == "body_Bone001" and cname == "open":
+                    for fr in b.get("frames", []):
+                        if abs(fr["t"][2]) < 1.0:
+                            fr["t"][2] = -25.119072
+
+    # 1. Build materials & unpacked PBR textures (clean stale textures first)
     mat_dir = CONTENT_ROOT / f"materials/df_containers/{cid}"
     tex_dir = mat_dir / "t"
+    if tex_dir.exists():
+        shutil.rmtree(tex_dir)
     tex_dir.mkdir(parents=True, exist_ok=True)
+    game_tex_dir = GAME_ROOT / f"materials/df_containers/{cid}/t"
+    if game_tex_dir.exists():
+        shutil.rmtree(game_tex_dir)
     shared_rel = "materials/df_containers/shared"
     mat_rel_base = f"materials/df_containers/{cid}"
 
     vmat_paths = []
     slot_vmat_names = []
+    mat_stats = []
     for m in mats:
         slot = m["slot"]
         mname = sanitize_mat_name(m["name"], slot)
         vmat_file = f"s{slot}_{mname}.vmat"
         slot_vmat_names.append(vmat_file)
-        texs = m.get("textures") or {}
 
-        # Pick BaseColor, Normal, Emissive
-        c_src = texs.get("BaseColorMap") or texs.get("BaseColor") or texs.get("Diffuse") or next((v for k, v in texs.items() if "basecolor" in k.lower() or "albedo" in k.lower() or "color" in k.lower() or k.lower().endswith("_c")), None)
-        n_src = texs.get("NRMMap") or texs.get("NormalMap") or texs.get("Normal") or next((v for k, v in texs.items() if "nrm" in k.lower() or "norm" in k.lower()), None)
-        e_src = texs.get("EmissiveMap") or texs.get("Emissive") or next((v for k, v in texs.items() if "emissive" in k.lower()), None)
-
-        c_rel = f"{shared_rel}/rough_med.png"
-        if c_src and (raw_dir / "textures" / c_src).exists():
-            dst = tex_dir / f"s{slot}_color.png"
-            Image.open(raw_dir / "textures" / c_src).convert("RGB").save(dst)
-            c_rel = f"{mat_rel_base}/t/s{slot}_color.png"
-
-        n_rel = f"{shared_rel}/normal_flat.png"
-        if n_src and (raw_dir / "textures" / n_src).exists():
-            dst = tex_dir / f"s{slot}_normal.png"
-            # UE4 normal maps are DirectX (-Y); keep RGB clean
-            img = Image.open(raw_dir / "textures" / n_src).convert("RGB")
-            img.save(dst)
-            n_rel = f"{mat_rel_base}/t/s{slot}_normal.png"
-
-        has_emissive = False
-        e_rel = f"{shared_rel}/black.png"
-        if e_src and (raw_dir / "textures" / e_src).exists():
-            e_img = Image.open(raw_dir / "textures" / e_src).convert("RGB")
-            if np.asarray(e_img).max() > 16:
-                dst = tex_dir / f"s{slot}_emissive.png"
-                e_img.save(dst)
-                e_rel = f"{mat_rel_base}/t/s{slot}_emissive.png"
-                has_emissive = True
-
-        em_block = (
-            f'\tF_SELF_ILLUM 1\n\tg_flSelfIllumScale "1.8"\n\tg_vSelfIllumTint "[1.0 1.0 1.0 1.0]"\n\tTextureSelfIllumMask "{e_rel}"\n'
-            if has_emissive else "\tF_SELF_ILLUM 0\n"
+        vmat_txt, st = build_vmat_and_textures(
+            asset_id=cid,
+            slot=slot,
+            mat_entry=m,
+            raw_tex_dir=raw_dir / "textures",
+            tex_dir=tex_dir,
+            mat_rel_base=mat_rel_base,
+            shared_rel=shared_rel,
+            max_dim=512,
+            is_dumpster=(cid == "dumpster"),
         )
         vmat_p = mat_dir / vmat_file
-        vmat_p.write_text(
-            "Layer0\n{\n"
-            '\tshader "csgo_complex.vfx"\n'
-            "\tF_METALNESS_TEXTURE 1\n"
-            f"{em_block}"
-            f'\tTextureColor "{c_rel}"\n'
-            f'\tTextureNormal "{n_rel}"\n'
-            f'\tTextureRoughness "{shared_rel}/rough_med.png"\n'
-            f'\tTextureMetalness "{shared_rel}/metal_low.png"\n'
-            f'\tTextureAmbientOcclusion "{shared_rel}/white.png"\n'
-            "}\n",
-            encoding="utf-8",
-        )
+        vmat_p.write_text(vmat_txt, encoding="utf-8")
         vmat_paths.append(vmat_p)
+        mat_stats.append(st)
+
+    gltf_mat_map = resolve_gltf_mat_to_vmat(j, mats, slot_vmat_names)
 
     # 2. Extract glTF skeleton (skin joints + inverseBindMatrices) and map to UE bones in animations.json!
     skin = j["skins"][0]
@@ -266,13 +258,50 @@ def build_container(spec: dict):
         skel_bind.append(f"{ji} {tx:.6f} {ty:.6f} {tz:.6f} {rx:.6f} {ry:.6f} {rz:.6f}")
     skel_bind.append("end")
 
+    # Build node-local transform lookup for each glTF node (non-bone ancestor nodes keep glTF rest!)
+    def node_rest_mat4(ni):
+        nd = j["nodes"][ni]
+        if "matrix" in nd:
+            return np.array(nd["matrix"], dtype=np.float64).reshape(4, 4).T
+        t = nd.get("translation", [0.0, 0.0, 0.0])
+        q = nd.get("rotation", [0.0, 0.0, 0.0, 1.0])
+        s = nd.get("scale", [1.0, 1.0, 1.0])
+        return trs_to_mat4(t, q, s)
+
+    # Compute idle_closed frame-0 joint skinning matrices in CS2 space so PhysicsShapeBox and
+    # compiled_containers_bounds.json match the closed container rather than an open glTF bind pose!
+    closed_cdata = anims.get("idle_closed")
+    if closed_cdata:
+        cb_map = {b["name"]: b for b in closed_cdata["bones"]}
+        cache_cw = {}
+        def get_closed_w(ni):
+            if ni in cache_cw:
+                return cache_cw[ni]
+            nd = j["nodes"][ni]
+            nm = nd.get("name", "")
+            if nm in cb_map and cb_map[nm]["frames"]:
+                L = ue_pose_to_gltf_mat4(cb_map[nm]["frames"][0])
+            else:
+                L = node_rest_mat4(ni)
+            par = node_parent.get(ni, -1)
+            W = (get_closed_w(par) @ L) if par >= 0 else L
+            cache_cw[ni] = W
+            return W
+        closed_skin_cs2 = [
+            gltf_world_to_cs2_mat4(get_closed_w(nid) @ ibms[ji])
+            for ji, nid in enumerate(joint_node_ids)
+        ]
+    else:
+        closed_skin_cs2 = None
+
     # Collect triangles & bounds in CS2 space
     all_pts = []
+    closed_pts = []
     tri_lines = ["triangles"]
     for mesh in j["meshes"]:
         for prim in mesh["primitives"]:
             mat_idx = prim.get("material", 0)
-            vmat_name = slot_vmat_names[mat_idx] if mat_idx < len(slot_vmat_names) else slot_vmat_names[0]
+            vmat_name = gltf_mat_map.get(mat_idx, slot_vmat_names[mat_idx] if mat_idx < len(slot_vmat_names) else slot_vmat_names[0])
             attrs = prim["attributes"]
             pos_g = read_accessor(j, buf, attrs["POSITION"]).astype(np.float64)
             nrm_g = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64) if "NORMAL" in attrs else np.tile([0.0, 1.0, 0.0], (len(pos_g), 1))
@@ -286,6 +315,23 @@ def build_container(spec: dict):
             nrm_len = np.linalg.norm(nrm_c, axis=1, keepdims=True)
             nrm_c = np.where(nrm_len > 1e-8, nrm_c / np.maximum(nrm_len, 1e-8), [0.0, 0.0, 1.0])
             all_pts.append(pos_c)
+
+            if closed_skin_cs2 is not None:
+                pos_ch = np.concatenate([pos_c, np.ones((len(pos_c), 1))], axis=1)
+                c_out = np.zeros_like(pos_c)
+                wsum = np.maximum(wts.sum(axis=1, keepdims=True), 1e-8)
+                wn = wts / wsum
+                for k in range(4):
+                    wk = wn[:, k:k+1]
+                    jk = jts[:, k]
+                    for ji in np.unique(jk):
+                        m = (jk == ji) & (wn[:, k] > 1e-4)
+                        if np.any(m):
+                            M = closed_skin_cs2[int(ji)]
+                            c_out[m] += (pos_ch[m] @ M.T)[:, :3] * wk[m]
+                closed_pts.append(c_out)
+            else:
+                closed_pts.append(pos_c)
 
             # SMD expects counter-clockwise winding viewed from outside; keep glTF triangle order (det(M_BASIS)=+1 preserves handedness!)
             for t_i in range(0, len(idxs), 3):
@@ -304,9 +350,12 @@ def build_container(spec: dict):
                     tri_lines.append(f"{links[0][0]} {px:.5f} {py:.5f} {pz:.5f} {nx:.5f} {ny:.5f} {nz:.5f} {u:.5f} {v:.5f} {lstr}")
     tri_lines.append("end")
 
-    ref_smd.write_text("\n".join(nodes_block + skel_bind + tri_lines) + "\n", encoding="utf-8")
+    new_smd_txt = "\n".join(nodes_block + skel_bind + tri_lines) + "\n"
+    smd_changed = (not ref_smd.exists()) or (ref_smd.read_text(encoding="utf-8") != new_smd_txt)
+    if smd_changed:
+        ref_smd.write_text(new_smd_txt, encoding="utf-8")
 
-    pts_cat = np.concatenate(all_pts, axis=0)
+    pts_cat = np.concatenate(closed_pts, axis=0)
     bmin = pts_cat.min(axis=0)
     bmax = pts_cat.max(axis=0)
     bdim = np.maximum(bmax - bmin, [4.0, 4.0, 4.0])
@@ -335,15 +384,6 @@ def build_container(spec: dict):
                 out_fps = 30.0
 
         # Build node-local transform lookup for each glTF node (non-bone ancestor nodes keep glTF rest!)
-        def node_rest_mat4(ni):
-            nd = j["nodes"][ni]
-            if "matrix" in nd:
-                return np.array(nd["matrix"], dtype=np.float64).reshape(4, 4).T
-            t = nd.get("translation", [0.0, 0.0, 0.0])
-            q = nd.get("rotation", [0.0, 0.0, 0.0, 1.0])
-            s = nd.get("scale", [1.0, 1.0, 1.0])
-            return trs_to_mat4(t, q, s)
-
         skel_lines = ["skeleton"]
         for out_f, src_f in enumerate(frame_indices):
             # Compute glTF world matrix for every node in frame src_f
@@ -370,7 +410,10 @@ def build_container(spec: dict):
         skel_lines.append("end")
 
         c_smd = mdl_dir / f"{cid}_{clip_name}.smd"
-        c_smd.write_text("\n".join(nodes_block + skel_lines) + "\n", encoding="utf-8")
+        new_c_txt = "\n".join(nodes_block + skel_lines) + "\n"
+        if (not c_smd.exists()) or (c_smd.read_text(encoding="utf-8") != new_c_txt):
+            c_smd.write_text(new_c_txt, encoding="utf-8")
+            smd_changed = True
         clip_meta.append((clip_name, f"models/df_containers/{cid}/{cid}_{clip_name}.smd", out_fps, clip_name.startswith("idle_")))
 
     # 4. Write ModelDoc .vmdl
@@ -403,7 +446,7 @@ def build_container(spec: dict):
     )
 
     vmdl_p = mdl_dir / f"{cid}.vmdl"
-    vmdl_p.write_text(f'''<!-- kv3 encoding:text:version{{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d}} format:modeldoc36:version{{972dada4-b828-45a4-bb93-7795cf0585da}} -->
+    new_vmdl_txt = f'''<!-- kv3 encoding:text:version{{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d}} format:modeldoc36:version{{972dada4-b828-45a4-bb93-7795cf0585da}} -->
 {{
 \trootNode =
 \t{{
@@ -469,12 +512,17 @@ def build_container(spec: dict):
 \t\tdocument_sub_type = "ModelDocSubType_None"
 \t}}
 }}
-''', encoding="utf-8")
+'''
+    if (not vmdl_p.exists()) or (vmdl_p.read_text(encoding="utf-8") != new_vmdl_txt):
+        vmdl_p.write_text(new_vmdl_txt, encoding="utf-8")
+        smd_changed = True
 
-    return vmat_paths, vmdl_p, [round(float(x), 2) for x in bmin], [round(float(x), 2) for x in bmax]
+    return vmat_paths, vmdl_p, smd_changed, mat_stats, [round(float(x), 2) for x in bmin], [round(float(x), 2) for x in bmax]
 
 
 def main():
+    force_all_vmdls = "--all-vmdls" in sys.argv
+    force_vmats = "--force-vmats" in sys.argv
     specs = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
     (GAME_ROOT / "gameinfo.gi").parent.mkdir(parents=True, exist_ok=True)
     # Create minimal addon gameinfo.gi pointing to CS2 core
@@ -484,43 +532,63 @@ def main():
 
     build_shared_neutral_textures()
     all_vmats = []
-    all_vmdls = []
+    vmdls_to_compile = []
     bounds_out = {}
+    em_count = 0
+    alpha_count = 0
+    trans_count = 0
 
     for s in specs:
-        vmats, vmdl, bmin, bmax = build_container(s)
+        vmats, vmdl, smd_changed, mstats, bmin, bmax = build_container(s)
         all_vmats.extend(vmats)
-        all_vmdls.append(vmdl)
+        vmdl_c = GAME_ROOT / f"models/df_containers/{s['id']}/{s['id']}.vmdl_c"
+        if force_all_vmdls or smd_changed or not vmdl_c.exists():
+            vmdls_to_compile.append(vmdl)
+        em_count += sum(1 for x in mstats if x["emissive"])
+        alpha_count += sum(1 for x in mstats if x["blend"] == "BLEND_Masked")
+        trans_count += sum(1 for x in mstats if x["blend"] == "BLEND_Translucent")
         bounds_out[s["id"]] = {"min": bmin, "max": bmax, "vmdl": f"models/df_containers/{s['id']}/{s['id']}.vmdl"}
-        print(f"  Built SMD+VMDL {s['id']:18s} bounds={bmin}..{bmax} mats={len(vmats)}", flush=True)
+        print(f"  Built {s['id']:20s} mats={len(vmats)} smd_changed={smd_changed}", flush=True)
 
     (ROOT / "compiled_containers_bounds.json").write_text(json.dumps(bounds_out, indent=2), encoding="utf-8")
+    print(f"Summary: {len(all_vmats)} container vmats (emissive={em_count}, masked={alpha_count}, translucent={trans_count}), {len(vmdls_to_compile)} vmdls to compile", flush=True)
 
-    print(f"\nCompiling {len(all_vmats)} materials...", flush=True)
-    cmd = [str(RC_EXE), "-game", str(GAME_ROOT), "-nop4"] + [str(p) for p in all_vmats]
-    rc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
-    if rc.returncode != 0:
-        print(rc.stdout[-2000:])
-        print(rc.stderr[-2000:])
-        sys.exit(rc.returncode)
-    print("  Materials compiled OK!", flush=True)
+    vmats_to_compile = all_vmats if force_vmats else [
+        p for p in all_vmats if not (GAME_ROOT / (p.relative_to(CONTENT_ROOT).as_posix() + "_c")).exists()
+    ]
+    if vmats_to_compile:
+        print(f"\nCompiling {len(vmats_to_compile)} container materials (-f)...", flush=True)
+        for i in range(0, len(vmats_to_compile), 40):
+            batch = vmats_to_compile[i : i + 40]
+            cmd = [str(RC_EXE), "-game", str(GAME_ROOT), "-nop4", "-f"] + [str(p) for p in batch]
+            rc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+            if rc.returncode != 0:
+                print(rc.stdout[-2000:])
+                print(rc.stderr[-2000:])
+                sys.exit(rc.returncode)
+            print(f"  Compiled container vmats {i+1}..{i+len(batch)} / {len(vmats_to_compile)}", flush=True)
+    else:
+        print("\nAll container .vmat_c files already exist (pass --force-vmats to recompile).", flush=True)
 
-    print(f"Compiling {len(all_vmdls)} animated container .vmdl models...", flush=True)
-    cmd = [str(RC_EXE), "-game", str(GAME_ROOT), "-nop4"] + [str(p) for p in all_vmdls]
-    rc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
-    if rc.returncode != 0:
-        print(rc.stdout[-2000:])
-        print(rc.stderr[-2000:])
-        sys.exit(rc.returncode)
-    print("  ALL 24 ANIMATED CONTAINERS COMPILED OK!", flush=True)
+    if vmdls_to_compile:
+        print(f"Compiling {len(vmdls_to_compile)} changed/missing container .vmdl models...", flush=True)
+        cmd = [str(RC_EXE), "-game", str(GAME_ROOT), "-nop4", "-f"] + [str(p) for p in vmdls_to_compile]
+        rc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+        if rc.returncode != 0:
+            print(rc.stdout[-2000:])
+            print(rc.stderr[-2000:])
+            sys.exit(rc.returncode)
+        print("  Changed container VMDLs compiled OK!", flush=True)
 
-    # Verify every .vmdl_c exists
-    ok = 0
+    # Verify every .vmdl_c and .vmat_c exists
+    ok_mdl = 0
     for s in specs:
         vp = GAME_ROOT / f"models/df_containers/{s['id']}/{s['id']}.vmdl_c"
         assert vp.exists(), f"Missing compiled {vp}"
-        ok += 1
-    print(f"VERIFIED {ok}/{len(specs)} compiled animated container .vmdl_c files!", flush=True)
+        ok_mdl += 1
+    ok_mat = sum(1 for p in all_vmats if (GAME_ROOT / (p.relative_to(CONTENT_ROOT).as_posix() + "_c")).exists())
+    assert ok_mat == len(all_vmats), f"Missing compiled vmats: {ok_mat}/{len(all_vmats)}"
+    print(f"VERIFIED {ok_mdl}/{len(specs)} container .vmdl_c and {ok_mat}/{len(all_vmats)} container .vmat_c files!", flush=True)
 
 
 if __name__ == "__main__":

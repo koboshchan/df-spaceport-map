@@ -995,14 +995,25 @@ def process_one_material(args):
             em_lin = em_r[0][..., :3]
             em_peak = np.max(em_lin, axis=-1)
             if float(em_peak.max()) > 0.05:
-                em_mask = np.clip(em_peak / max(float(em_peak.max()), 1e-4), 0.0, 1.0)
+                em_mask = np.clip(em_peak, 0.0, 1.0)
                 em_v = save_dedup_png(to_u8_lin(em_mask), "L", "em")
                 eb = get_vec(vectors, "EmissionColor_Bright", default=(1, 1, 1, 1))
                 # Guard against UE4 magenta/pink placeholder EmissionColor_Bright (e.g., MI_FutureTech_Lighting_Emmsive_01_2)
                 if eb[0] > 0.7 and eb[1] < 0.2 and eb[2] > 0.35:
                     eb = np.array([1.0, 0.94, 0.84, 1.0], dtype=np.float32)
-                ts = lin_to_srgb(np.clip(eb[:3], 0.0, 1.0))
-                em_block = f'\tF_SELF_ILLUM 1\n\tg_flSelfIllumScale "1.80"\n\tg_vSelfIllumTint "[{ts[0]:.4f} {ts[1]:.4f} {ts[2]:.4f} 0.0000]"\n\tTextureSelfIllumMask "{em_v}"\n'
+                rgb_max = float(max(eb[0], eb[1], eb[2], 0.0))
+                M = max(0.0, rgb_max * float(max(eb[3], 0.0)))
+                chroma_lin = np.clip(eb[:3] / rgb_max, 0.0, 1.0) if rgb_max > 1e-4 else np.array([1.0, 1.0, 1.0], dtype=np.float32)
+                ts = lin_to_srgb(chroma_lin)
+                si_bright = float(max(0.25, min(2.80, 0.6 + 0.9 * math.sqrt(M))))
+                em_block = (
+                    '\tF_SELF_ILLUM 1\n'
+                    '\tg_flSelfIllumAlbedoFactor "1.0000"\n'
+                    '\tg_flSelfIllumScale "1.0000"\n'
+                    f'\tg_flSelfIllumBrightness "{si_bright:.4f}"\n'
+                    f'\tg_vSelfIllumTint "[{ts[0]:.4f} {ts[1]:.4f} {ts[2]:.4f} 0.0000]"\n'
+                    f'\tTextureSelfIllumMask "{em_v}"\n'
+                )
 
     elif is_foliage:
         base_lin = np.clip(base_lin * get_vec(vectors, "BaseColorTint", "ColorTint", "TintColor", default=(1, 1, 1, 1))[:3], 0.0, 1.0)

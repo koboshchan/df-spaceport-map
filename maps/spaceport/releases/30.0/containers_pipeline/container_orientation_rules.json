@@ -1,0 +1,1336 @@
+{
+  "version": 1,
+  "generated_by": "M5 Containers & Map Vote Builder",
+  "coordinate_system": {
+    "ue_to_cs2_scale": 0.36,
+    "s_world": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "m_mesh": [
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "s_world_times_m_mesh": "Rz(-90 deg) = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]",
+    "world_pos_formula": "world_pos_ue = actor_pos_ue + R_ue(actor_rot) @ rloc_ue; cs2_pos = (world_pos_ue[0]*0.36, -world_pos_ue[1]*0.36, world_pos_ue[2]*0.36)",
+    "world_rot_formula": "R_cs2 = S_world @ R_ue(actor_rot) @ R_ue(comp_rrot) @ M_mesh  ==  QAngle(-P_a, -Y_a, +R_a) @ QAngle(-P_c, -Y_c, +R_c) @ Rz(-90 deg)",
+    "upright_yaw_shortcut": "When pitch==0 and roll==0: cs2_yaw = (-Y_a - Y_c - 90.0) % 360.0",
+    "spaceport_static_to_anim_yaw": "anim_yaw = (stat_yaw - 90.0) % 360.0",
+    "upright_clamp_algorithm": "Compose R_cs2 in 3D, extract intrinsic ZYX QAngle (pitch, yaw, roll). If clamp_upright or max(|pitch|,|roll|) > max_tilt_deg, set pitch=0, roll=0 and compute yaw = degrees(atan2(R_cs2[1,0], R_cs2[0,0])) % 360 (or (-Y_a - Y_c - 90.0) % 360 if |R_cs2[2,0]| > 0.98)."
+  },
+  "bp_component_overrides": {
+    "BP_Interact_Nest_C": {
+      "container_id": "bird_nest",
+      "rloc": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_Interact_ShoppingBag_C": {
+      "container_id": "travel_bag",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_Interact_WellLid_C": {
+      "container_id": "wilderness_crate",
+      "rloc": [
+        0.0,
+        0.0,
+        -21.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_AirCargoContainer_C": {
+      "container_id": "aviation_crate",
+      "rloc": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_CabinetDrawer_C": {
+      "container_id": "drawer_cabinet",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Cloth_Grab2_C": {
+      "container_id": "hanging_coat",
+      "rloc": [
+        0.0,
+        6.3234,
+        0.1309
+      ],
+      "rrot": [
+        0.0,
+        -0.0,
+        -3.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Cloth_Ground_C": {
+      "container_id": "clothing",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Cloth_HDSresearcher_C": {
+      "container_id": "lab_coat",
+      "rloc": [
+        0.0,
+        10.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        -0.0,
+        -4.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_ComputerCase_C": {
+      "container_id": "computer_case",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Dupmster_C": {
+      "container_id": "dumpster",
+      "rloc": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Handsuitcase_C": {
+      "container_id": "suitcase",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        0.8438,
+        0.8438,
+        0.9062
+      ]
+    },
+    "BP_InteractorContainer_Lxrysuitcase_C": {
+      "container_id": "luxury_suitcase",
+      "rloc": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_MedSupplyPile_C": {
+      "container_id": "med_supply_pile",
+      "rloc": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_MedicalKit_C": {
+      "container_id": "medical_kit",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Militarybox2_C": {
+      "container_id": "ammo_crate",
+      "rloc": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        0.8438,
+        0.8438,
+        0.8438
+      ]
+    },
+    "BP_InteractorContainer_Militarybox6_C": {
+      "container_id": "large_weapon_crate",
+      "rloc": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Militarybox7_C": {
+      "container_id": "wilderness_crate",
+      "rloc": [
+        13.0614,
+        22.1508,
+        80.1038
+      ],
+      "rrot": [
+        0.0,
+        2.4255,
+        -0.0
+      ],
+      "rscale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "BP_InteractorContainer_Militarybox8_C": {
+      "container_id": "metal_crate",
+      "rloc": [
+        -8.4723,
+        13.6091,
+        67.9673
+      ],
+      "rrot": [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      "rscale": [
+        0.5948,
+        0.5448,
+        0.4948
+      ]
+    },
+    "BP_InteractorContainer_OfficeBox_C": {
+      "container_id": "office_box",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_PaperBox_C": {
+      "container_id": "paper_box",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_PlasticCrate_C": {
+      "container_id": "plastic_crate",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_Server_C": {
+      "container_id": "server_rack",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        90.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_ToolCabinetLarge_2_C": {
+      "container_id": "tool_cabinet",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_ToolCabinetLarge_C": {
+      "container_id": "tool_cabinet_b",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_flightcase_C": {
+      "container_id": "flight_case",
+      "rloc": [
+        0.0,
+        0.0,
+        -5.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_InteractorContainer_operationalbag_C": {
+      "container_id": "operational_bag",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "BP_Interactor_SingleItemContainer_AgitatingLorry_C": {
+      "container_id": "safe_code",
+      "rloc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rrot": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "rscale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "container_rules": {
+    "tool_cabinet": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -20.11,
+        -20.41,
+        0.06
+      ],
+      "bounds_max": [
+        14.73,
+        21.54,
+        50.48
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "tool_cabinet_b": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -11.76,
+        -20.39,
+        -0.22
+      ],
+      "bounds_max": [
+        11.76,
+        20.39,
+        43.51
+      ],
+      "z_offset": 0.22,
+      "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "wilderness_crate": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -14.78,
+        -18.39,
+        0.0
+      ],
+      "bounds_max": [
+        14.78,
+        18.39,
+        14.4
+      ],
+      "z_offset": 0.0,
+      "reason": "Small ground slope tilts up to 15 deg (note: Militarybox7 has rloc=[13.06,22.15,80.10] and rscale=0.5)."
+    },
+    "ammo_crate": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -14.78,
+        -18.39,
+        0.0
+      ],
+      "bounds_max": [
+        14.78,
+        18.39,
+        14.4
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "med_supply_pile": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -36.91,
+        -49.85,
+        0.0
+      ],
+      "bounds_max": [
+        36.91,
+        49.86,
+        64.0
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "server_rack": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -18.55,
+        -13.63,
+        0.17
+      ],
+      "bounds_max": [
+        19.02,
+        13.63,
+        101.41
+      ],
+      "z_offset": 0.0,
+      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a for drawer_cabinet, -Y_a-180 for server_rack) and clamp upright (pitch=0, roll=0)."
+    },
+    "briefcase": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -12.47,
+        -18.0,
+        -0.0
+      ],
+      "bounds_max": [
+        12.84,
+        18.0,
+        7.39
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "safe_code": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -19.7,
+        -15.2,
+        -0.0
+      ],
+      "bounds_max": [
+        19.69,
+        15.2,
+        42.7
+      ],
+      "z_offset": 0.0,
+      "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "safe_box": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -19.7,
+        -15.24,
+        -0.0
+      ],
+      "bounds_max": [
+        19.69,
+        15.24,
+        42.7
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "luxury_suitcase": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -8.55,
+        -11.38,
+        0.19
+      ],
+      "bounds_max": [
+        8.55,
+        12.15,
+        37.89
+      ],
+      "z_offset": 0.0,
+      "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "clothing": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -11.37,
+        -12.2,
+        -0.15
+      ],
+      "bounds_max": [
+        11.51,
+        12.65,
+        4.21
+      ],
+      "z_offset": 0.15,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "plastic_crate": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -9.0,
+        -12.81,
+        0.01
+      ],
+      "bounds_max": [
+        9.0,
+        13.09,
+        11.06
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "drawer_cabinet": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -11.07,
+        -14.04,
+        0.03
+      ],
+      "bounds_max": [
+        2.81,
+        14.04,
+        43.05
+      ],
+      "z_offset": 0.0,
+      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a for drawer_cabinet, -Y_a-180 for server_rack) and clamp upright (pitch=0, roll=0)."
+    },
+    "computer_case": {
+      "clamp_upright": false,
+      "max_tilt_deg": 10.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -10.13,
+        -5.4,
+        0.13
+      ],
+      "bounds_max": [
+        10.26,
+        5.4,
+        21.73
+      ],
+      "z_offset": 0.0,
+      "reason": "Small desk/floor jitter up to 10 deg; clamp larger tilts upright."
+    },
+    "aviation_crate": {
+      "clamp_upright": false,
+      "max_tilt_deg": 20.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -32.5,
+        -54.46,
+        0.28
+      ],
+      "bounds_max": [
+        34.36,
+        28.79,
+        71.73
+      ],
+      "z_offset": 0.0,
+      "reason": "Small deck/ramp slope tilts up to 20 deg; clamp extreme angles upright."
+    },
+    "laptop_bag": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -4.57,
+        -5.99,
+        0.02
+      ],
+      "bounds_max": [
+        4.4,
+        5.72,
+        19.41
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "express_box": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -11.81,
+        -9.9,
+        0.02
+      ],
+      "bounds_max": [
+        11.8,
+        9.9,
+        18.43
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "flight_case": {
+      "clamp_upright": false,
+      "max_tilt_deg": 20.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -14.74,
+        -21.78,
+        -0.0
+      ],
+      "bounds_max": [
+        14.81,
+        21.78,
+        28.97
+      ],
+      "z_offset": 0.0,
+      "reason": "Small terrain/deck slope tilts up to 20 deg; clamp extreme angles upright."
+    },
+    "operational_bag": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -8.89,
+        -18.08,
+        -0.09
+      ],
+      "bounds_max": [
+        9.21,
+        18.57,
+        19.65
+      ],
+      "z_offset": 0.09,
+      "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "small_safe": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -7.94,
+        -9.03,
+        0.14
+      ],
+      "bounds_max": [
+        7.79,
+        9.03,
+        10.95
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "event_crate": {
+      "clamp_upright": false,
+      "max_tilt_deg": 40.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -3.77,
+        -10.86,
+        0.12
+      ],
+      "bounds_max": [
+        11.66,
+        10.86,
+        3.79
+      ],
+      "z_offset": 0.0,
+      "reason": "Field-dropped tactical supply crate variant; allow terrain slope tilts up to 40 deg."
+    },
+    "medical_kit": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -9.21,
+        -13.15,
+        -0.0
+      ],
+      "bounds_max": [
+        9.21,
+        13.15,
+        16.24
+      ],
+      "z_offset": 0.0,
+      "reason": "Upright EMT medical bag (Z=0..16.24 base flat on desk/floor); clamp pitch=0, roll=0."
+    },
+    "dumpster": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -50.46,
+        -32.17,
+        -0.19
+      ],
+      "bounds_max": [
+        51.08,
+        31.27,
+        69.3
+      ],
+      "z_offset": 0.19,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "paper_box": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -8.1,
+        -8.1,
+        -0.0
+      ],
+      "bounds_max": [
+        8.11,
+        8.1,
+        17.31
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "large_weapon_crate": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -15.65,
+        -23.04,
+        -0.0
+      ],
+      "bounds_max": [
+        15.12,
+        23.04,
+        34.28
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "bird_nest": {
+      "clamp_upright": false,
+      "max_tilt_deg": 45.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -12.45,
+        -12.7,
+        -1.22
+      ],
+      "bounds_max": [
+        14.18,
+        17.24,
+        10.41
+      ],
+      "z_offset": 1.22,
+      "reason": "Natural rock/cliff/root terrain slope tilts up to 45 deg observed in ZD/TP."
+    },
+    "personal_locker": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -16.83,
+        -15.72,
+        -0.85
+      ],
+      "bounds_max": [
+        17.47,
+        15.72,
+        89.87
+      ],
+      "z_offset": 0.85,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "travel_bag": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -4.13,
+        -1.81,
+        -0.26
+      ],
+      "bounds_max": [
+        3.71,
+        0.93,
+        6.27
+      ],
+      "z_offset": 0.26,
+      "reason": "Small ground/prop tilt up to 15 deg."
+    },
+    "military_med_bag": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -3.9,
+        -4.74,
+        0.01
+      ],
+      "bounds_max": [
+        4.09,
+        2.95,
+        2.75
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "office_box": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -7.04,
+        -6.16,
+        0.0
+      ],
+      "bounds_max": [
+        7.04,
+        6.16,
+        10.9
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "hacker_laptop": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -5.83,
+        -9.47,
+        -0.0
+      ],
+      "bounds_max": [
+        5.85,
+        9.47,
+        4.44
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "trash_can": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -7.21,
+        -6.93,
+        -9.04
+      ],
+      "bounds_max": [
+        7.21,
+        6.93,
+        9.05
+      ],
+      "z_offset": 9.04,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "suitcase": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -9.7,
+        -12.3,
+        -0.24
+      ],
+      "bounds_max": [
+        10.33,
+        12.3,
+        8.55
+      ],
+      "z_offset": 0.24,
+      "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "vending_machine": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -15.3,
+        -22.5,
+        -0.0
+      ],
+      "bounds_max": [
+        15.3,
+        22.5,
+        67.29
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "fridge": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -12.11,
+        -10.68,
+        0.01
+      ],
+      "bounds_max": [
+        15.93,
+        11.67,
+        66.27
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "toilet_stash": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -17.25,
+        -9.52,
+        -0.0
+      ],
+      "bounds_max": [
+        17.25,
+        9.52,
+        29.41
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "hanging_coat": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -2.13,
+        -9.38,
+        0.02
+      ],
+      "bounds_max": [
+        2.15,
+        9.32,
+        29.81
+      ],
+      "z_offset": 0.0,
+      "reason": "Wall-mounted coat: clamp pitch=0, roll=0 (cancels BP rrot roll -4/-3 deg so coat hangs vertically flush against wall hook)."
+    },
+    "lab_coat": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -4.1,
+        -10.8,
+        -23.1
+      ],
+      "bounds_max": [
+        3.7,
+        10.66,
+        23.05
+      ],
+      "z_offset": 23.1,
+      "reason": "Wall-mounted coat: clamp pitch=0, roll=0 (cancels BP rrot roll -4/-3 deg so coat hangs vertically flush against wall hook)."
+    },
+    "insulated_med_box": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -12.03,
+        -9.85,
+        -0.03
+      ],
+      "bounds_max": [
+        12.03,
+        9.7,
+        18.11
+      ],
+      "z_offset": 0.03,
+      "reason": "Small terrain slope tilts up to 15 deg."
+    },
+    "tactical_supply_box": {
+      "clamp_upright": false,
+      "max_tilt_deg": 40.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -3.77,
+        -10.86,
+        0.12
+      ],
+      "bounds_max": [
+        11.66,
+        10.86,
+        3.79
+      ],
+      "z_offset": 0.0,
+      "reason": "Field-dropped DeltaShell/IronGauze supply box tilts up to 37 deg on rubble/slopes."
+    },
+    "hazmat_suit": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -7.45,
+        -10.91,
+        0.11
+      ],
+      "bounds_max": [
+        11.24,
+        11.27,
+        64.75
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "radioactive_crate": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -26.5,
+        -33.38,
+        0.0
+      ],
+      "bounds_max": [
+        26.19,
+        33.72,
+        48.49
+      ],
+      "z_offset": 0.0,
+      "reason": "Small terrain slope tilts up to 15 deg."
+    },
+    "metal_crate": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -34.85,
+        -25.51,
+        -0.0
+      ],
+      "bounds_max": [
+        6.05,
+        25.51,
+        32.76
+      ],
+      "z_offset": 0.0,
+      "reason": "Small ground slope tilts up to 15 deg (note: Militarybox8 has rloc=[-8.47,13.61,67.97] and rrot=[0,-10,0])."
+    },
+    "heavy_backpack": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -13.44,
+        -9.62,
+        0.03
+      ],
+      "bounds_max": [
+        9.4,
+        9.62,
+        25.24
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "shielding_box": {
+      "clamp_upright": false,
+      "max_tilt_deg": 15.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -8.51,
+        -8.39,
+        0.01
+      ],
+      "bounds_max": [
+        8.51,
+        8.05,
+        16.82
+      ],
+      "z_offset": 0.0,
+      "reason": "Small terrain slope tilts up to 15 deg."
+    },
+    "waste_container": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -60.25,
+        -85.76,
+        0.05
+      ],
+      "bounds_max": [
+        60.25,
+        85.76,
+        119.54
+      ],
+      "z_offset": 0.0,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    },
+    "gold_coin_pile": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -12.87,
+        -11.01,
+        -0.56
+      ],
+      "bounds_max": [
+        9.18,
+        11.9,
+        8.61
+      ],
+      "z_offset": 0.56,
+      "reason": "Clamp upright (pitch=0, roll=0) so bottom-origin container rests cleanly on floor/table without clipping."
+    }
+  }
+}

@@ -1,0 +1,137 @@
+"GameModes_Server.txt"
+{
+	"gameTypes"
+	{
+		"classic"
+		{
+			"gameModes"
+			{
+				"casual"
+				{
+					"mapgroupsMP"
+					{
+						"mg_dfcs"		""
+					}
+				}
+				"competitive"
+				{
+					"mapgroupsMP"
+					{
+						"mg_dfcs"		""
+					}
+				}
+			}
+		}
+		"gungame"
+		{
+			"gameModes"
+			{
+				"deathmatch"
+				{
+					"mapgroupsMP"
+					{
+						"mg_dfcs"		""
+					}
+				}
+			}
+		}
+	}
+
+	"mapgroups"
+	{
+		"mg_dfcs"
+		{
+			"name"			"mg_dfcs"
+			"maps"
+			{
+				"kobosh_dfcs_spaceport_dev_0293d40"		""
+				"kobosh_dfcs_zerodam"					""
+				"kobosh_dfcs_tideprison"				""
+			}
+		}
+	}
+
+	"maps"
+	{
+		"kobosh_dfcs_spaceport_dev_0293d40"
+		{
+			"nameID"				"Spaceport"
+			"name"					"kobosh_dfcs_spaceport_dev_0293d40"
+			"imagename"				"map-kobosh_dfcs_spaceport_dev_0293d40-overall"
+			"default_game_type"		"0"
+			"default_game_mode"		"0"
+			"t_arms"				"models/weapons/t_arms.vmdl"
+			"t_models"
+			{
+				"tm_leet_variantA"		""
+				"tm_leet_variantB"		""
+				"tm_leet_variantC"		""
+				"tm_leet_variantD"		""
+				"tm_leet_variantE"		""
+			}
+			"ct_arms"				"models/weapons/ct_arms_gign.vmdl"
+			"ct_models"
+			{
+				"ctm_gign"				""
+				"ctm_gign_variantA"		""
+				"ctm_gign_variantB"		""
+				"ctm_gign_variantC"		""
+				"ctm_gign_variantD"		""
+			}
+		}
+
+		"kobosh_dfcs_zerodam"
+		{
+			"nameID"				"Zero Dam"
+			"name"					"kobosh_dfcs_zerodam"
+			"imagename"				"map-kobosh_dfcs_zerodam-overall"
+			"default_game_type"		"0"
+			"default_game_mode"		"0"
+			"t_arms"				"models/weapons/t_arms.vmdl"
+			"t_models"
+			{
+				"tm_leet_variantA"		""
+				"tm_leet_variantB"		""
+				"tm_leet_variantC"		""
+				"tm_leet_variantD"		""
+				"tm_leet_variantE"		""
+			}
+			"ct_arms"				"models/weapons/ct_arms_gign.vmdl"
+			"ct_models"
+			{
+				"ctm_gign"				""
+				"ctm_gign_variantA"		""
+				"ctm_gign_variantB"		""
+				"ctm_gign_variantC"		""
+				"ctm_gign_variantD"		""
+			}
+		}
+
+		"kobosh_dfcs_tideprison"
+		{
+			"nameID"				"Tide Prison"
+			"name"					"kobosh_dfcs_tideprison"
+			"imagename"				"map-kobosh_dfcs_tideprison-overall"
+			"default_game_type"		"0"
+			"default_game_mode"		"0"
+			"t_arms"				"models/weapons/t_arms.vmdl"
+			"t_models"
+			{
+				"tm_leet_variantA"		""
+				"tm_leet_variantB"		""
+				"tm_leet_variantC"		""
+				"tm_leet_variantD"		""
+				"tm_leet_variantE"		""
+			}
+			"ct_arms"				"models/weapons/ct_arms_gign.vmdl"
+			"ct_models"
+			{
+				"ctm_gign"				""
+				"ctm_gign_variantA"		""
+				"ctm_gign_variantB"		""
+				"ctm_gign_variantC"		""
+				"ctm_gign_variantD"		""
+			}
+		}
+	}
+}

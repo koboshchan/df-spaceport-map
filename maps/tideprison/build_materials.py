@@ -995,14 +995,26 @@ def process_one_material(args):
             em_lin = em_r[0][..., :3]
             em_peak = np.max(em_lin, axis=-1)
             if float(em_peak.max()) > 0.05:
-                em_mask = np.clip(em_peak / max(float(em_peak.max()), 1e-4), 0.0, 1.0)
+                em_mask = np.clip(em_peak, 0.0, 1.0)
                 em_v = save_dedup_png(to_u8_lin(em_mask), "L", "em")
                 eb = get_vec(vectors, "EmissionColor_Bright", default=(1, 1, 1, 1))
                 # Guard against UE4 magenta/pink placeholder EmissionColor_Bright (e.g., MI_FutureTech_Lighting_Emmsive_01_2)
                 if eb[0] > 0.7 and eb[1] < 0.2 and eb[2] > 0.35:
                     eb = np.array([1.0, 0.94, 0.84, 1.0], dtype=np.float32)
-                ts = lin_to_srgb(np.clip(eb[:3], 0.0, 1.0))
-                em_block = f'\tF_SELF_ILLUM 1\n\tg_flSelfIllumScale "1.80"\n\tg_vSelfIllumTint "[{ts[0]:.4f} {ts[1]:.4f} {ts[2]:.4f} 0.0000]"\n\tTextureSelfIllumMask "{em_v}"\n'
+                em_m = float(max(eb[0], eb[1], eb[2], 0.0) * max(eb[3], 0.0))
+                si_bright = max(0.25, min(2.80, 0.6 + 0.9 * math.sqrt(max(em_m, 0.0))))
+                eb_rgb = np.maximum(eb[:3], 0.0)
+                eb_max = float(eb_rgb.max())
+                eb_norm = (eb_rgb / eb_max) if eb_max > 1e-4 else np.array([1.0, 1.0, 1.0], dtype=np.float32)
+                ts = lin_to_srgb(np.clip(eb_norm, 0.0, 1.0))
+                em_block = (
+                    f'\tF_SELF_ILLUM 1\n'
+                    f'\tg_flSelfIllumAlbedoFactor "1.0"\n'
+                    f'\tg_flSelfIllumScale "1.0"\n'
+                    f'\tg_flSelfIllumBrightness "{si_bright:.4f}"\n'
+                    f'\tg_vSelfIllumTint "[{ts[0]:.4f} {ts[1]:.4f} {ts[2]:.4f} 0.0000]"\n'
+                    f'\tTextureSelfIllumMask "{em_v}"\n'
+                )
 
     elif is_foliage:
         base_lin = np.clip(base_lin * get_vec(vectors, "BaseColorTint", "ColorTint", "TintColor", default=(1, 1, 1, 1))[:3], 0.0, 1.0)
@@ -1118,29 +1130,31 @@ def main():
         encoding="utf-8",
     )
 
-    # Clean non-oily blue-teal ocean water material (csgo_water_fancy.vfx) for Tide Prison
-    (MAT_OUT / "mat_tide_ocean.vmat").write_text(
-        'Layer0\n{\n'
-        '\tshader "csgo_water_fancy.vfx"\n'
-        '\tg_bDebug "0"\n'
-        '\tg_flFogEnd "1100.000"\n'
-        '\tg_flFogStart "40.000"\n'
-        '\tg_vFogColor "[0.045 0.145 0.215 0.000]"\n'
-        '\tg_flDebrisScale "1.000"\n'
-        '\tg_flDebrisStrength "0.000"\n'
-        '\tg_flDebrisOilyness "0.000"\n'
-        '\tg_flDebrisMax "0.000"\n'
-        '\tg_flNormalScale "1.200"\n'
-        '\tg_flNormalStrength "0.650"\n'
-        '\tg_vNormalScroll "[0.014 0.009]"\n'
-        '\tg_flRefractionStrength "0.035"\n'
-        '\tg_flWaterDecayStrength "2.400"\n'
-        '\tg_vWaterDecayColor "[0.035 0.175 0.240 0.000]"\n'
-        '\tg_flSpecularBloomBoostStrength "8.000"\n'
-        '\tTextureNormal "materials/water/water_normal_tga_467f9848.vtex"\n'
-        '}\n',
-        encoding="utf-8",
-    )
+    # Clean non-oily blue-teal ocean water material (owned/upgraded by build_models_and_terrain.py)
+    if not (MAT_OUT / "mat_tide_ocean.vmat").exists():
+        (MAT_OUT / "mat_tide_ocean.vmat").write_text(
+            'Layer0\n{\n'
+            '\tshader "csgo_water_fancy.vfx"\n'
+            '\tg_bDebug "0"\n'
+            '\tg_flFogEnd "1100.000"\n'
+            '\tg_flFogStart "40.000"\n'
+            '\tg_vFogColor "[0.045 0.145 0.215 0.000]"\n'
+            '\tg_flDebrisScale "1.000"\n'
+            '\tg_flDebrisStrength "0.000"\n'
+            '\tg_flDebrisOilyness "0.000"\n'
+            '\tg_flDebrisMax "0.000"\n'
+            '\tg_flNormalScale "1.200"\n'
+            '\tg_flNormalStrength "0.650"\n'
+            '\tg_vNormalScroll "[0.014 0.009]"\n'
+            '\tg_flRefractionStrength "0.035"\n'
+            '\tg_flWaterDecayStrength "2.400"\n'
+            '\tg_vWaterDecayColor "[0.035 0.175 0.240 0.000]"\n'
+            '\tg_flSpecularBloomBoostStrength "8.000"\n'
+            '\tTextureNormal "materials/df_tp/shared/normal_flat.png"\n'
+            '\tTextureFoamNormal "materials/df_tp/shared/normal_flat.png"\n'
+            '}\n',
+            encoding="utf-8",
+        )
 
     mat_meta = json.loads((ASSETS / "materials_meta.json").read_text(encoding="utf-8-sig"))
     tex_index = json.loads((ASSETS / "texture_index.json").read_text(encoding="utf-8-sig"))

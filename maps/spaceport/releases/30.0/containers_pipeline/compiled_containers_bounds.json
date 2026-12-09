@@ -210,13 +210,13 @@
   "express_box": {
     "min": [
       -11.81,
-      -11.87,
+      -9.9,
       0.02
     ],
     "max": [
       11.8,
-      13.41,
-      27.62
+      9.9,
+      18.43
     ],
     "vmdl": "models/df_containers/express_box/express_box.vmdl"
   },
@@ -261,14 +261,14 @@
   },
   "event_crate": {
     "min": [
-      -5.36,
+      -3.77,
       -10.86,
       0.12
     ],
     "max": [
-      10.08,
+      11.66,
       10.86,
-      17.13
+      3.79
     ],
     "vmdl": "models/df_containers/event_crate/event_crate.vmdl"
   },
@@ -370,7 +370,7 @@
       0.01
     ],
     "max": [
-      4.08,
+      4.09,
       2.95,
       2.75
     ],
@@ -391,14 +391,14 @@
   },
   "hacker_laptop": {
     "min": [
-      -8.27,
+      -5.83,
       -9.47,
       -0.0
     ],
     "max": [
       5.85,
       9.47,
-      12.53
+      4.44
     ],
     "vmdl": "models/df_containers/hacker_laptop/hacker_laptop.vmdl"
   },
@@ -448,8 +448,8 @@
       0.01
     ],
     "max": [
-      33.72,
-      13.71,
+      15.93,
+      11.67,
       66.27
     ],
     "vmdl": "models/df_containers/fridge/fridge.vmdl"
@@ -463,13 +463,13 @@
     "max": [
       17.25,
       9.52,
-      43.52
+      29.41
     ],
     "vmdl": "models/df_containers/toilet_stash/toilet_stash.vmdl"
   },
   "hanging_coat": {
     "min": [
-      -2.14,
+      -2.13,
       -9.38,
       0.02
     ],
@@ -508,26 +508,26 @@
   },
   "tactical_supply_box": {
     "min": [
-      -5.36,
+      -3.77,
       -10.86,
       0.12
     ],
     "max": [
-      10.08,
+      11.66,
       10.86,
-      17.13
+      3.79
     ],
     "vmdl": "models/df_containers/tactical_supply_box/tactical_supply_box.vmdl"
   },
   "hazmat_suit": {
     "min": [
-      -7.52,
-      -10.8,
-      0.12
+      -7.45,
+      -10.91,
+      0.11
     ],
     "max": [
       11.24,
-      10.93,
+      11.27,
       64.75
     ],
     "vmdl": "models/df_containers/hazmat_suit/hazmat_suit.vmdl"
@@ -536,7 +536,7 @@
     "min": [
       -26.5,
       -33.38,
-      -0.0
+      0.0
     ],
     "max": [
       26.19,
@@ -554,7 +554,7 @@
     "max": [
       6.05,
       25.51,
-      41.85
+      32.76
     ],
     "vmdl": "models/df_containers/metal_crate/metal_crate.vmdl"
   },
@@ -567,20 +567,20 @@
     "max": [
       9.4,
       9.62,
-      40.68
+      25.24
     ],
     "vmdl": "models/df_containers/heavy_backpack/heavy_backpack.vmdl"
   },
   "shielding_box": {
     "min": [
       -8.51,
-      -9.14,
+      -8.39,
       0.01
     ],
     "max": [
       8.51,
       8.05,
-      23.51
+      16.82
     ],
     "vmdl": "models/df_containers/shielding_box/shielding_box.vmdl"
   },

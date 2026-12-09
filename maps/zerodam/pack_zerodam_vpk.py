@@ -107,16 +107,25 @@ def main():
 
     manifest = {}
 
-    # 1. All Zero Dam compiled materials, prop models, terrain chunks, radar, and map vote thumbnails!
-    for sub in ("materials/df_zd", "models/df_zd", "models/df_zd_terrain", "panorama/images/overheadmaps", "panorama/images/map_icons", "resource/overviews"):
+    # 1. All Zero Dam compiled materials, prop models, terrain chunks, ziplines, post-processing, radar, and map vote thumbnails!
+    for sub in (
+        "materials/df_zd",
+        "models/df_zd",
+        "models/df_zd_terrain",
+        "models/df_zd_ziplines",
+        "lighting/postprocessing",
+        "panorama/images/overheadmaps",
+        "panorama/images/map_icons",
+        "resource/overviews",
+    ):
         d = G_ZD / sub
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
-            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".txt")):
+            if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vpost_c", ".txt")):
                 rel = p.relative_to(G_ZD).as_posix().lower()
                 manifest[rel] = str(p)
-    print(f"[1/3] Staged Zero Dam map assets (materials, models, terrain, radar): {len(manifest)}", flush=True)
+    print(f"[1/3] Staged Zero Dam map assets (materials, models, terrain, ziplines, postprocess, radar): {len(manifest)}", flush=True)
 
     # 2. Extract shared DFCS gameplay HUDs, weapon SVGs, item/container models from SP_BASE_VPK (so Zero Dam is 100% playable with ItemSpawner!)
     sp_idx = read_vpk_index(SP_BASE_VPK)
@@ -173,9 +182,10 @@ def main():
                         extra_sp_queue.append(cand)
     print(f"[2/3] Staged shared DFCS base gameplay assets from Spaceport VPK: {extracted_shared}", flush=True)
 
-    # 3. Overlay latest compiled containers, items, ammo & Panorama UIs from G_SP (includes alpha-safe safe/container textures + latest Armory/Search/AmmoWheel UI!)
+    # 3. Overlay latest compiled containers (BOTH models & materials), items, ammo & Panorama UIs from G_SP
     overlaid = 0
     for sub in (
+        "models/df_containers",
         "materials/df_containers",
         "materials/df_items_all",
         "materials/df_ammo",
@@ -235,7 +245,7 @@ def main():
     assert vr.returncode == 0, (vr.stdout, vr.stderr)
     print("Source2Viewer-CLI --vpk_verify: PASS", flush=True)
 
-    # Zero-missing-RERL gate
+    # Zero-missing-RERL gate across ALL entries in final_entries.keys()
     final_entries = read_vpk_index(OUT_VPK)
     csgo_keys = set(read_vpk_index(CS / "game/csgo/pak01_dir.vpk").keys())
     core_keys = set(read_vpk_index(CS / "game/core/pak01_dir.vpk").keys())
@@ -243,15 +253,17 @@ def main():
     missing = collections.defaultdict(list)
     with open(OUT_VPK, "rb") as f:
         for k in final_entries.keys():
-            if k.endswith((".vmat_c", ".vmdl_c", ".vmap_c", ".vxml_c", ".vcss_c")):
+            if k.endswith((".vmat_c", ".vmdl_c", ".vmap_c", ".vwrld_c", ".vwnod_c", ".vents_c", ".vpost_c", ".vxml_c", ".vcss_c")):
                 _, off, elen, pl = final_entries[k]
                 f.seek(off)
                 blob = pl + f.read(elen)
                 for ref in parse_rerl(blob):
-                    if ref.startswith(("materials/df_", "models/df_", "panorama/images/custom_game/", "panorama/styles/custom_game/")):
-                        if (ref not in available) and ((ref + "_c") not in available):
-                            missing[ref].append(k)
-    print(f"Missing custom RERL refs in final VPK: {len(missing)}", flush=True)
+                    ref = ref.strip()
+                    if not ref or ref.startswith("_bakeresourcecache/"):
+                        continue
+                    if (ref not in available) and ((ref + "_c") not in available):
+                        missing[ref].append(k)
+    print(f"Missing RERL refs across all final_entries in VPK: {len(missing)}", flush=True)
     if missing:
         for r, owners in list(missing.items())[:15]:
             print(f"  MISSING: {r} (from {owners[:2]})", flush=True)

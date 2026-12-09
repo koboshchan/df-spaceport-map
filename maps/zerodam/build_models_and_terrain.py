@@ -588,20 +588,118 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
     return ov_targets
 
 
-def build_terrain_models():
-    """Build chunked Zero Dam PhysX 3.4 heightfield terrain VMDLs (with exact tunnel hole cutouts!)."""
-    TER_DIR.mkdir(parents=True, exist_ok=True)
-    # Build terrain VMAT from Zero Dam 4K overhead satellite map (downscaled cleanly to 2048x2048)
+def _bake_hd_zerodam_terrain_textures(kept_tiles, uv_x0, uv_x_span, uv_y0, uv_y_span):
+    """Bake rich 2048x2048 HD albedo + normal map from extracted UE4 HD Zero Dam terrain tiles (never MS23_Dam_4K_Mip1.png or normal_flat.png)."""
+    tex_src_dir = EXTRACTED / "terrain_tex"
+    out_c = MAT_C / "t" / "terrain_zero_dam_c.png"
+    out_n = MAT_C / "t" / "terrain_zero_dam_n.png"
+    out_c.parent.mkdir(parents=True, exist_ok=True)
+    N = 2048
+
+    H_grid = np.full((N, N), -17000.0, dtype=np.float32)
+    for t in kept_tiles:
+        bx, by, _ = t["boundsOrigin"]
+        R, C = t["rows"], t["cols"]
+        hs = float(t["geomScale"][0])
+        H = np.asarray(t["heights"], dtype=np.float32).reshape(R, C) * hs
+        x0 = max(0, int(round((bx - 6300.0 - uv_x0) / uv_x_span * N)))
+        x1 = min(N, int(round((bx + 6300.0 - uv_x0) / uv_x_span * N)))
+        y0 = max(0, int(round((by - 6300.0 - uv_y0) / uv_y_span * N)))
+        y1 = min(N, int(round((by + 6300.0 - uv_y0) / uv_y_span * N)))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        H_yx = H[::-1, :].T
+        H_im = Image.fromarray(H_yx, mode="F").resize((x1 - x0, y1 - y0), Image.Resampling.BILINEAR)
+        H_grid[y0:y1, x0:x1] = np.asarray(H_im, dtype=np.float32)
+
+    Z_cs2 = H_grid * SCALE + OZ
+    gy, gx = np.gradient(Z_cs2, (uv_y_span * SCALE) / N, (uv_x_span * SCALE) / N)
+    slope = np.sqrt(gx * gx + gy * gy)
+
     radar_src = EXTRACTED / "radar_raw" / "Dam" / "MS23_Dam_4K_Mip1.png"
-    ter_tex_dst = MAT_C / "t" / "terrain_zero_dam_c.png"
     if radar_src.exists():
-        with Image.open(radar_src) as im:
-            im_rgb = im.convert("RGB").resize((2048, 2048), Image.Resampling.LANCZOS)
-            # Slightly brighten dark baked overhead map so CS2 lighting illuminates terrain naturally
-            arr = np.asarray(im_rgb, dtype=np.float32) * 1.45
-            Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB").save(ter_tex_dst)
+        with Image.open(radar_src) as rim:
+            luma = np.asarray(rim.convert("L").resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
     else:
-        Image.new("RGB", (64, 64), (110, 102, 88)).save(ter_tex_dst)
+        luma = np.full((N, N), 0.19, dtype=np.float32)
+
+    def load_tiled(fname: str, tile_size: int = 64, fallback_rgb=(128, 128, 128)):
+        tp = tex_src_dir / fname
+        if tp.exists():
+            with Image.open(tp) as im:
+                arr = np.asarray(im.convert("RGB").resize((tile_size, tile_size), Image.Resampling.LANCZOS), dtype=np.float32)
+        else:
+            arr = np.full((tile_size, tile_size, 3), fallback_rgb, dtype=np.float32)
+        rep = N // tile_size
+        return np.tile(arr, (rep, rep, 1))
+
+    grass_c = load_tiled("T_Terrain_Grass_11_HD_C_17.png", 64, (98, 86, 57))
+    grass_n = load_tiled("T_Terrain_Grass_11_HD_N_49.png", 64, (128, 128, 255))
+    dry_grass_c = load_tiled("T_Terrain_Grass_10_HD_C_16.png", 64, (106, 90, 64))
+    dry_grass_n = load_tiled("T_Terrain_Grass_10_HD_N_48.png", 64, (128, 128, 255))
+    soil_c = load_tiled("T_Terrain_Soil_15_HD_C_13.png", 64, (151, 113, 85))
+    soil_n = load_tiled("T_Terrain_Soil_15_HD_N_45.png", 64, (128, 128, 255))
+    gravel_c = load_tiled("T_Terrain_Gravel_14B_HD_C_20.png", 64, (142, 114, 96))
+    gravel_n = load_tiled("T_Terrain_Gravel_14B_HD_N_52.png", 64, (128, 128, 255))
+    sand_gravel_c = load_tiled("T_Terrain_Gravel_16_HD_C_12.png", 64, (185, 147, 105))
+    sand_gravel_n = load_tiled("T_Terrain_Gravel_16_HD_N_44.png", 64, (128, 128, 255))
+    rock_c = load_tiled("T_Terrain_Rock_05_HD_C_9.png", 64, (125, 97, 76))
+    rock_n = load_tiled("T_Terrain_Rock_05_HD_N_41.png", 64, (128, 128, 255))
+
+    def smoothstep(e0, e1, x):
+        t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    w_rock = smoothstep(0.32, 0.68, slope)
+    w_riverbed = (1.0 - w_rock) * (1.0 - smoothstep(-280.0, -80.0, Z_cs2))
+    w_land = np.clip(1.0 - w_rock - w_riverbed, 0.0, 1.0)
+
+    w_gravel_frac = smoothstep(0.20, 0.30, luma)
+    w_soil_frac = (1.0 - w_gravel_frac) * smoothstep(0.11, 0.21, luma)
+    w_grass_frac = np.clip(1.0 - w_gravel_frac - w_soil_frac, 0.0, 1.0)
+
+    elev_dry = smoothstep(200.0, 1400.0, Z_cs2)
+    grass_blend_c = grass_c * (1.0 - elev_dry[..., None]) + dry_grass_c * elev_dry[..., None]
+    grass_blend_n = grass_n * (1.0 - elev_dry[..., None]) + dry_grass_n * elev_dry[..., None]
+
+    land_c = grass_blend_c * w_grass_frac[..., None] + soil_c * w_soil_frac[..., None] + gravel_c * w_gravel_frac[..., None]
+    land_n = grass_blend_n * w_grass_frac[..., None] + soil_n * w_soil_frac[..., None] + gravel_n * w_gravel_frac[..., None]
+
+    albedo = sand_gravel_c * w_riverbed[..., None] + rock_c * w_rock[..., None] + land_c * w_land[..., None]
+    macro = 0.88 + 0.26 * np.clip((luma - 0.06) / 0.24, 0.0, 1.0)
+    albedo = np.clip(albedo * macro[..., None], 0, 255)
+
+    normal = sand_gravel_n * w_riverbed[..., None] + rock_n * w_rock[..., None] + land_n * w_land[..., None]
+    Image.fromarray(albedo.astype(np.uint8), mode="RGB").save(out_c)
+    Image.fromarray(np.clip(normal, 0, 255).astype(np.uint8), mode="RGB").save(out_n)
+    print(f"Baked HD Zero Dam terrain textures ({N}x{N}): mean_rgb={albedo.mean(axis=(0,1)).round(1).tolist()}", flush=True)
+
+
+def build_terrain_models():
+    """Build chunked Zero Dam PhysX 3.4 heightfield terrain VMDLs (strictly clamped to +-15950, with HD baked textures!)."""
+    TER_DIR.mkdir(parents=True, exist_ok=True)
+    MAX_COORD = 15950.0
+
+    # Verified exact MapInfoConfig_Dam.uasset bounds for MS23_Dam_4K_Mip1.png:
+    # WorldCenter=(358155.7, -750191.75), WorldExtent=(81086.305, 80988.5)
+    uv_x0, uv_x_span = 358155.7 - 81086.305, 2.0 * 81086.305
+    uv_y0, uv_y_span = -750191.75 - 80988.5, 2.0 * 80988.5
+
+    tile_files = sorted((EXTRACTED / "terrain_tiles").glob("*.json"))
+    # Keep ONLY tiles overlapping CS2 safe bounds [-15950, +15950]
+    kept_tiles = []
+    for tf in tile_files:
+        t = json.loads(tf.read_text(encoding="utf-8"))
+        bx, by, _ = t["boundsOrigin"]
+        cs_x_lo = SCALE * (bx - 6300.0) + OX
+        cs_x_hi = SCALE * (bx + 6300.0) + OX
+        cs_y_lo = -SCALE * (by + 6300.0) + OY
+        cs_y_hi = -SCALE * (by - 6300.0) + OY
+        if cs_x_hi < -MAX_COORD or cs_x_lo > MAX_COORD or cs_y_hi < -MAX_COORD or cs_y_lo > MAX_COORD:
+            continue
+        kept_tiles.append(t)
+
+    _bake_hd_zerodam_terrain_textures(kept_tiles, uv_x0, uv_x_span, uv_y0, uv_y_span)
 
     ter_vmat = MAT_C / "terrain_zero_dam.vmat"
     ter_vmat.write_text(
@@ -612,28 +710,13 @@ def build_terrain_models():
         '\tF_ALPHA_TEST 0\n'
         '\tF_TRANSLUCENT 0\n'
         '\tTextureColor "materials/df_zd/t/terrain_zero_dam_c.png"\n'
-        '\tTextureNormal "materials/df_zd/shared/normal_flat.png"\n'
+        '\tTextureNormal "materials/df_zd/t/terrain_zero_dam_n.png"\n'
         '\tTextureRoughness "materials/df_zd/shared/white.png"\n'
         '\tTextureMetalness "materials/df_zd/shared/black.png"\n'
         '\tTextureAmbientOcclusion "materials/df_zd/shared/white.png"\n'
         '}\n',
         encoding="utf-8",
     )
-
-    # Verified exact MapInfoConfig_Dam.uasset bounds for MS23_Dam_4K_Mip1.png:
-    # WorldCenter=(358155.7, -750191.75), WorldExtent=(81086.305, 80988.5)
-    uv_x0, uv_x_span = 358155.7 - 81086.305, 2.0 * 81086.305
-    uv_y0, uv_y_span = -750191.75 - 80988.5, 2.0 * 80988.5
-
-    tile_files = sorted((EXTRACTED / "terrain_tiles").glob("*.json"))
-    # Keep tiles overlapping our Zero Dam world footprint (X=285k..435k, Y=-835k..-695k)
-    kept_tiles = []
-    for tf in tile_files:
-        t = json.loads(tf.read_text(encoding="utf-8"))
-        bx, by, _ = t["boundsOrigin"]
-        if bx + 6300 < 285000 or bx - 6300 > 435000 or by + 6300 < -835000 or by - 6300 > -695000:
-            continue
-        kept_tiles.append(t)
 
     # Group into 4x4 macro chunks (~500m each) so Source 2 vis/physics/lightmaps handle them smoothly
     chunks = {}
@@ -654,11 +737,15 @@ def build_terrain_models():
         obj_p = TER_DIR / f"{cname}.obj"
         vmdl_p = TER_DIR / f"{cname}.vmdl"
 
-        # Compute chunk center in CS2 coordinates so every chunk OBJ has local origin near (0,0,0)
+        # Compute chunk center clamped strictly inside [-MAX_COORD, +MAX_COORD]
         mean_ue_x = float(np.mean([t["boundsOrigin"][0] for t in tlist]))
         mean_ue_y = float(np.mean([t["boundsOrigin"][1] for t in tlist]))
         mean_ue_z = -17000.0
-        chunk_cs2 = [round(SCALE * mean_ue_x + OX, 3), round(-SCALE * mean_ue_y + OY, 3), round(SCALE * mean_ue_z + OZ, 3)]
+        chunk_cs2 = [
+            round(max(-MAX_COORD, min(MAX_COORD, SCALE * mean_ue_x + OX)), 3),
+            round(max(-MAX_COORD, min(MAX_COORD, -SCALE * mean_ue_y + OY)), 3),
+            round(max(-MAX_COORD, min(MAX_COORD, SCALE * mean_ue_z + OZ)), 3),
+        ]
 
         v_lines = []
         vt_lines = []
@@ -681,22 +768,28 @@ def build_terrain_models():
                 cs.append(C - 1)
             nr, nc = len(rs), len(cs)
 
-            for ri in rs:
+            in_bounds = np.zeros((nr, nc), dtype=bool)
+            for i, ri in enumerate(rs):
                 ue_x = (bx + 6300.0) - ri * 100.0
-                for ci in cs:
+                cs_x = SCALE * ue_x + OX
+                for j, ci in enumerate(cs):
                     ue_y = (by - 6300.0) + ci * 100.0
+                    cs_y = -SCALE * ue_y + OY
                     ue_z = H[ri, ci]
-                    # Local offset from chunk center in UE4 cm -> ModelDoc OBJ (-0.36*dy, 0.36*dz, 0.36*dx)
-                    dx = ue_x - mean_ue_x
-                    dy = ue_y - mean_ue_y
-                    dz = ue_z - mean_ue_z
-                    v_lines.append(f"v {-SCALE * dy:.4f} {SCALE * dz:.4f} {SCALE * dx:.4f}\n")
+                    cs_z = SCALE * ue_z + OZ
+                    in_bounds[i, j] = (abs(cs_x) <= MAX_COORD and abs(cs_y) <= MAX_COORD and abs(cs_z) <= MAX_COORD)
+                    dx = max(-MAX_COORD, min(MAX_COORD, cs_x)) - chunk_cs2[0]
+                    dy_cs = max(-MAX_COORD, min(MAX_COORD, cs_y)) - chunk_cs2[1]
+                    dz_cs = max(-MAX_COORD, min(MAX_COORD, cs_z)) - chunk_cs2[2]
+                    v_lines.append(f"v {dy_cs:.4f} {dz_cs:.4f} {dx:.4f}\n")
                     u = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
                     v = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
                     vt_lines.append(f"vt {u:.5f} {v:.5f}\n")
 
             for i in range(nr - 1):
                 for j in range(nc - 1):
+                    if not (in_bounds[i, j] and in_bounds[i + 1, j] and in_bounds[i, j + 1] and in_bounds[i + 1, j + 1]):
+                        continue
                     # Skip landscape visibility hole cells (tunnel / underground vault entrances!)
                     r0, r1 = rs[i], rs[i + 1]
                     c0, c1 = cs[j], cs[j + 1]
@@ -772,6 +865,15 @@ def build_terrain_models():
         )
         terrain_vmdls.append(str(vmdl_p))
         terrain_manifest.append({"name": cname, "model": f"models/df_zd_terrain/{cname}.vmdl", "origin": chunk_cs2, "tris": tri_cnt, "tiles": len(tlist)})
+
+    keep_names = {x["name"] for x in terrain_manifest}
+    for d in (TER_DIR, GAME / "models" / "df_zd_terrain"):
+        if d.is_dir():
+            for p in d.iterdir():
+                if p.is_file() and p.name.startswith("terrain_"):
+                    stem = p.name.split(".")[0]
+                    if stem not in keep_names:
+                        p.unlink(missing_ok=True)
 
     (EXTRACTED / "terrain_chunks_manifest.json").write_text(json.dumps(terrain_manifest, indent=2), encoding="utf-8")
     print(f"Built {len(terrain_vmdls)} Zero Dam terrain chunks ({sum(x['tiles'] for x in terrain_manifest)} tiles, {sum(x['tris'] for x in terrain_manifest):,} tris)", flush=True)

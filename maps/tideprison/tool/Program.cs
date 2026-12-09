@@ -123,14 +123,128 @@ static FTransform ComposeChain(USceneComponent comp)
         var scl = cur.RelativeScale3D;
         if (scl.X == 0 && scl.Y == 0 && scl.Z == 0) scl = FVector.OneVector;
         chain.Add(new FTransform(rot, loc, scl));
-        if (cur.AttachParent == null || cur.AttachParent.IsNull) break;
-        try { cur = cur.AttachParent.Load<USceneComponent>(); }
-        catch { break; }
+        if (cur.AttachParent != null && !cur.AttachParent.IsNull)
+        {
+            try { cur = cur.AttachParent.Load<USceneComponent>(); continue; }
+            catch { }
+        }
+        try
+        {
+            var outerObj = cur.Outer?.Load();
+            if (outerObj != null && outerObj.TryGetValue(out FPackageIndex rootIdx, "RootComponent") && rootIdx != null && !rootIdx.IsNull)
+            {
+                var rootComp = rootIdx.Load<USceneComponent>();
+                if (rootComp != null && !string.Equals(rootComp.GetPathName(), path, StringComparison.OrdinalIgnoreCase))
+                {
+                    cur = rootComp;
+                    continue;
+                }
+            }
+        }
+        catch { }
+        break;
     }
     FTransform world = FTransform.Identity;
     for (int i = chain.Count - 1; i >= 0; i--)
         world = chain[i] * world;
     return world;
+}
+
+static Dictionary<string, object?>? ExtractLightRecord(UObject exp, string umap)
+{
+    string cls = exp.ExportType ?? "";
+    if (!cls.Contains("LightComponent", StringComparison.OrdinalIgnoreCase)) return null;
+    if (cls.Contains("Lightmass", StringComparison.OrdinalIgnoreCase) ||
+        cls.Contains("Directional", StringComparison.OrdinalIgnoreCase) ||
+        cls.Contains("SkyLight", StringComparison.OrdinalIgnoreCase) ||
+        cls.Contains("Character", StringComparison.OrdinalIgnoreCase) ||
+        cls.Contains("Foliage", StringComparison.OrdinalIgnoreCase))
+        return null;
+    if (exp is not USceneComponent lsc) return null;
+
+    var wt = ComposeChain(lsc);
+    var wPos = wt.Translation;
+    var wRot = wt.Rotator();
+
+    bool hasInt = exp.TryGetValue(out float fInt, "Intensity");
+    float intensity = hasInt ? fInt : 5000f;
+    if (intensity <= 0f) return null;
+
+    string intensityUnits = "Default";
+    if (exp.TryGetValue(out object? iuObj, "IntensityUnits") && iuObj != null)
+        intensityUnits = iuObj.ToString() ?? "Default";
+
+    bool useInvSq = !exp.TryGetValue(out bool bisq, "bUseInverseSquaredFalloff") || bisq;
+
+    int r = 255, g = 255, b = 255;
+    if (exp.TryGetValue(out FColor fc, "LightColor")) { r = fc.R; g = fc.G; b = fc.B; }
+    else if (exp.TryGetValue(out FLinearColor flc, "LightColor"))
+    {
+        r = Math.Clamp((int)(flc.R * 255f), 0, 255);
+        g = Math.Clamp((int)(flc.G * 255f), 0, 255);
+        b = Math.Clamp((int)(flc.B * 255f), 0, 255);
+    }
+
+    bool useTemp = exp.TryGetValue(out bool bt, "bUseTemperature") && bt;
+    float temp = exp.TryGetValue(out float ft, "Temperature") ? ft : 6500f;
+    float atten = exp.TryGetValue(out float fa, "AttenuationRadius") ? fa : 1000f;
+    float srcRad = exp.TryGetValue(out float fsr, "SourceRadius") ? fsr : 0f;
+    float innerCone = exp.TryGetValue(out float fic, "InnerConeAngle") ? fic : 0f;
+    float outerCone = exp.TryGetValue(out float foc, "OuterConeAngle") ? foc : 44f;
+    float srcW = exp.TryGetValue(out float fsw, "SourceWidth") ? fsw : 64f;
+    float srcH = exp.TryGetValue(out float fsh, "SourceHeight") ? fsh : 64f;
+    bool visible = !exp.TryGetValue(out bool bv, "bVisible") || bv;
+    bool hidden = exp.TryGetValue(out bool bh, "bHiddenInGame") && bh;
+    bool affectsWorld = !exp.TryGetValue(out bool baw, "bAffectsWorld") || baw;
+    bool castShadows = !exp.TryGetValue(out bool bcs, "CastShadows") || bcs;
+    float indirect = exp.TryGetValue(out float fin, "IndirectLightingIntensity") ? fin : 1.0f;
+    string mobility = exp.TryGetValue(out object? mob, "Mobility") && mob != null ? mob.ToString()! : "Static";
+
+    if (!visible || !affectsWorld) return null;
+
+    const double TP_SCALE = 0.36;
+    const double TP_OX = -18144.0, TP_OY = -18144.0, TP_OZ = 3240.0;
+    double cx = Math.Round(TP_SCALE * wPos.X + TP_OX, 3);
+    double cy = Math.Round(-TP_SCALE * wPos.Y + TP_OY, 3);
+    double cz = Math.Round(TP_SCALE * wPos.Z + TP_OZ, 3);
+    double cp = Math.Round(((-wRot.Pitch % 360.0) + 360.0) % 360.0, 3);
+    double cyaw = Math.Round(((-wRot.Yaw % 360.0) + 360.0) % 360.0, 3);
+    double croll = Math.Round(((wRot.Roll % 360.0) + 360.0) % 360.0, 3);
+
+    return new Dictionary<string, object?>
+    {
+        ["umap"] = umap,
+        ["outer"] = exp.Outer?.Name.ToString() ?? "",
+        ["name"] = exp.Name.ToString(),
+        ["type"] = cls,
+        ["class"] = cls,
+        ["pos"] = new[] { Math.Round(wPos.X, 3), Math.Round(wPos.Y, 3), Math.Round(wPos.Z, 3) },
+        ["ue_pos"] = new[] { Math.Round(wPos.X, 3), Math.Round(wPos.Y, 3), Math.Round(wPos.Z, 3) },
+        ["ue_rot"] = new[] { Math.Round(wRot.Pitch, 3), Math.Round(wRot.Yaw, 3), Math.Round(wRot.Roll, 3) },
+        ["cs2_pos"] = new[] { cx, cy, cz },
+        ["cs2_ang"] = new[] { cp, cyaw, croll },
+        ["color"] = new[] { r, g, b },
+        ["use_temp"] = useTemp,
+        ["temp"] = Math.Round(temp, 1),
+        ["intensity"] = Math.Round(intensity, 3),
+        ["has_intensity_prop"] = hasInt,
+        ["units"] = intensityUnits,
+        ["bUseInverseSquaredFalloff"] = useInvSq,
+        ["atten"] = Math.Round(atten, 1),
+        ["atten_ue"] = Math.Round(atten, 1),
+        ["atten_cs2"] = Math.Round(atten * TP_SCALE, 1),
+        ["src_rad_cs2"] = Math.Round(srcRad * TP_SCALE, 1),
+        ["inner_cone"] = Math.Round(innerCone, 1),
+        ["outer_cone"] = Math.Round(outerCone, 1),
+        ["rect_w_cs2"] = Math.Round(srcW * TP_SCALE, 1),
+        ["rect_h_cs2"] = Math.Round(srcH * TP_SCALE, 1),
+        ["visible"] = visible,
+        ["hidden"] = hidden,
+        ["affects_world"] = affectsWorld,
+        ["cast_shadows"] = castShadows,
+        ["indirect"] = Math.Round(indirect, 3),
+        ["mobility"] = mobility,
+    };
 }
 
 static bool DecodeTextureToPng(UTexture2D tex, string outPngPath)
@@ -263,17 +377,10 @@ if (mode == "extract-all")
                     continue;
                 }
 
-                // Interior lights
-                if (etype is "PointLightComponent" or "SpotLightComponent" or "RectLightComponent" && obj is USceneComponent lsc)
-                {
-                    var wt = ComposeChain(lsc);
-                    var j = JObject.Parse(JsonConvert.SerializeObject(obj));
-                    var props = j["Properties"] as JObject;
-                    float atten = (float?)props?["AttenuationRadius"] ?? 800f;
-                    var lc = props?["LightColor"] as JObject;
-                    int r = (int?)lc?["R"] ?? 255, g = (int?)lc?["G"] ?? 240, b = (int?)lc?["B"] ?? 220;
-                    interiorLights.Add(new { pos = new[] { wt.Translation.X, wt.Translation.Y, wt.Translation.Z }, atten, color = new[] { r, g, b }, type = etype });
-                }
+                // Interior lights (full UE4 light fields)
+                var lightRec = ExtractLightRecord(obj, t.Umap);
+                if (lightRec != null)
+                    interiorLights.Add(lightRec);
 
                 // Zipline endpoints (RedStartPoint1 / GreenStartPoint1)
                 if ((obj.Name.Equals("RedStartPoint1", StringComparison.OrdinalIgnoreCase) ||
@@ -834,6 +941,78 @@ else if (mode == "reexport-lod1")
         catch { }
     });
     Console.WriteLine($"Re-exported {ok}/{heavy.Count} heavy meshes to LOD1/LOD2 (kept={kept}) | tris: {trisBefore:N0} -> {trisAfter:N0} ({(trisBefore > 0 ? 100.0 * trisAfter / trisBefore : 100):F1}%)");
+}
+else if (mode == "extract-lights")
+{
+    var sw = Stopwatch.StartNew();
+    string exDir = Path.Combine(outRoot, "extracted");
+    Directory.CreateDirectory(exDir);
+
+    var skipTokens = new[]
+    {
+        "PhysicsProxy", "/HLOD/", "/AIConfig/", "/Loot/", "/InnerLoot/", "/QA/",
+        "ForbiddenVolume", "LandscapeCDLOD", "LandscapePhysics",
+        "_Level21", "_Level22", "_Level31", "_Level51", "_Level61", "_Level62", "_Level63", "_Level64", "_Level2/"
+    };
+    var umaps = provider.Files.Keys
+        .Where(k => k.EndsWith(".umap", StringComparison.OrdinalIgnoreCase) &&
+                    (k.Contains("/Maps/BuildMaps_HD/Tide/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Maps/Tide/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Maps/Tide_Level1/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Maps/Tide_Level2/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Maps/Tide_Level3/", StringComparison.OrdinalIgnoreCase)) &&
+                    !skipTokens.Any(t => k.Contains(t, StringComparison.OrdinalIgnoreCase)))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(k => k)
+        .ToList();
+
+    Console.WriteLine($"Scanning {umaps.Count} Tide Prison .umap sublevels for full UE4 lights...");
+    var lights = new ConcurrentBag<Dictionary<string, object?>>();
+    var classCounts = new ConcurrentDictionary<string, int>();
+    var layerCounts = new ConcurrentDictionary<string, int>();
+    int scanned = 0, errors = 0;
+
+    Parallel.ForEach(umaps, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount / 2) }, umap =>
+    {
+        try
+        {
+            var pkg = provider.LoadPackage(umap) as Package;
+            if (pkg == null) return;
+            foreach (var lazy in pkg.ExportsLazy)
+            {
+                UObject obj;
+                try { obj = lazy.Value; } catch { continue; }
+                var rec = ExtractLightRecord(obj, umap);
+                if (rec == null) continue;
+                lights.Add(rec);
+                string cls = rec["class"]?.ToString() ?? "";
+                classCounts.AddOrUpdate(cls, 1, (_, c) => c + 1);
+                var parts = umap.Split('/');
+                string bucket = parts.Length >= 4 ? string.Join("/", parts.Skip(Math.Max(0, parts.Length - 3)).Take(2)) : umap;
+                layerCounts.AddOrUpdate(bucket, 1, (_, c) => c + 1);
+            }
+        }
+        catch { Interlocked.Increment(ref errors); }
+        finally
+        {
+            int n = Interlocked.Increment(ref scanned);
+            if (n % 200 == 0 || n == umaps.Count)
+                Console.WriteLine($"  scanned {n}/{umaps.Count} umaps, lights={lights.Count}");
+        }
+    });
+
+    var list = lights
+        .OrderBy(d => d["umap"]?.ToString())
+        .ThenBy(d => d["outer"]?.ToString())
+        .ThenBy(d => d["name"]?.ToString())
+        .ToList();
+    string outJson = Path.Combine(exDir, "interior_lights.json");
+    File.WriteAllText(outJson, JsonConvert.SerializeObject(list, Formatting.None));
+    Console.WriteLine($"DONE extract-lights in {sw.Elapsed.TotalSeconds:F1}s: scanned={scanned}, errors={errors}, total_local_lights={list.Count}");
+    foreach (var kv in classCounts.OrderByDescending(k => k.Value))
+        Console.WriteLine($"  class {kv.Value,6}  {kv.Key}");
+    foreach (var kv in layerCounts.OrderByDescending(k => k.Value).Take(20))
+        Console.WriteLine($"  layer {kv.Value,6}  {kv.Key}");
 }
 
 public class TideFoliageProbe : UObject
