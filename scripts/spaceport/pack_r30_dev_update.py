@@ -229,6 +229,18 @@ def main():
     manifest["lighting/postprocessing/spaceport_postprocess.vpost_c"] = str(vpost_p)
     n_mats += 1
 
+    # Non-oily Spaceport canal/ocean water material (g_flDebrisOilyness=0, g_flDebrisMax=0)
+    water_vmat_c = G / "materials" / "df_v263_water" / "anubis_canal_no_offset.vmat_c"
+    if water_vmat_c.is_file():
+        manifest["materials/df_v263_water/anubis_canal_no_offset.vmat_c"] = str(water_vmat_c)
+        n_mats += 1
+        for ref in parse_rerl(water_vmat_c.read_bytes()):
+            ref_c = ref if ref.endswith("_c") else (ref + "_c")
+            tp = G / ref_c
+            if tp.is_file():
+                manifest[ref_c] = str(tp)
+                n_mats += 1
+
     zerodam_game = Path(r"F:\dfcs\df-zerodam-20261208\game\zerodam")
     map_icons_dir = zerodam_game / "panorama" / "images" / "map_icons"
     if map_icons_dir.is_dir():

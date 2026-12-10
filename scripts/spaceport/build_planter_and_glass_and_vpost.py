@@ -363,25 +363,20 @@ def build_glass_materials():
         "mat_edb34bd41fdf5287.vmat": glass_vmat("materials/df_v24/t/fallbackgray.png", "materials/df_v24/t/glass_alpha_tinted_v29.png", 0.85, 0.0),
         # Group B
         "mat_bec21c195df77729.vmat": glass_vmat("materials/df_v24/t/87bc6e48f735790ea244f439.png", "materials/df_v24/t/glass_alpha_87bc_v29.png", 0.80, 0.10),
+        # mat_5c162a1cab107fa4 (79e67499a5e694a5da65c4e9.png) is 100% opaque metal window frame/sill trim — NEVER translucent!
         "mat_5c162a1cab107fa4.vmat": (
             'Layer0\n'
             '{\n'
             '    shader "csgo_complex.vfx"\n'
             '    F_PAINT_VERTEX_COLORS 0\n'
             '    F_ALPHA_TEST 0\n'
-            '    F_TRANSLUCENT 1\n'
-            '    F_DO_NOT_CAST_SHADOWS 1\n'
+            '    F_TRANSLUCENT 0\n'
             '    F_METALNESS_TEXTURE 1\n'
             '    TextureColor "materials/df_v24/t/79e67499a5e694a5da65c4e9.png"\n'
-            '    TextureTranslucency "materials/df_v24/t/glass_alpha_5c16_v29.png"\n'
             '    TextureNormal "materials/df_v24/t/normal.png"\n'
-            '    TextureRoughness "materials/df_v24/t/glass_rough_5c16_v29.png"\n'
+            '    TextureRoughness "materials/df_v24/t/rough.png"\n'
             '    TextureMetalness "materials/df_v24/t/black.png"\n'
             '    TextureAmbientOcclusion "materials/df_v24/t/white.png"\n'
-            '    SystemAttributes\n'
-            '    {\n'
-            '        PhysicsSurfaceProperties "glass"\n'
-            '    }\n'
             '}\n'
         ),
     }
