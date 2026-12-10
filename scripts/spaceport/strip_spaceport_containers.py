@@ -205,8 +205,8 @@ def main():
         # Skip underground outliers
         if z < -400.0 or z > 2000.0:
             continue
-        # Verified +90-deg Z alignment (M_BASIS turns UE +Y -> CS2 +X, so ANIM = Rz(+90) * STAT => anim_yaw = stat_yaw - 90)
-        anim_yaw = round((yaw - 90.0) % 360.0, 2)
+        # Verified Rz(180-deg) Z alignment (ANIM = Rz(180) * STAT => anim_yaw = (stat_yaw - 180) % 360)
+        anim_yaw = round((yaw - 180.0) % 360.0, 2)
         dz = zmin_static[mdl] - zmin_anim[cid]
         exported.append({
             "id": cid,

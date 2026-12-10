@@ -1,2504 +1,4172 @@
 [
   {
     "id": "hanging_coat",
-    "x": 13479.907,
-    "y": 6761.633,
-    "z": 2524.727,
-    "pitch": 0.0,
-    "yaw": 312.188,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u5927\u575d_\u91ce\u5916_\u575d\u9876_\u8863\u670d_44-78false_BLoot0",
+    "pos": [
+      13479.907,
+      6761.633,
+      2524.727
+    ],
+    "ang": [
+      0.0,
+      222.188,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 13986.778,
-    "y": 7008.21,
-    "z": 2508.69,
-    "pitch": 0.0,
-    "yaw": 217.187,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u91ce\u5916_\u575d\u9876_\u5927\u86c7\u76ae\u53e3\u888b_85-46false_BLoot0",
+    "pos": [
+      13986.778,
+      7008.21,
+      2508.95
+    ],
+    "ang": [
+      0.0,
+      127.187,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 6788.542,
-    "y": 10178.208,
-    "z": 571.091,
-    "pitch": 0.0,
-    "yaw": 270.073,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u5929\u68af_\u5927\u5de5\u5177\u76d2_85-27true_BLoot0",
+    "pos": [
+      6788.542,
+      10178.208,
+      571.091
+    ],
+    "ang": [
+      0.0,
+      180.685,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 6889.961,
-    "y": 6854.832,
-    "z": 273.397,
-    "pitch": 0.0,
-    "yaw": 108.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u5de5\u5177\u67dc_13-4false_BLoot0",
+    "pos": [
+      6889.961,
+      6854.832,
+      273.617
+    ],
+    "ang": [
+      0.0,
+      18.125,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 6575.083,
-    "y": 7229.002,
-    "z": 84.855,
-    "pitch": 0.0,
-    "yaw": 280.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u5927\u5de5\u5177\u76d2_26-8false_BLoot0",
+    "pos": [
+      6575.083,
+      7229.002,
+      84.855
+    ],
+    "ang": [
+      0.0,
+      190.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 8527.05,
-    "y": 6466.41,
-    "z": 134.182,
-    "pitch": 0.0,
-    "yaw": 340.937,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u4e1c\u533a\u5c0f\u5c4b_\u5927\u5de5\u5177\u76d2_68-96false_BLoot0",
+    "pos": [
+      8527.05,
+      6466.41,
+      134.182
+    ],
+    "ang": [
+      0.0,
+      250.937,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 6617.484,
-    "y": 5588.136,
-    "z": 135.24,
-    "pitch": 0.0,
-    "yaw": 158.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u5f39\u836f\u7bb1_38-52false_BLoot0",
+    "pos": [
+      6617.484,
+      5588.136,
+      135.24
+    ],
+    "ang": [
+      0.0,
+      68.75,
+      0.0
+    ]
   },
   {
     "id": "dumpster",
-    "x": 7530.12,
-    "y": 8786.52,
-    "z": 90.0,
-    "pitch": 0.0,
-    "yaw": 146.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Dupmster_C",
+    "name": "BP_InteractorContainer_Dupmster_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u666e\u901a\u533a\u57df_\u5783\u573e\u7bb1_91-40false_BLoot0",
+    "pos": [
+      7530.12,
+      8786.52,
+      90.19
+    ],
+    "ang": [
+      0.0,
+      56.25,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 7315.92,
-    "y": 5835.888,
-    "z": 79.104,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u85cf\u533f\u7269_32-21false_BLoot0",
+    "pos": [
+      7315.92,
+      5835.888,
+      79.104
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 6716.16,
-    "y": 6618.96,
-    "z": 130.314,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u5927\u86c7\u76ae\u53e3\u888b_65-38false_BLoot0",
+    "pos": [
+      6716.16,
+      6618.96,
+      130.574
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 9380.25,
-    "y": 6393.708,
-    "z": 96.064,
-    "pitch": 0.0,
-    "yaw": 355.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u4e1c\u533a\u5c0f\u5c4b_\u5927\u86c7\u76ae\u53e3\u888b_5-76false_BLoot0",
+    "pos": [
+      9380.25,
+      6393.708,
+      96.324
+    ],
+    "ang": [
+      0.0,
+      265.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 9258.012,
-    "y": 8881.452,
-    "z": 411.074,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5929\u68af_\u9e1f\u7a9d_71-67false_BLoot0",
+    "pos": [
+      9258.012,
+      8881.452,
+      412.294
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 9957.852,
-    "y": 7833.492,
-    "z": 1739.622,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5929\u68af_\u9e1f\u7a9d_66-76false_BLoot0",
+    "pos": [
+      9957.852,
+      7833.492,
+      1740.842
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 8049.6,
-    "y": 6951.24,
-    "z": 110.634,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u9e1f\u7a9d_36-30false_BLoot0",
+    "pos": [
+      8049.6,
+      6951.24,
+      111.854
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 11058.12,
-    "y": 1839.6,
-    "z": 1635.186,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u91ce\u5916_\u5c71\u8170\u7ef4\u4fee\u7ad9_\u533b\u7597\u5305_71-11false_BLoot0",
+    "pos": [
+      11058.12,
+      1839.6,
+      1635.186
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 13205.477,
-    "y": -2837.52,
-    "z": 1163.111,
-    "pitch": 0.0,
-    "yaw": 60.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5c55\u89c8\u623f_\u533b\u7597\u5305_68-11false_BLoot0",
+    "pos": [
+      13205.477,
+      -2837.52,
+      1163.111
+    ],
+    "ang": [
+      0.0,
+      330.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 12512.689,
-    "y": -3023.55,
-    "z": 1125.762,
-    "pitch": 0.0,
-    "yaw": 157.5,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5916\u56f4_\u85cf\u533f\u7269_75-60false_BLoot0",
+    "pos": [
+      12512.689,
+      -3023.55,
+      1125.762
+    ],
+    "ang": [
+      0.0,
+      67.5,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": 11008.44,
-    "y": 1617.12,
-    "z": 1635.18,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u91ce\u5916_\u5c71\u8170\u7ef4\u4fee\u7ad9_\u8863\u670d_57-49false_BLoot0",
+    "pos": [
+      11008.44,
+      1617.12,
+      1635.33
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": 8149.918,
-    "y": 4795.11,
-    "z": 84.266,
-    "pitch": 0.0,
-    "yaw": 212.0,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u6c34\u6ce5\u8f66_63-32false_BLoot0",
+    "pos": [
+      8149.918,
+      4795.11,
+      84.266
+    ],
+    "ang": [
+      0.0,
+      122.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 10834.308,
-    "y": 1381.932,
-    "z": 1605.963,
-    "pitch": 0.0,
-    "yaw": 281.25,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5c71\u8170\u7ef4\u4fee\u7ad9_\u9e1f\u7a9d_9-83false_BLoot0",
+    "pos": [
+      10834.308,
+      1381.932,
+      1607.183
+    ],
+    "ang": [
+      0.0,
+      191.25,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -5439.6,
-    "y": 1854.0,
-    "z": -826.019,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5de5\u5177\u67dc_89-15false_BLoot0",
+    "pos": [
+      -5439.6,
+      1854.0,
+      -825.799
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -4352.4,
-    "y": 1735.2,
-    "z": -597.919,
-    "pitch": 0.0,
-    "yaw": 150.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u5de5\u5177\u76d2_91-82false_BLoot0",
+    "pos": [
+      -4352.4,
+      1735.2,
+      -597.919
+    ],
+    "ang": [
+      0.0,
+      60.0,
+      0.0
+    ]
   },
   {
     "id": "paper_box",
-    "x": -4518.0,
-    "y": 1674.0,
-    "z": -597.6,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5feb\u9012\u7bb1_45-65false_BLoot0",
+    "pos": [
+      -4518.0,
+      1674.0,
+      -597.6
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -4291.2,
-    "y": 2005.2,
-    "z": -597.6,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u86c7\u76ae\u53e3\u888b_8-57false_BLoot0",
+    "pos": [
+      -4291.2,
+      2005.2,
+      -597.34
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -11489.522,
-    "y": -58.68,
-    "z": -247.312,
-    "pitch": 0.0,
-    "yaw": 225.0,
-    "roll": 45.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u6cb3\u9053_\u5730\u4e0b\u901a\u9053_\u9e1f\u7a9d_8-83false_BLoot0",
+    "pos": [
+      -11489.522,
+      -58.68,
+      -246.092
+    ],
+    "ang": [
+      45.0,
+      135.0,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": -12300.046,
-    "y": 2830.725,
-    "z": 46.794,
-    "pitch": 0.0,
-    "yaw": 275.937,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u91ce\u5916_\u6c34\u6ce5\u5382_\u91ce\u5916\u6218\u5907\u7bb1_84-87false_BLoot0",
+    "pos": [
+      -12300.046,
+      2830.725,
+      46.794
+    ],
+    "ang": [
+      0.0,
+      185.937,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -13376.88,
-    "y": 1175.76,
-    "z": -87.722,
-    "pitch": 0.0,
-    "yaw": 80.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u6cb3\u9053_\u5730\u4e0b\u901a\u9053_\u5f39\u836f\u7bb1_84-26false_BLoot0",
+    "pos": [
+      -13376.88,
+      1175.76,
+      -87.722
+    ],
+    "ang": [
+      0.0,
+      350.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -12486.218,
-    "y": 724.702,
-    "z": -228.936,
-    "pitch": 0.0,
-    "yaw": 320.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u6cb3\u9053_\u5730\u4e0b\u901a\u9053_\u5927\u5de5\u5177\u76d2_31-1false_BLoot0",
+    "pos": [
+      -12486.218,
+      724.702,
+      -228.936
+    ],
+    "ang": [
+      0.0,
+      230.0,
+      0.0
+    ]
   },
   {
     "id": "tactical_supply_box",
-    "x": 3140.762,
-    "y": 6934.356,
-    "z": 283.32,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_IronGauze_C",
+    "name": "BP_InteractorContainer_IronGauze_2",
+    "pos": [
+      3140.762,
+      6934.356,
+      283.32
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 2501.892,
-    "y": 13481.712,
-    "z": 183.495,
-    "pitch": 0.0,
-    "yaw": 225.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u623f\u5916_\u5de5\u5177\u67dc_95-44false_BLoot0",
+    "pos": [
+      2501.892,
+      13481.712,
+      183.715
+    ],
+    "ang": [
+      0.0,
+      135.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 2778.48,
-    "y": 10370.07,
-    "z": 184.307,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5927\u5de5\u5177\u76d2_71-80false_BLoot0",
+    "pos": [
+      2778.48,
+      10370.07,
+      184.307
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 3752.561,
-    "y": 12419.352,
-    "z": 285.395,
-    "pitch": 0.0,
-    "yaw": 70.625,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u623f\u5916_\u5927\u5de5\u5177\u76d2_42-49false_BLoot0",
+    "pos": [
+      3752.561,
+      12419.352,
+      285.395
+    ],
+    "ang": [
+      0.0,
+      340.625,
+      0.0
+    ]
   },
   {
     "id": "med_supply_pile",
-    "x": 2233.562,
-    "y": 10551.578,
-    "z": 91.426,
-    "pitch": 0.0,
-    "yaw": 159.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u533b\u7597\u7269\u8d44\u5806_20-31false_BLoot0",
+    "pos": [
+      2233.562,
+      10551.578,
+      91.426
+    ],
+    "ang": [
+      0.0,
+      69.688,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": 2755.091,
-    "y": 10295.028,
-    "z": 185.387,
-    "pitch": 0.0,
-    "yaw": 303.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u8863\u670d_65-59false_BLoot0",
+    "pos": [
+      2755.091,
+      10295.028,
+      185.537
+    ],
+    "ang": [
+      0.0,
+      213.75,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": 3261.276,
-    "y": 10193.508,
-    "z": 91.646,
-    "pitch": 0.0,
-    "yaw": 340.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u822a\u7a7a\u50a8\u7269\u7bb1_5-31false_BLoot0",
+    "pos": [
+      3261.276,
+      10193.508,
+      91.646
+    ],
+    "ang": [
+      0.0,
+      250.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 3239.402,
-    "y": 10020.384,
-    "z": 92.174,
-    "pitch": 0.0,
-    "yaw": 345.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5927\u86c7\u76ae\u53e3\u888b_99-83false_BLoot0",
+    "pos": [
+      3239.402,
+      10020.384,
+      92.434
+    ],
+    "ang": [
+      0.0,
+      255.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 2023.2,
-    "y": 10469.88,
-    "z": 183.303,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u9e1f\u7a9d_62-8false_BLoot0",
+    "pos": [
+      2023.2,
+      10469.88,
+      184.523
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 2135.52,
-    "y": 8727.48,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 120.938,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c_\u914d\u7535\u623f_\u5de5\u5177\u67dc_93-24false_BLoot0",
+    "pos": [
+      2135.52,
+      8727.48,
+      287.5
+    ],
+    "ang": [
+      0.0,
+      30.938,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 5602.421,
-    "y": 6913.102,
-    "z": 130.589,
-    "pitch": 0.0,
-    "yaw": 254.687,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u5927\u5de5\u5177\u76d2_56-20false_BLoot0",
+    "pos": [
+      5602.421,
+      6913.102,
+      130.589
+    ],
+    "ang": [
+      0.0,
+      164.687,
+      0.0
+    ]
   },
   {
     "id": "paper_box",
-    "x": 3279.658,
-    "y": 10001.318,
-    "z": 189.24,
-    "pitch": 0.0,
-    "yaw": 73.73,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5feb\u9012\u7bb1_11-78false_BLoot0",
+    "pos": [
+      3279.658,
+      10001.318,
+      189.24
+    ],
+    "ang": [
+      0.0,
+      343.73,
+      0.0
+    ]
   },
   {
     "id": "office_box",
-    "x": 2849.177,
-    "y": 6629.364,
-    "z": 128.668,
-    "pitch": 0.0,
-    "yaw": 149.063,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u5927\u575d_\u884c\u653f\u697c_\u4e1c\u697c\u524d\u53f0_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_91-41false_BLoot0",
+    "pos": [
+      2849.177,
+      6629.364,
+      128.668
+    ],
+    "ang": [
+      0.0,
+      59.063,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": 4778.122,
-    "y": 9454.377,
-    "z": 183.851,
-    "pitch": 0.0,
-    "yaw": 80.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u91ce\u5916\u6218\u5907\u7bb1_26-25false_BLoot0",
+    "pos": [
+      4778.122,
+      9454.377,
+      183.851
+    ],
+    "ang": [
+      0.0,
+      350.313,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 6342.726,
-    "y": 9388.694,
-    "z": 184.383,
-    "pitch": 0.0,
-    "yaw": 246.637,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u91ce\u5916\u6218\u5907\u7bb1_61-10false_BLoot0",
+    "pos": [
+      6342.726,
+      9388.694,
+      184.383
+    ],
+    "ang": [
+      0.0,
+      156.637,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 5531.408,
-    "y": 6816.338,
-    "z": 84.855,
-    "pitch": 0.0,
-    "yaw": 256.636,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u91ce\u5916\u6218\u5907\u7bb1_35-95false_BLoot0",
+    "pos": [
+      5531.408,
+      6816.338,
+      84.855
+    ],
+    "ang": [
+      0.0,
+      166.636,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 4266.551,
-    "y": 9917.01,
-    "z": 190.362,
-    "pitch": 0.0,
-    "yaw": 68.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5927\u6b66\u5668\u7bb1_85-54false_BLoot0",
+    "pos": [
+      4266.551,
+      9917.01,
+      190.362
+    ],
+    "ang": [
+      0.0,
+      338.125,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 5776.416,
-    "y": 7264.188,
-    "z": 273.037,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u5927\u6b66\u5668\u7bb1_4-17false_BLoot0",
+    "pos": [
+      5776.416,
+      7264.188,
+      273.037
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 2080.418,
-    "y": 6804.036,
-    "z": 286.92,
-    "pitch": 0.0,
-    "yaw": 337.826,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c_\u4e8c\u697c\u9633\u53f0_\u5927\u6b66\u5668\u7bb1_77-90false_BLoot0",
+    "pos": [
+      2080.418,
+      6804.036,
+      286.92
+    ],
+    "ang": [
+      0.0,
+      247.826,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 4196.477,
-    "y": 8875.836,
-    "z": 140.4,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5f39\u836f\u7bb1_65-65false_BLoot0",
+    "pos": [
+      4196.477,
+      8875.836,
+      140.4
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "med_supply_pile",
-    "x": 4834.217,
-    "y": 9788.13,
-    "z": 183.514,
-    "pitch": 0.0,
-    "yaw": 249.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u533b\u7597\u7269\u8d44\u5806_42-18false_BLoot0",
+    "pos": [
+      4834.217,
+      9788.13,
+      183.514
+    ],
+    "ang": [
+      0.0,
+      159.688,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 3146.681,
-    "y": 8195.13,
-    "z": 112.333,
-    "pitch": 0.0,
-    "yaw": 255.937,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u884c\u653f\u697c_\u4e1c\u697c\u4e00\u697c_\u533b\u7597\u5305_74-76false_BLoot0",
+    "pos": [
+      3146.681,
+      8195.13,
+      112.333
+    ],
+    "ang": [
+      0.0,
+      165.937,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": 3330.731,
-    "y": 6920.618,
-    "z": 91.08,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u884c\u653f\u697c_\u4e1c\u697c\u4e00\u697c\u5bc6\u5ba4_\u9ad8\u7ea7\u65c5\u884c\u7bb1_25-22false_BLoot0",
+    "pos": [
+      3330.731,
+      6920.618,
+      91.08
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 3014.712,
-    "y": 7140.6,
-    "z": 314.16,
-    "pitch": 0.0,
-    "yaw": 250.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u884c\u653f\u697c_\u7ecf\u7406\u5bc6\u5ba4_\u624b\u63d0\u7bb1_37-83false_BLoot0",
+    "pos": [
+      3014.712,
+      7140.6,
+      314.4
+    ],
+    "ang": [
+      0.0,
+      160.312,
+      0.0
+    ]
   },
   {
     "id": "flight_case",
-    "x": 3211.063,
-    "y": 6719.436,
-    "z": 286.92,
-    "pitch": 0.0,
-    "yaw": 343.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u5927\u575d_\u884c\u653f\u697c_\u6742\u8d27\u95f4_\u9ad8\u7ea7\u50a8\u7269\u7bb1_92-66false_BLoot0",
+    "pos": [
+      3211.063,
+      6719.436,
+      286.92
+    ],
+    "ang": [
+      0.0,
+      253.125,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3403.535,
-    "y": 7118.467,
-    "z": 140.056,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u884c\u653f\u697c_102\u4f1a\u8bae\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_46-77false_BLoot0",
+    "pos": [
+      3403.535,
+      7118.467,
+      163.156
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": 4373.662,
-    "y": 9492.588,
-    "z": 185.386,
-    "pitch": 0.0,
-    "yaw": 303.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u8863\u670d_14-36false_BLoot0",
+    "pos": [
+      4373.662,
+      9492.588,
+      185.536
+    ],
+    "ang": [
+      0.0,
+      213.75,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 3713.904,
-    "y": 7894.224,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u884c\u653f\u697c_\u529e\u516c\u5ba42_\u62bd\u5c49\u67dc_31-92false_BLoot0",
+    "pos": [
+      3713.904,
+      7894.224,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": 6244.337,
-    "y": 6864.66,
-    "z": 84.609,
-    "pitch": 0.0,
-    "yaw": 265.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u697c_\u822a\u7a7a\u50a8\u7269\u7bb1_34-6false_BLoot0",
+    "pos": [
+      6244.337,
+      6864.66,
+      84.609
+    ],
+    "ang": [
+      0.0,
+      175.312,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 3760.369,
-    "y": 9725.13,
-    "z": 182.064,
-    "pitch": 0.0,
-    "yaw": 71.562,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "name": "BP_Interactor_SingleItemContainer_WeaponBox_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u9ed1\u8272\u6f6e\u6c50\u6b66\u5668\u7bb1_44-1false_BLoot0",
+    "pos": [
+      3760.369,
+      9725.13,
+      182.064
+    ],
+    "ang": [
+      0.0,
+      341.562,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 2880.936,
-    "y": 9411.93,
-    "z": 79.462,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u85cf\u533f\u7269_0-14false_BLoot0",
+    "pos": [
+      2880.936,
+      9411.93,
+      79.462
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 4342.428,
-    "y": 6631.056,
-    "z": 79.104,
-    "pitch": 0.0,
-    "yaw": 240.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a\u5c0f\u5c4b_\u85cf\u533f\u7269_6-42false_BLoot0",
+    "pos": [
+      4342.428,
+      6631.056,
+      79.104
+    ],
+    "ang": [
+      0.0,
+      150.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 4529.97,
-    "y": 9384.444,
-    "z": 184.675,
-    "pitch": 0.0,
-    "yaw": 340.313,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u9e1f\u7a9d_58-6false_BLoot0",
+    "pos": [
+      4529.97,
+      9384.444,
+      185.895
+    ],
+    "ang": [
+      0.0,
+      250.313,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 4091.321,
-    "y": 8063.496,
-    "z": 88.791,
-    "pitch": 0.0,
-    "yaw": 250.312,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u505c\u8f66\u573a_\u9e1f\u7a9d_36-39false_BLoot0",
+    "pos": [
+      4091.321,
+      8063.496,
+      90.011
+    ],
+    "ang": [
+      0.0,
+      160.312,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 828.763,
-    "y": 10942.74,
-    "z": 188.681,
-    "pitch": 0.0,
-    "yaw": 247.469,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5927\u6b66\u5668\u7bb1_30-39false_BLoot0",
+    "pos": [
+      828.763,
+      10942.74,
+      188.681
+    ],
+    "ang": [
+      0.0,
+      157.469,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 1339.751,
-    "y": 13324.896,
-    "z": 284.76,
-    "pitch": 0.0,
-    "yaw": 40.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u623f\u5916_\u5927\u6b66\u5668\u7bb1_72-1false_BLoot0",
+    "pos": [
+      1339.751,
+      13324.896,
+      284.76
+    ],
+    "ang": [
+      0.0,
+      310.0,
+      0.0
+    ]
   },
   {
     "id": "dumpster",
-    "x": -38.509,
-    "y": 12109.522,
-    "z": 88.606,
-    "pitch": 0.0,
-    "yaw": 251.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Dupmster_C",
+    "name": "BP_InteractorContainer_Dupmster_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u5783\u573e\u7bb1_89-63false_BLoot0",
+    "pos": [
+      -38.509,
+      12109.522,
+      88.796
+    ],
+    "ang": [
+      0.0,
+      161.25,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": 1650.528,
-    "y": 10728.09,
-    "z": 96.245,
-    "pitch": 0.0,
-    "yaw": 261.562,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u8863\u670d_58-80false_BLoot0",
+    "pos": [
+      1650.528,
+      10728.09,
+      96.395
+    ],
+    "ang": [
+      0.0,
+      171.562,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": 1790.842,
-    "y": 10586.858,
-    "z": 90.918,
-    "pitch": 0.0,
-    "yaw": 339.062,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u822a\u7a7a\u50a8\u7269\u7bb1_97-40false_BLoot0",
+    "pos": [
+      1790.842,
+      10586.858,
+      90.918
+    ],
+    "ang": [
+      0.0,
+      249.062,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": -2143.822,
-    "y": 10198.642,
-    "z": 91.481,
-    "pitch": 0.0,
-    "yaw": 340.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u5c0f\u5c4b_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_4-33false_BLoot0",
+    "pos": [
+      -2143.822,
+      10198.642,
+      92.331
+    ],
+    "ang": [
+      0.0,
+      250.312,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": -2156.558,
-    "y": 10163.07,
-    "z": 91.481,
-    "pitch": 0.0,
-    "yaw": 340.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u5c0f\u5c4b_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_1-23false_BLoot0",
+    "pos": [
+      -2156.558,
+      10163.07,
+      92.331
+    ],
+    "ang": [
+      0.0,
+      250.312,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -895.14,
-    "y": 11179.728,
-    "z": 79.462,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u85cf\u533f\u7269_51-5false_BLoot0",
+    "pos": [
+      -895.14,
+      11179.728,
+      79.462
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -2063.16,
-    "y": 10902.6,
-    "z": 79.462,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u5c0f\u5c4b_\u85cf\u533f\u7269_74-57false_BLoot0",
+    "pos": [
+      -2063.16,
+      10902.6,
+      79.462
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 7007.31,
-    "y": -35.28,
-    "z": -78.147,
-    "pitch": 0.0,
-    "yaw": 261.562,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u5927\u7535\u5382\u5730\u7a96_\u5927\u5de5\u5177\u76d2_46-90false_BLoot0",
+    "pos": [
+      7007.31,
+      -35.28,
+      -78.147
+    ],
+    "ang": [
+      0.0,
+      171.562,
+      0.0
+    ]
   },
   {
     "id": "paper_box",
-    "x": 7170.718,
-    "y": 851.688,
-    "z": -78.147,
-    "pitch": 0.0,
-    "yaw": 174.375,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u5927\u575d_\u91ce\u5916_\u5927\u7535\u5382\u5730\u7a96_\u5feb\u9012\u7bb1_91-36false_BLoot0",
+    "pos": [
+      7170.718,
+      851.688,
+      -78.147
+    ],
+    "ang": [
+      0.0,
+      84.375,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": 6658.266,
-    "y": 487.164,
-    "z": -79.007,
-    "pitch": 0.0,
-    "yaw": 4.375,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u91ce\u5916_\u5927\u7535\u5382\u5730\u7a96_\u91ce\u5916\u6218\u5907\u7bb1_48-36false_BLoot0",
+    "pos": [
+      6658.266,
+      487.164,
+      -79.007
+    ],
+    "ang": [
+      0.0,
+      274.375,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 8675.532,
-    "y": -853.92,
-    "z": 675.476,
-    "pitch": 0.0,
-    "yaw": 301.563,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u91ce\u5916_\u91ce\u5916\u517b\u62a4\u7ad9_\u5f39\u836f\u7bb1_9-62false_BLoot0",
+    "pos": [
+      8675.532,
+      -853.92,
+      675.476
+    ],
+    "ang": [
+      0.0,
+      211.563,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 10807.931,
-    "y": -3227.4,
-    "z": 1137.134,
-    "pitch": 0.0,
-    "yaw": 336.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u77ad\u671b\u53f0_\u5f39\u836f\u7bb1_2-3false_BLoot0",
+    "pos": [
+      10807.931,
+      -3227.4,
+      1137.134
+    ],
+    "ang": [
+      0.0,
+      246.25,
+      0.0
+    ]
   },
   {
     "id": "dumpster",
-    "x": 9813.082,
-    "y": -366.48,
-    "z": 495.146,
-    "pitch": 0.0,
-    "yaw": 35.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Dupmster_C",
+    "name": "BP_InteractorContainer_Dupmster_C_\u5927\u575d_\u91ce\u5916_\u91ce\u5916\u517b\u62a4\u7ad9_\u5783\u573e\u7bb1_25-98false_BLoot0",
+    "pos": [
+      9813.082,
+      -366.48,
+      495.336
+    ],
+    "ang": [
+      0.0,
+      305.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 9597.6,
-    "y": -13.32,
-    "z": 504.057,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u91ce\u5916_\u91ce\u5916\u517b\u62a4\u7ad9_\u5927\u86c7\u76ae\u53e3\u888b_66-96false_BLoot0",
+    "pos": [
+      9597.6,
+      -13.32,
+      504.317
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 8806.59,
-    "y": -1102.77,
-    "z": 520.551,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u91ce\u5916\u517b\u62a4\u7ad9_\u9e1f\u7a9d_46-93false_BLoot0",
+    "pos": [
+      8806.59,
+      -1102.77,
+      521.771
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 12728.171,
-    "y": -5820.142,
-    "z": 1196.449,
-    "pitch": 0.0,
-    "yaw": 158.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u901a\u9053_\u533b\u7597\u5305_35-83false_BLoot0",
+    "pos": [
+      12728.171,
+      -5820.142,
+      1196.449
+    ],
+    "ang": [
+      0.0,
+      68.125,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": 11860.992,
-    "y": -6798.578,
-    "z": 1162.358,
-    "pitch": 0.0,
-    "yaw": 226.563,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5927\u5802_\u9ad8\u7ea7\u65c5\u884c\u7bb1_94-11false_BLoot0",
+    "pos": [
+      11860.992,
+      -6798.578,
+      1162.358
+    ],
+    "ang": [
+      0.0,
+      136.563,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": 11160.619,
-    "y": -6484.716,
-    "z": 1162.197,
-    "pitch": 0.0,
-    "yaw": 130.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5317\u4fa7\u5c55\u5385_\u9ad8\u7ea7\u65c5\u884c\u7bb1_0-98false_BLoot0",
+    "pos": [
+      11160.619,
+      -6484.716,
+      1162.197
+    ],
+    "ang": [
+      0.0,
+      40.0,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 12501.529,
-    "y": -5206.118,
-    "z": 1184.908,
-    "pitch": 0.0,
-    "yaw": 40.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u901a\u9053_\u624b\u63d0\u7bb1_72-53false_BLoot0",
+    "pos": [
+      12501.529,
+      -5206.118,
+      1185.148
+    ],
+    "ang": [
+      0.0,
+      310.0,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 11483.676,
-    "y": -7477.47,
-    "z": 1162.557,
-    "pitch": 0.0,
-    "yaw": 352.5,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u552e\u7968\u5385_\u7535\u8111_89-22false_BLoot0",
+    "pos": [
+      11483.676,
+      -7477.47,
+      1162.557
+    ],
+    "ang": [
+      0.0,
+      262.5,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": 11172.168,
-    "y": -3718.188,
-    "z": 749.493,
-    "pitch": 0.0,
-    "yaw": 233.438,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u6e38\u5ba2\u4e2d\u5fc3_\u9e1f\u7a9d_3-67false_BLoot0",
+    "pos": [
+      11172.168,
+      -3718.188,
+      750.713
+    ],
+    "ang": [
+      0.0,
+      143.438,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 10782.461,
-    "y": -6496.92,
-    "z": 1162.557,
-    "pitch": 0.0,
-    "yaw": 0.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5317\u4fa7\u5c0f\u5c4b_\u62bd\u5c49\u67dc_95-95false_BLoot0",
+    "pos": [
+      10782.461,
+      -6496.92,
+      1162.557
+    ],
+    "ang": [
+      0.0,
+      270.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 9911.52,
-    "y": -5793.48,
-    "z": 1131.299,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5916\u56f4_\u85cf\u533f\u7269_53-90false_BLoot0",
+    "pos": [
+      9911.52,
+      -5793.48,
+      1131.299
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 10227.96,
-    "y": -8169.48,
-    "z": 1124.238,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u5916\u56f4_\u85cf\u533f\u7269_41-30false_BLoot0",
+    "pos": [
+      10227.96,
+      -8169.48,
+      1124.238
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -11856.33,
-    "y": 10584.936,
-    "z": 585.746,
-    "pitch": 0.0,
-    "yaw": 215.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e8c_\u5927\u5de5\u5177\u76d2_6-40false_BLoot0",
+    "pos": [
+      -11856.33,
+      10584.936,
+      585.746
+    ],
+    "ang": [
+      0.0,
+      125.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -13923.022,
-    "y": 8711.604,
-    "z": 642.26,
-    "pitch": 0.0,
-    "yaw": 99.063,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e00_\u5de5\u5177\u67dc_32-19false_BLoot0",
+    "pos": [
+      -13923.022,
+      8711.604,
+      642.48
+    ],
+    "ang": [
+      0.0,
+      9.063,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -13352.717,
-    "y": 9467.388,
-    "z": 585.746,
-    "pitch": 0.0,
-    "yaw": 56.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e8c_\u5927\u5de5\u5177\u76d2_90-29false_BLoot0",
+    "pos": [
+      -13352.717,
+      9467.388,
+      585.746
+    ],
+    "ang": [
+      0.0,
+      326.25,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -14857.279,
-    "y": 8096.508,
-    "z": 486.571,
-    "pitch": 0.0,
-    "yaw": 47.812,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e00_\u5927\u5de5\u5177\u76d2_73-49false_BLoot0",
+    "pos": [
+      -14857.279,
+      8096.508,
+      486.571
+    ],
+    "ang": [
+      0.0,
+      317.812,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -15185.002,
-    "y": 8666.618,
-    "z": 585.746,
-    "pitch": 0.0,
-    "yaw": 310.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e00_\u5927\u86c7\u76ae\u53e3\u888b_81-7false_BLoot0",
+    "pos": [
+      -15185.002,
+      8666.618,
+      586.006
+    ],
+    "ang": [
+      0.0,
+      220.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -13018.32,
-    "y": 1859.4,
-    "z": 157.149,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u6c34\u6ce5\u5382_\u9e1f\u7a9d_83-16false_BLoot0",
+    "pos": [
+      -13018.32,
+      1859.4,
+      158.369
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -13768.894,
-    "y": 3897.523,
-    "z": 209.743,
-    "pitch": 348.804,
-    "yaw": 247.39,
-    "roll": 1.117
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5728\u5efa\u5de5\u5730_\u9e1f\u7a9d_75-82false_BLoot0",
+    "pos": [
+      -13768.894,
+      3897.523,
+      210.963
+    ],
+    "ang": [
+      1.096,
+      157.607,
+      11.198
+    ]
   },
   {
     "id": "tactical_supply_box",
-    "x": 1387.937,
-    "y": 9964.44,
-    "z": 85.68,
-    "pitch": 0.0,
-    "yaw": 161.929,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_IronGauze_C",
+    "name": "BP_InteractorContainer_IronGauze10",
+    "pos": [
+      1387.937,
+      9964.44,
+      85.68
+    ],
+    "ang": [
+      0.0,
+      71.929,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 8046.101,
-    "y": -2945.88,
-    "z": 408.897,
-    "pitch": 0.0,
-    "yaw": 212.813,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u91ce\u5916_\u7a7f\u5c71\u5730\u7a96_\u5de5\u5177\u67dc_35-81false_BLoot0",
+    "pos": [
+      8046.101,
+      -2945.88,
+      409.117
+    ],
+    "ang": [
+      0.0,
+      122.813,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": 8173.347,
-    "y": -3533.521,
-    "z": 408.999,
-    "pitch": 0.0,
-    "yaw": 84.762,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u91ce\u5916_\u7a7f\u5c71\u5730\u7a96_\u91ce\u5916\u6218\u5907\u7bb1_71-16false_BLoot0",
+    "pos": [
+      8173.347,
+      -3533.521,
+      408.999
+    ],
+    "ang": [
+      0.0,
+      354.762,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 10714.896,
-    "y": -6719.868,
-    "z": 1164.006,
-    "pitch": 0.0,
-    "yaw": 340.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u5408\u540c_\u5317\u4fa7\u5c0f\u5c4b_\u5927\u6b66\u5668\u7bb1_76-33false_BLoot0",
+    "pos": [
+      10714.896,
+      -6719.868,
+      1164.006
+    ],
+    "ang": [
+      0.0,
+      250.0,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 10799.244,
-    "y": -6668.842,
-    "z": 1170.594,
-    "pitch": 0.0,
-    "yaw": 250.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5408\u540c_\u5317\u4fa7\u5c0f\u5c4b_\u7535\u8111_99-47false_BLoot0",
+    "pos": [
+      10799.244,
+      -6668.842,
+      1170.594
+    ],
+    "ang": [
+      0.0,
+      160.312,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 10823.962,
-    "y": -6680.592,
-    "z": 1203.792,
-    "pitch": 0.0,
-    "yaw": 255.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5408\u540c_\u5317\u4fa7\u5c0f\u5c4b_\u7535\u8111_6-44false_BLoot0",
+    "pos": [
+      10823.962,
+      -6680.592,
+      1203.792
+    ],
+    "ang": [
+      0.0,
+      165.0,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": 12003.343,
-    "y": -7488.45,
-    "z": 1162.219,
-    "pitch": 0.0,
-    "yaw": 231.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u552e\u7968\u5385\u94a5\u5319\u623f_\u9ad8\u7ea7\u65c5\u884c\u7bb1_34-19false_BLoot0",
+    "pos": [
+      12003.343,
+      -7488.45,
+      1162.219
+    ],
+    "ang": [
+      0.0,
+      141.25,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": 12310.416,
-    "y": -6038.302,
-    "z": 1461.817,
-    "pitch": 0.0,
-    "yaw": 5.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u4e09\u697c\u84dd\u94a5\u5319\u623f_\u9ad8\u7ea7\u65c5\u884c\u7bb1_19-22false_BLoot0",
+    "pos": [
+      12310.416,
+      -6038.302,
+      1461.817
+    ],
+    "ang": [
+      0.0,
+      275.0,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 12479.4,
-    "y": -6073.56,
-    "z": 1482.935,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u4e09\u697c\u84dd\u94a5\u5319\u623f_\u624b\u63d0\u7bb1_66-12false_BLoot0",
+    "pos": [
+      12479.4,
+      -6073.56,
+      1483.175
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 12082.723,
-    "y": -7248.96,
-    "z": 1180.505,
-    "pitch": 0.0,
-    "yaw": 104.062,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u6e38\u5ba2\u4e2d\u5fc3_\u4e09\u697c\u514d\u4fdd\u623f_\u624b\u63d0\u7bb1_56-86false_BLoot0",
+    "pos": [
+      12082.723,
+      -7248.96,
+      1180.745
+    ],
+    "ang": [
+      0.0,
+      14.062,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 2001.938,
-    "y": 8102.556,
-    "z": 91.442,
-    "pitch": 0.0,
-    "yaw": 161.875,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u884c\u653f\u697c_\u670d\u52a1\u5668\u5ba4_\u670d\u52a1\u5668_56-50false_BLoot0",
+    "pos": [
+      2001.938,
+      8102.556,
+      91.442
+    ],
+    "ang": [
+      0.0,
+      71.875,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 3995.496,
-    "y": 8198.64,
-    "z": 91.481,
-    "pitch": 0.0,
-    "yaw": 143.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u6863\u6848\u5ba4_\u7535\u8111_9-77false_BLoot0",
+    "pos": [
+      3995.496,
+      8198.64,
+      91.481
+    ],
+    "ang": [
+      0.0,
+      53.125,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3578.53,
-    "y": 7960.336,
-    "z": 128.52,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u884c\u653f\u697c_\u8bbe\u5907\u9886\u7528\u623f_\u54c8\u5fb7\u68ee\u8863\u670d_94-12false_BLoot0",
+    "pos": [
+      3578.53,
+      7960.336,
+      151.62
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 2600.698,
-    "y": 6931.044,
-    "z": 288.737,
-    "pitch": 0.0,
-    "yaw": 70.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u7ecf\u7406\u5ba4_\u5927\u6b66\u5668\u7bb1_22-25false_BLoot0",
+    "pos": [
+      2600.698,
+      6931.044,
+      288.737
+    ],
+    "ang": [
+      0.0,
+      340.0,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 2744.28,
-    "y": 7043.76,
-    "z": 307.8,
-    "pitch": 0.0,
-    "yaw": 185.625,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u7ecf\u7406\u5ba4_\u624b\u63d0\u7bb1_62-56false_BLoot0",
+    "pos": [
+      2744.28,
+      7043.76,
+      308.04
+    ],
+    "ang": [
+      0.0,
+      95.625,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 2976.3,
-    "y": 6870.51,
-    "z": 313.047,
-    "pitch": 0.0,
-    "yaw": 247.5,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u7ecf\u7406\u5ba4_\u624b\u63d0\u7bb1_26-8false_BLoot0",
+    "pos": [
+      2976.3,
+      6870.51,
+      313.287
+    ],
+    "ang": [
+      0.0,
+      157.5,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 2953.598,
-    "y": 7409.808,
-    "z": 312.386,
-    "pitch": 0.0,
-    "yaw": 163.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u884c\u653f\u697c_\u7ecf\u7406\u5ba4\u524d\u53f0_\u624b\u63d0\u7bb1_20-58false_BLoot0",
+    "pos": [
+      2953.598,
+      7409.808,
+      312.626
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 3711.791,
-    "y": 7509.636,
-    "z": 91.477,
-    "pitch": 0.0,
-    "yaw": 94.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u8bbe\u5907\u9886\u7528\u623f_\u7535\u8111_31-86false_BLoot0",
+    "pos": [
+      3711.791,
+      7509.636,
+      91.477
+    ],
+    "ang": [
+      0.0,
+      4.688,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 2786.22,
-    "y": 6837.228,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 67.5,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u7ecf\u7406\u5ba4_\u62bd\u5c49\u67dc_74-99false_BLoot0",
+    "pos": [
+      2786.22,
+      6837.228,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      337.5,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 2472.48,
-    "y": 7025.67,
-    "z": 91.481,
-    "pitch": 0.0,
-    "yaw": 70.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c101_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_86-51false_BLoot0",
+    "pos": [
+      2472.48,
+      7025.67,
+      92.331
+    ],
+    "ang": [
+      0.0,
+      340.312,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 2761.301,
-    "y": 7031.61,
-    "z": 91.481,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c101_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_67-53false_BLoot0",
+    "pos": [
+      2761.301,
+      7031.61,
+      92.331
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 35.417,
-    "y": 9665.172,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 343.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u8336\u6c34\u95f4_\u5de5\u5177\u67dc_9-84false_BLoot0",
+    "pos": [
+      35.417,
+      9665.172,
+      287.5
+    ],
+    "ang": [
+      0.0,
+      253.125,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 878.724,
-    "y": 9013.77,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 159.999,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u63a7\u5236\u5ba4_\u670d\u52a1\u5668_44-3false_BLoot0",
+    "pos": [
+      878.724,
+      9013.77,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      69.999,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 861.624,
-    "y": 8966.736,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 159.999,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u63a7\u5236\u5ba4_\u670d\u52a1\u5668_39-90false_BLoot0",
+    "pos": [
+      861.624,
+      8966.736,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      69.999,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 1611.137,
-    "y": 9084.924,
-    "z": 91.663,
-    "pitch": 0.0,
-    "yaw": 187.812,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u670d\u52a1\u5668_47-23false_BLoot0",
+    "pos": [
+      1611.137,
+      9084.924,
+      91.663
+    ],
+    "ang": [
+      0.0,
+      97.812,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 677.196,
-    "y": 9491.328,
-    "z": 328.89,
-    "pitch": 0.0,
-    "yaw": 249.062,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u8336\u6c34\u95f4_\u5927\u5de5\u5177\u76d2_88-36false_BLoot0",
+    "pos": [
+      677.196,
+      9491.328,
+      328.89
+    ],
+    "ang": [
+      0.0,
+      159.062,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 1476.641,
-    "y": 8924.148,
-    "z": 91.303,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u5927\u6b66\u5668\u7bb1_10-78false_BLoot0",
+    "pos": [
+      1476.641,
+      8924.148,
+      91.303
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 1284.178,
-    "y": 7859.232,
-    "z": 124.536,
-    "pitch": 0.0,
-    "yaw": 345.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u533b\u52a1\u5ba4_\u533b\u7597\u5305_56-83false_BLoot0",
+    "pos": [
+      1284.178,
+      7859.232,
+      124.536
+    ],
+    "ang": [
+      0.0,
+      255.0,
+      0.0
+    ]
   },
   {
     "id": "suitcase",
-    "x": 1445.04,
-    "y": 9203.004,
-    "z": 136.734,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Handsuitcase_C",
+    "name": "BP_InteractorContainer_Handsuitcase_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u624b\u63d0\u7bb1_1-56false_BLoot0",
+    "pos": [
+      1445.04,
+      9203.004,
+      136.974
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1079.762,
-    "y": 7992.612,
-    "z": 287.282,
-    "pitch": 0.044,
-    "yaw": 24.804,
-    "roll": 359.414
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u76d1\u63a7\u5ba4_\u7535\u8111_99-20false_BLoot0",
+    "pos": [
+      1079.762,
+      7992.612,
+      287.282
+    ],
+    "ang": [
+      359.414,
+      294.805,
+      359.956
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1210.86,
-    "y": 7896.938,
-    "z": 287.647,
-    "pitch": 0.53,
-    "yaw": 84.804,
-    "roll": 359.745
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u76d1\u63a7\u5ba4_\u7535\u8111_36-93false_BLoot0",
+    "pos": [
+      1210.86,
+      7896.938,
+      287.647
+    ],
+    "ang": [
+      359.745,
+      354.806,
+      359.47
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1197.36,
-    "y": 8081.82,
-    "z": 289.372,
-    "pitch": 359.412,
-    "yaw": 291.992,
-    "roll": 359.985
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u76d1\u63a7\u5ba4_\u7535\u8111_32-45false_BLoot0",
+    "pos": [
+      1197.36,
+      8081.82,
+      289.372
+    ],
+    "ang": [
+      359.985,
+      201.992,
+      0.588
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1411.884,
-    "y": 8917.38,
-    "z": 287.432,
-    "pitch": 0.0,
-    "yaw": 20.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u50a8\u7269\u95f4_\u7535\u8111_92-77false_BLoot0",
+    "pos": [
+      1411.884,
+      8917.38,
+      287.432
+    ],
+    "ang": [
+      0.0,
+      290.312,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1552.392,
-    "y": 8857.89,
-    "z": 98.777,
-    "pitch": 0.0,
-    "yaw": 70.625,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u7535\u8111_31-60false_BLoot0",
+    "pos": [
+      1552.392,
+      8857.89,
+      98.777
+    ],
+    "ang": [
+      0.0,
+      340.625,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1509.192,
-    "y": 8872.2,
-    "z": 134.793,
-    "pitch": 0.0,
-    "yaw": 66.875,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u7535\u8111_19-64false_BLoot0",
+    "pos": [
+      1509.192,
+      8872.2,
+      134.793
+    ],
+    "ang": [
+      0.0,
+      336.875,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 796.894,
-    "y": 9045.819,
-    "z": 317.16,
-    "pitch": 0.0,
-    "yaw": 335.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u63a7\u5236\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_20-13false_BLoot0",
+    "pos": [
+      796.894,
+      9045.819,
+      340.26
+    ],
+    "ang": [
+      0.0,
+      245.0,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 1358.819,
-    "y": 9029.459,
-    "z": 138.925,
-    "pitch": 0.0,
-    "yaw": 340.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u54c8\u5fb7\u68ee\u8863\u670d_76-8false_BLoot0",
+    "pos": [
+      1358.819,
+      9029.459,
+      162.025
+    ],
+    "ang": [
+      0.0,
+      250.0,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 1348.073,
-    "y": 9000.425,
-    "z": 139.645,
-    "pitch": 0.0,
-    "yaw": 340.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5408\u540c_\u884c\u653f\u697c\u50a8\u7269\u95f4_\u54c8\u5fb7\u68ee\u8863\u670d_73-0false_BLoot0",
+    "pos": [
+      1348.073,
+      9000.425,
+      162.745
+    ],
+    "ang": [
+      0.0,
+      250.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 1334.801,
-    "y": 7647.278,
-    "z": 125.578,
-    "pitch": 0.0,
-    "yaw": 283.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u533b\u52a1\u5ba4_\u533b\u7597\u5305_70-24false_BLoot0",
+    "pos": [
+      1334.801,
+      7647.278,
+      125.578
+    ],
+    "ang": [
+      0.0,
+      193.125,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 4377.622,
-    "y": 12800.052,
-    "z": 215.616,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u91d1\u5e93\u623f_\u5927\u5de5\u5177\u76d2_16-55false_BLoot0",
+    "pos": [
+      4377.622,
+      12800.052,
+      215.616
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 5022.922,
-    "y": 12599.978,
-    "z": 182.209,
-    "pitch": 0.0,
-    "yaw": 230.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u91d1\u5e93\u623f_\u7535\u8111_95-0false_BLoot0",
+    "pos": [
+      5022.922,
+      12599.978,
+      182.209
+    ],
+    "ang": [
+      0.0,
+      140.313,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 4198.421,
-    "y": 12630.492,
-    "z": 182.88,
-    "pitch": 0.0,
-    "yaw": 340.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u91d1\u5e93\u623f_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_66-8false_BLoot0",
+    "pos": [
+      4198.421,
+      12630.492,
+      183.73
+    ],
+    "ang": [
+      0.0,
+      250.312,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 4187.642,
-    "y": 12600.36,
-    "z": 182.88,
-    "pitch": 0.0,
-    "yaw": 340.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u5927\u575d\u5185\u90e8_\u91d1\u5e93\u623f_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_63-0false_BLoot0",
+    "pos": [
+      4187.642,
+      12600.36,
+      183.73
+    ],
+    "ang": [
+      0.0,
+      250.312,
+      0.0
+    ]
   },
   {
     "id": "hanging_coat",
-    "x": 1197.354,
-    "y": -3524.481,
-    "z": 15.926,
-    "pitch": 0.0,
-    "yaw": 64.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u5927\u575d_\u5408\u540c_\u5c0f\u7535\u7ad9\u4e00\u697c_\u8863\u670d_32-20false_BLoot0",
+    "pos": [
+      1197.354,
+      -3524.481,
+      15.926
+    ],
+    "ang": [
+      0.0,
+      334.688,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 1228.399,
-    "y": -3376.058,
-    "z": 132.484,
-    "pitch": 0.0,
-    "yaw": 245.0,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5c0f\u7535\u7ad9\u4e8c\u697c_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_41-62false_BLoot0",
+    "pos": [
+      1228.399,
+      -3376.058,
+      133.334
+    ],
+    "ang": [
+      0.0,
+      155.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 5856.491,
-    "y": 2687.918,
-    "z": 60.936,
-    "pitch": 0.0,
-    "yaw": 247.5,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u914d\u7535\u5ba4\u91cc\u5c4b_\u5927\u86c7\u76ae\u53e3\u888b_26-46false_BLoot0",
+    "pos": [
+      5856.491,
+      2687.918,
+      61.196
+    ],
+    "ang": [
+      0.0,
+      157.5,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": -8260.279,
-    "y": 10690.632,
-    "z": 650.254,
-    "pitch": 0.0,
-    "yaw": 303.437,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u519b\u8425_\u4e3b\u697c\u4e8c\u697c\u94a5\u5319\u623f_\u670d\u52a1\u5668_5-69false_BLoot0",
+    "pos": [
+      -8260.279,
+      10690.632,
+      650.254
+    ],
+    "ang": [
+      0.0,
+      213.437,
+      0.0
+    ]
   },
   {
     "id": "office_box",
-    "x": -8312.803,
-    "y": 10417.536,
-    "z": 682.514,
-    "pitch": 0.0,
-    "yaw": 307.188,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u5927\u575d_\u519b\u8425_\u4e3b\u697c\u4e8c\u697c_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_90-93false_BLoot0",
+    "pos": [
+      -8312.803,
+      10417.536,
+      682.514
+    ],
+    "ang": [
+      0.0,
+      217.188,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": -8129.376,
-    "y": 10538.064,
-    "z": 656.154,
-    "pitch": 0.0,
-    "yaw": 215.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u519b\u8425_\u4e3b\u697c\u4e8c\u697c\u94a5\u5319\u623f_\u7535\u8111_41-27false_BLoot0",
+    "pos": [
+      -8129.376,
+      10538.064,
+      656.154
+    ],
+    "ang": [
+      0.0,
+      125.0,
+      0.0
+    ]
   },
   {
     "id": "flight_case",
-    "x": 3237.12,
-    "y": 8066.16,
-    "z": -159.277,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_flightcase_C",
+    "name": "BP_InteractorContainer_flightcase_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u9ad8\u7ea7\u50a8\u7269\u7bb1_99-40false_BLoot0",
+    "pos": [
+      3237.12,
+      8066.16,
+      -159.277
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3216.09,
-    "y": 7777.933,
-    "z": -83.16,
-    "pitch": 0.0,
-    "yaw": 160.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u54c8\u5fb7\u68ee\u8863\u670d_94-60false_BLoot0",
+    "pos": [
+      3216.09,
+      7777.933,
+      -60.06
+    ],
+    "ang": [
+      0.0,
+      70.312,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 1739.52,
-    "y": 7167.6,
-    "z": -99.769,
-    "pitch": 0.0,
-    "yaw": 163.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5de5\u5177\u67dc_83-91false_BLoot0",
+    "pos": [
+      1739.52,
+      7167.6,
+      -99.549
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 280.44,
-    "y": 8319.24,
-    "z": -127.08,
-    "pitch": 0.0,
-    "yaw": 334.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u5de5\u5177\u76d2_77-10false_BLoot0",
+    "pos": [
+      280.44,
+      8319.24,
+      -127.08
+    ],
+    "ang": [
+      0.0,
+      244.688,
+      0.0
+    ]
   },
   {
     "id": "paper_box",
-    "x": 275.4,
-    "y": 9197.64,
-    "z": -127.08,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5feb\u9012\u7bb1_76-54false_BLoot0",
+    "pos": [
+      275.4,
+      9197.64,
+      -127.08
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "paper_box",
-    "x": 876.6,
-    "y": 5929.2,
-    "z": -311.04,
-    "pitch": 0.0,
-    "yaw": 245.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PaperBox_C",
+    "name": "BP_InteractorContainer_PaperBox_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5feb\u9012\u7bb1_43-47false_BLoot0",
+    "pos": [
+      876.6,
+      5929.2,
+      -311.04
+    ],
+    "ang": [
+      0.0,
+      155.0,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 655.56,
-    "y": 7682.04,
-    "z": -127.08,
-    "pitch": 0.0,
-    "yaw": 343.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u7535\u8111_82-33false_BLoot0",
+    "pos": [
+      655.56,
+      7682.04,
+      -127.08
+    ],
+    "ang": [
+      0.0,
+      253.125,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 327.96,
-    "y": 7590.96,
-    "z": -127.135,
-    "pitch": 0.0,
-    "yaw": 348.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u62bd\u5c49\u67dc_91-8false_BLoot0",
+    "pos": [
+      327.96,
+      7590.96,
+      -127.135
+    ],
+    "ang": [
+      0.0,
+      258.75,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 448.56,
-    "y": 8146.44,
-    "z": -127.08,
-    "pitch": 0.0,
-    "yaw": 160.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u62bd\u5c49\u67dc_24-62false_BLoot0",
+    "pos": [
+      448.56,
+      8146.44,
+      -127.08
+    ],
+    "ang": [
+      0.0,
+      70.312,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 1110.96,
-    "y": 6170.4,
-    "z": -310.971,
-    "pitch": 0.0,
-    "yaw": 335.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u86c7\u76ae\u53e3\u888b_8-14false_BLoot0",
+    "pos": [
+      1110.96,
+      6170.4,
+      -310.711
+    ],
+    "ang": [
+      0.0,
+      245.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 921.6,
-    "y": 8526.24,
-    "z": -127.08,
-    "pitch": 0.0,
-    "yaw": 331.875,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u86c7\u76ae\u53e3\u888b_56-68false_BLoot0",
+    "pos": [
+      921.6,
+      8526.24,
+      -126.82
+    ],
+    "ang": [
+      0.0,
+      241.875,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -12.24,
-    "y": 4090.32,
-    "z": -678.455,
-    "pitch": 0.0,
-    "yaw": 145.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5de5\u5177\u67dc_96-36false_BLoot0",
+    "pos": [
+      -12.24,
+      4090.32,
+      -678.235
+    ],
+    "ang": [
+      0.0,
+      55.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -2080.8,
-    "y": 2109.6,
-    "z": -883.576,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5de5\u5177\u67dc_22-86false_BLoot0",
+    "pos": [
+      -2080.8,
+      2109.6,
+      -883.356
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -380.88,
-    "y": 3926.16,
-    "z": -864.36,
-    "pitch": 0.0,
-    "yaw": 235.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u5de5\u5177\u76d2_94-90false_BLoot0",
+    "pos": [
+      -380.88,
+      3926.16,
+      -864.36
+    ],
+    "ang": [
+      0.0,
+      145.0,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 15.883,
-    "y": 4160.362,
-    "z": -495.36,
-    "pitch": 0.0,
-    "yaw": 80.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u7535\u8111_3-52false_BLoot0",
+    "pos": [
+      15.883,
+      4160.362,
+      -495.36
+    ],
+    "ang": [
+      0.0,
+      350.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -757.8,
-    "y": 1537.452,
-    "z": -674.346,
-    "pitch": 359.038,
-    "yaw": 250.022,
-    "roll": 357.357
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u86c7\u76ae\u53e3\u888b_96-17false_BLoot0",
+    "pos": [
+      -757.8,
+      1537.452,
+      -674.086
+    ],
+    "ang": [
+      357.357,
+      159.978,
+      0.963
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 483.48,
-    "y": 3660.84,
-    "z": -864.36,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u5927\u86c7\u76ae\u53e3\u888b_34-16false_BLoot0",
+    "pos": [
+      483.48,
+      3660.84,
+      -864.1
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -1416.498,
-    "y": 908.891,
-    "z": -784.8,
-    "pitch": 0.0,
-    "yaw": 337.574,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u5730\u4e0b_\u5730\u4e0b_\u91ce\u5916\u6218\u5907\u7bb1_4-52false_BLoot0",
+    "pos": [
+      -1416.498,
+      908.891,
+      -784.8
+    ],
+    "ang": [
+      0.0,
+      247.574,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -8355.409,
-    "y": 4346.64,
-    "z": -19.406,
-    "pitch": 0.0,
-    "yaw": 168.75,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u6ce5\u5904\u7406\u623f\u94a5\u5319\u623f_\u5927\u86c7\u76ae\u53e3\u888b_79-7false_BLoot0",
+    "pos": [
+      -8355.409,
+      4346.64,
+      -19.146
+    ],
+    "ang": [
+      0.0,
+      78.75,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": -8033.051,
-    "y": 1269.27,
-    "z": -10.569,
-    "pitch": 0.0,
-    "yaw": 266.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e00\u697c\u94a5\u5319\u623f_\u7535\u8111_68-52false_BLoot0",
+    "pos": [
+      -8033.051,
+      1269.27,
+      -10.569
+    ],
+    "ang": [
+      0.0,
+      176.25,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": -8151.048,
-    "y": 1211.018,
-    "z": -11.772,
-    "pitch": 0.0,
-    "yaw": 309.374,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e00\u697c\u94a5\u5319\u623f_\u8863\u670d_35-36false_BLoot0",
+    "pos": [
+      -8151.048,
+      1211.018,
+      -11.622
+    ],
+    "ang": [
+      0.0,
+      219.374,
+      0.0
+    ]
   },
   {
     "id": "luxury_suitcase",
-    "x": -10884.103,
-    "y": 2505.802,
-    "z": 126.581,
-    "pitch": 0.0,
-    "yaw": 69.062,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Lxrysuitcase_C",
+    "name": "BP_InteractorContainer_Lxrysuitcase_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e8c\u697c\u94a5\u5319\u623f_\u9ad8\u7ea7\u65c5\u884c\u7bb1_76-96false_BLoot0",
+    "pos": [
+      -10884.103,
+      2505.802,
+      126.581
+    ],
+    "ang": [
+      0.0,
+      339.062,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": -10573.999,
-    "y": 2541.996,
-    "z": 125.132,
-    "pitch": 0.0,
-    "yaw": 178.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e8c\u697c\u94a5\u5319\u623f_\u7535\u8111_62-6false_BLoot0",
+    "pos": [
+      -10573.999,
+      2541.996,
+      125.132
+    ],
+    "ang": [
+      0.0,
+      88.75,
+      0.0
+    ]
   },
   {
     "id": "clothing",
-    "x": -10690.963,
-    "y": 2628.432,
-    "z": 151.235,
-    "pitch": 0.0,
-    "yaw": 33.75,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Ground_C",
+    "name": "BP_InteractorContainer_Cloth_Ground_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e8c\u697c\u94a5\u5319\u623f_\u8863\u670d_30-30false_BLoot0",
+    "pos": [
+      -10690.963,
+      2628.432,
+      151.385
+    ],
+    "ang": [
+      0.0,
+      303.75,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": -6494.442,
-    "y": 5190.721,
-    "z": 6.227,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5408\u540c_\u6c34\u6ce5\u5382\u7ba1\u7406\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_96-41false_BLoot0",
+    "pos": [
+      -6494.442,
+      5190.721,
+      29.327
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": -6635.268,
-    "y": 5144.759,
-    "z": 5.274,
-    "pitch": 0.0,
-    "yaw": 70.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5408\u540c_\u6c34\u6ce5\u5382\u7ba1\u7406\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_56-28false_BLoot0",
+    "pos": [
+      -6635.268,
+      5144.759,
+      28.374
+    ],
+    "ang": [
+      0.0,
+      340.0,
+      0.0
+    ]
   },
   {
     "id": "tactical_supply_box",
-    "x": 4632.21,
-    "y": -459.576,
-    "z": 12.96,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_IronGauze_C",
+    "name": "BP_InteractorContainer_IronGauze9",
+    "pos": [
+      4632.21,
+      -459.576,
+      12.96
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "tactical_supply_box",
-    "x": 4298.717,
-    "y": -1617.732,
-    "z": 9.36,
-    "pitch": 0.0,
-    "yaw": 341.263,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_IronGauze_C",
+    "name": "BP_InteractorContainer_IronGauze11",
+    "pos": [
+      4298.717,
+      -1617.732,
+      9.36
+    ],
+    "ang": [
+      0.0,
+      251.263,
+      0.0
+    ]
   },
   {
     "id": "tactical_supply_box",
-    "x": -10577.628,
-    "y": 8728.056,
-    "z": 378.0,
-    "pitch": 0.0,
-    "yaw": 334.278,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_IronGauze_C",
+    "name": "BP_InteractorContainer_IronGauze2",
+    "pos": [
+      -10577.628,
+      8728.056,
+      378.0
+    ],
+    "ang": [
+      0.0,
+      244.278,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 1245.816,
-    "y": 9521.302,
-    "z": 88.174,
-    "pitch": 0.0,
-    "yaw": 85.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u7535\u7bb1\u533a\u57df_\u5de5\u5177\u67dc_46-44false_BLoot0",
+    "pos": [
+      1245.816,
+      9521.302,
+      88.394
+    ],
+    "ang": [
+      0.0,
+      355.312,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 882.598,
-    "y": 9745.632,
-    "z": 86.543,
-    "pitch": 0.0,
-    "yaw": 25.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u7535\u7bb1\u533a\u57df_\u5de5\u5177\u67dc_45-7false_BLoot0",
+    "pos": [
+      882.598,
+      9745.632,
+      86.763
+    ],
+    "ang": [
+      0.0,
+      295.312,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -100.361,
-    "y": 8296.776,
-    "z": 91.429,
-    "pitch": 0.0,
-    "yaw": 171.563,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u4e00\u697c\u5927\u5385_\u5de5\u5177\u67dc_72-4false_BLoot0",
+    "pos": [
+      -100.361,
+      8296.776,
+      91.649
+    ],
+    "ang": [
+      0.0,
+      81.563,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 409.41,
-    "y": 9474.03,
-    "z": 91.638,
-    "pitch": 0.0,
-    "yaw": 275.625,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u4e00\u697c\u5927\u5385_\u5de5\u5177\u67dc_13-31false_BLoot0",
+    "pos": [
+      409.41,
+      9474.03,
+      91.858
+    ],
+    "ang": [
+      0.0,
+      185.625,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 892.498,
-    "y": 8913.132,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 339.999,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u884c\u653f\u697c_\u603b\u63a7\u5ba4_\u670d\u52a1\u5668_47-75false_BLoot0",
+    "pos": [
+      892.498,
+      8913.132,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      249.999,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 511.243,
-    "y": 8360.258,
-    "z": 91.439,
-    "pitch": 0.0,
-    "yaw": 106.875,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u4e00\u697c\u5927\u5385_\u5927\u5de5\u5177\u76d2_42-22false_BLoot0",
+    "pos": [
+      511.243,
+      8360.258,
+      91.439
+    ],
+    "ang": [
+      0.0,
+      16.875,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": -2253.045,
-    "y": 9685.124,
-    "z": 91.588,
-    "pitch": 0.0,
-    "yaw": 170.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u80cc\u540e\u96c6\u88c5\u7bb1_\u91ce\u5916\u6218\u5907\u7bb1_75-89false_BLoot0",
+    "pos": [
+      -2253.045,
+      9685.124,
+      91.588
+    ],
+    "ang": [
+      0.0,
+      80.312,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": 1064.351,
-    "y": 9332.676,
-    "z": 92.452,
-    "pitch": 0.0,
-    "yaw": 253.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u4e00\u697c\u5927\u5385_\u5927\u6b66\u5668\u7bb1_95-92false_BLoot0",
+    "pos": [
+      1064.351,
+      9332.676,
+      92.452
+    ],
+    "ang": [
+      0.0,
+      163.125,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -900.756,
-    "y": 9126.108,
-    "z": 112.119,
-    "pitch": 0.0,
-    "yaw": 160.371,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u5f39\u836f\u7bb1_49-35false_BLoot0",
+    "pos": [
+      -900.756,
+      9126.108,
+      112.119
+    ],
+    "ang": [
+      0.0,
+      70.371,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -23.13,
-    "y": 9612.108,
-    "z": 137.637,
-    "pitch": 0.0,
-    "yaw": 339.375,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u884c\u653f\u697c_\u897f\u697c\u4e00\u697c\u5927\u5385_\u5f39\u836f\u7bb1_93-70false_BLoot0",
+    "pos": [
+      -23.13,
+      9612.108,
+      137.637
+    ],
+    "ang": [
+      0.0,
+      249.375,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -360.936,
-    "y": 7931.556,
-    "z": 96.509,
-    "pitch": 0.0,
-    "yaw": 200.604,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u884c\u653f\u697c_\u5916\u90e8\u533a\u57df_\u5f39\u836f\u7bb1_99-3false_BLoot0",
+    "pos": [
+      -360.936,
+      7931.556,
+      96.509
+    ],
+    "ang": [
+      0.0,
+      110.604,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 789.491,
-    "y": 7972.128,
-    "z": 287.28,
-    "pitch": 0.0,
-    "yaw": 345.625,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u884c\u653f\u697c_\u884c\u653f\u697c\u76d1\u63a7\u5ba4_\u7535\u8111_19-14false_BLoot0",
+    "pos": [
+      789.491,
+      7972.128,
+      287.28
+    ],
+    "ang": [
+      0.0,
+      255.625,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 1265.004,
-    "y": 7918.569,
-    "z": 120.24,
-    "pitch": 0.0,
-    "yaw": 157.813,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u884c\u653f\u697c_\u5c0f\u95e8\u536b\u623f\u95f4_\u54c8\u5fb7\u68ee\u8863\u670d_52-99false_BLoot0",
+    "pos": [
+      1265.004,
+      7918.569,
+      143.34
+    ],
+    "ang": [
+      0.0,
+      67.813,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -1656.0,
-    "y": 7816.32,
-    "z": 79.103,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u85cf\u533f\u7269_40-71false_BLoot0",
+    "pos": [
+      -1656.0,
+      7816.32,
+      79.103
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -1877.522,
-    "y": 9463.5,
-    "z": 87.881,
-    "pitch": 0.0,
-    "yaw": 349.687,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u5927\u86c7\u76ae\u53e3\u888b_78-28false_BLoot0",
+    "pos": [
+      -1877.522,
+      9463.5,
+      88.141
+    ],
+    "ang": [
+      0.0,
+      259.687,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -1079.323,
-    "y": 9614.88,
-    "z": -120.355,
-    "pitch": 5.618,
-    "yaw": 126.286,
-    "roll": 357.174
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u5927\u86c7\u76ae\u53e3\u888b_0-70false_BLoot0",
+    "pos": [
+      -1079.323,
+      9614.88,
+      -120.095
+    ],
+    "ang": [
+      357.188,
+      36.562,
+      354.375
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -727.2,
-    "y": 6307.56,
-    "z": -71.64,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u6865_\u9e1f\u7a9d_98-52false_BLoot0",
+    "pos": [
+      -727.2,
+      6307.56,
+      -70.42
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -2309.717,
-    "y": 9317.844,
-    "z": 86.446,
-    "pitch": 0.0,
-    "yaw": 244.688,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u9e1f\u7a9d_58-88false_BLoot0",
+    "pos": [
+      -2309.717,
+      9317.844,
+      87.666
+    ],
+    "ang": [
+      0.0,
+      154.688,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -595.372,
-    "y": 10000.764,
-    "z": 91.215,
-    "pitch": 357.283,
-    "yaw": 256.197,
-    "roll": 349.079
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u5de5\u5730\u533a\u57df_\u9e1f\u7a9d_34-78false_BLoot0",
+    "pos": [
+      -595.372,
+      10000.764,
+      92.435
+    ],
+    "ang": [
+      349.091,
+      165.673,
+      2.767
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 5826.182,
-    "y": 2369.52,
-    "z": 52.67,
-    "pitch": 0.0,
-    "yaw": 253.437,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u914d\u7535\u5ba4\u5916\u5c4b_\u5927\u5de5\u5177\u76d2_18-58false_BLoot0",
+    "pos": [
+      5826.182,
+      2369.52,
+      52.67
+    ],
+    "ang": [
+      0.0,
+      163.437,
+      0.0
+    ]
   },
   {
     "id": "med_supply_pile",
-    "x": 4828.248,
-    "y": 2630.498,
-    "z": 105.628,
-    "pitch": 0.0,
-    "yaw": 157.5,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u5c0f\u9ad8\u53f0_\u533b\u7597\u7269\u8d44\u5806_41-30false_BLoot0",
+    "pos": [
+      4828.248,
+      2630.498,
+      105.628
+    ],
+    "ang": [
+      0.0,
+      67.5,
+      0.0
+    ]
   },
   {
     "id": "hanging_coat",
-    "x": 5921.922,
-    "y": 2561.401,
-    "z": 52.259,
-    "pitch": 0.0,
-    "yaw": 70.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u914d\u7535\u5ba4\u91cc\u5c4b_\u8863\u670d_44-10false_BLoot0",
+    "pos": [
+      5921.922,
+      2561.401,
+      52.259
+    ],
+    "ang": [
+      0.0,
+      340.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": 3452.569,
-    "y": 3147.876,
-    "z": 158.311,
-    "pitch": 0.0,
-    "yaw": 180.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u96c6\u88c5\u7bb1\u623f\u5b50\u4e8c_\u5927\u86c7\u76ae\u53e3\u888b_59-74false_BLoot0",
+    "pos": [
+      3452.569,
+      3147.876,
+      158.571
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 2750.328,
-    "y": -150.57,
-    "z": 65.16,
-    "pitch": 0.0,
-    "yaw": 30.938,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u5927\u7535\u5382\u95e8\u536b\u623f_\u5de5\u5177\u67dc_64-58false_BLoot0",
+    "pos": [
+      2750.328,
+      -150.57,
+      65.38
+    ],
+    "ang": [
+      0.0,
+      300.938,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 4711.716,
-    "y": -1237.392,
-    "z": 12.272,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c_\u5de5\u5177\u67dc_8-56false_BLoot0",
+    "pos": [
+      4711.716,
+      -1237.392,
+      12.492
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": 4806.662,
-    "y": -497.484,
-    "z": 14.685,
-    "pitch": 0.0,
-    "yaw": 199.687,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c_\u5de5\u5177\u67dc_35-61false_BLoot0",
+    "pos": [
+      4806.662,
+      -497.484,
+      14.905
+    ],
+    "ang": [
+      0.0,
+      109.687,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 3506.098,
-    "y": -960.322,
-    "z": 208.116,
-    "pitch": 0.0,
-    "yaw": 338.509,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u7ecf\u7406\u5ba4_\u670d\u52a1\u5668_73-33false_BLoot0",
+    "pos": [
+      3506.098,
+      -960.322,
+      208.116
+    ],
+    "ang": [
+      0.0,
+      248.509,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 3750.336,
-    "y": -860.832,
-    "z": 208.116,
-    "pitch": 0.0,
-    "yaw": 158.509,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u7ecf\u7406\u5ba4_\u670d\u52a1\u5668_41-60false_BLoot0",
+    "pos": [
+      3750.336,
+      -860.832,
+      208.116
+    ],
+    "ang": [
+      0.0,
+      68.509,
+      0.0
+    ]
   },
   {
     "id": "server_rack",
-    "x": 3457.678,
-    "y": -949.5,
-    "z": 208.652,
-    "pitch": 0.0,
-    "yaw": 161.322,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Server_C",
+    "name": "BP_InteractorContainer_Server_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e8c\u697c\u529e\u516c\u5ba4_\u670d\u52a1\u5668_60-36false_BLoot0",
+    "pos": [
+      3457.678,
+      -949.5,
+      208.652
+    ],
+    "ang": [
+      0.0,
+      71.322,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 3428.028,
-    "y": -719.856,
-    "z": 54.366,
-    "pitch": 0.0,
-    "yaw": 248.833,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c_\u5927\u5de5\u5177\u76d2_52-0false_BLoot0",
+    "pos": [
+      3428.028,
+      -719.856,
+      54.366
+    ],
+    "ang": [
+      0.0,
+      158.833,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 3448.44,
-    "y": -515.16,
-    "z": 58.179,
-    "pitch": 0.0,
-    "yaw": 188.438,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c_\u5f39\u836f\u7bb1_57-56false_BLoot0",
+    "pos": [
+      3448.44,
+      -515.16,
+      58.179
+    ],
+    "ang": [
+      0.0,
+      98.438,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3631.893,
-    "y": -1198.137,
-    "z": 245.88,
-    "pitch": 0.0,
-    "yaw": 163.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u7ecf\u7406\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_9-66false_BLoot0",
+    "pos": [
+      3631.893,
+      -1198.137,
+      268.98
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3654.191,
-    "y": -1134.575,
-    "z": 245.88,
-    "pitch": 0.0,
-    "yaw": 163.125,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u7ecf\u7406\u5ba4_\u54c8\u5fb7\u68ee\u8863\u670d_16-84false_BLoot0",
+    "pos": [
+      3654.191,
+      -1134.575,
+      268.98
+    ],
+    "ang": [
+      0.0,
+      73.125,
+      0.0
+    ]
   },
   {
     "id": "lab_coat",
-    "x": 3342.182,
-    "y": -1190.139,
-    "z": 49.389,
-    "pitch": 0.0,
-    "yaw": 75.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_HDSresearcher_C",
+    "name": "BP_InteractorContainer_Cloth_HDSresearcher_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c\u529e\u516c\u533a_\u54c8\u5fb7\u68ee\u8863\u670d_28-68false_BLoot0",
+    "pos": [
+      3342.182,
+      -1190.139,
+      72.489
+    ],
+    "ang": [
+      0.0,
+      345.0,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 3150.0,
-    "y": -501.39,
-    "z": 208.08,
-    "pitch": 0.0,
-    "yaw": 340.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e8c\u697c\u529e\u516c\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_75-60false_BLoot0",
+    "pos": [
+      3150.0,
+      -501.39,
+      208.08
+    ],
+    "ang": [
+      0.0,
+      250.312,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": 3825.432,
-    "y": -626.22,
-    "z": 12.548,
-    "pitch": 0.0,
-    "yaw": 250.312,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u5927\u575d_\u5927\u53d8\u7535\u7ad9_\u53d8\u7535\u7ad9\u4e00\u697c\u529e\u516c\u533a_\u4e2a\u4eba\u50a8\u7269\u67dc_62-26false_BLoot0",
+    "pos": [
+      3825.432,
+      -626.22,
+      12.548
+    ],
+    "ang": [
+      0.0,
+      160.312,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": 2099.203,
-    "y": 441.99,
-    "z": -4.299,
-    "pitch": 0.0,
-    "yaw": 340.032,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u91ce\u5916_\u5927\u7535\u5382_\u6c34\u6ce5\u8f66_83-22false_BLoot0",
+    "pos": [
+      2099.203,
+      441.99,
+      -4.299
+    ],
+    "ang": [
+      0.0,
+      250.043,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": 889.12,
-    "y": 4566.381,
-    "z": -153.643,
-    "pitch": 0.0,
-    "yaw": 280.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u91ce\u5916_\u6865_\u91ce\u5916\u6218\u5907\u7bb1_47-69true_BLoot0",
+    "pos": [
+      889.12,
+      4566.381,
+      -153.643
+    ],
+    "ang": [
+      0.0,
+      190.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 859.378,
-    "y": -2341.188,
-    "z": -7.707,
-    "pitch": 0.0,
-    "yaw": 247.5,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5c0f\u7535\u7ad9\u8bbe\u5907\u623f_\u5927\u5de5\u5177\u76d2_38-49false_BLoot0",
+    "pos": [
+      859.378,
+      -2341.188,
+      -7.707
+    ],
+    "ang": [
+      0.0,
+      157.5,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 650.16,
-    "y": -3477.6,
-    "z": 35.769,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5ba4\u5916_\u5927\u5de5\u5177\u76d2_80-34false_BLoot0",
+    "pos": [
+      650.16,
+      -3477.6,
+      35.769
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "office_box",
-    "x": 1393.877,
-    "y": -3399.862,
-    "z": 29.839,
-    "pitch": 0.0,
-    "yaw": 351.562,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_OfficeBox_C",
+    "name": "BP_InteractorContainer_OfficeBox_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5c0f\u7535\u7ad9\u4e00\u697c_\u529e\u516c\u5ba4\u6536\u7eb3\u76d2_87-55false_BLoot0",
+    "pos": [
+      1393.877,
+      -3399.862,
+      29.839
+    ],
+    "ang": [
+      0.0,
+      261.562,
+      0.0
+    ]
   },
   {
     "id": "dumpster",
-    "x": -121.658,
-    "y": -2489.962,
-    "z": -13.195,
-    "pitch": 0.0,
-    "yaw": 244.688,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Dupmster_C",
+    "name": "BP_InteractorContainer_Dupmster_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5ba4\u5916_\u5783\u573e\u7bb1_66-8false_BLoot0",
+    "pos": [
+      -121.658,
+      -2489.962,
+      -13.005
+    ],
+    "ang": [
+      0.0,
+      154.688,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": 1376.01,
-    "y": -3346.358,
-    "z": -6.073,
-    "pitch": 0.0,
-    "yaw": 45.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5c0f\u7535\u7ad9\u4e00\u697c_\u7535\u8111_82-70false_BLoot0",
+    "pos": [
+      1376.01,
+      -3346.358,
+      -6.073
+    ],
+    "ang": [
+      0.0,
+      315.0,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": 723.672,
-    "y": -2532.168,
-    "z": -9.498,
-    "pitch": 0.0,
-    "yaw": 335.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u5c0f\u53d8\u7535\u7ad9_\u5c0f\u7535\u7ad9\u8bbe\u5907\u623f_\u822a\u7a7a\u50a8\u7269\u7bb1_1-96false_BLoot0",
+    "pos": [
+      723.672,
+      -2532.168,
+      -9.498
+    ],
+    "ang": [
+      0.0,
+      245.313,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": 1240.369,
-    "y": -3378.888,
-    "z": -6.12,
-    "pitch": 0.0,
-    "yaw": 245.625,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u5408\u540c_\u5c0f\u7535\u7ad9\u4e00\u697c_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_44-61false_BLoot0",
+    "pos": [
+      1240.369,
+      -3378.888,
+      -5.27
+    ],
+    "ang": [
+      0.0,
+      155.625,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -846.278,
-    "y": -1998.86,
-    "z": -198.041,
-    "pitch": 0.0,
-    "yaw": 255.937,
-    "roll": 11.25
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u4e1c\u533a\u519b\u8425_\u9e1f\u7a9d_64-44false_BLoot0",
+    "pos": [
+      -846.278,
+      -1998.86,
+      -196.821
+    ],
+    "ang": [
+      11.25,
+      165.937,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -1631.16,
-    "y": -2401.92,
-    "z": -205.086,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u4e1c\u533a\u519b\u8425_\u9e1f\u7a9d_46-32false_BLoot0",
+    "pos": [
+      -1631.16,
+      -2401.92,
+      -203.866
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": 4969.332,
-    "y": -4870.224,
-    "z": 356.361,
-    "pitch": 0.0,
-    "yaw": 174.375,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u4e1c\u533a\u519b\u8425_\u5927\u5de5\u5177\u76d2_80-47false_BLoot0",
+    "pos": [
+      4969.332,
+      -4870.224,
+      356.361
+    ],
+    "ang": [
+      0.0,
+      84.375,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": 4866.862,
-    "y": -5572.62,
-    "z": 331.853,
-    "pitch": 0.0,
-    "yaw": 47.812,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u91ce\u5916_\u4e1c\u533a\u519b\u8425_\u5f39\u836f\u7bb1_51-52false_BLoot0",
+    "pos": [
+      4866.862,
+      -5572.62,
+      331.853
+    ],
+    "ang": [
+      0.0,
+      317.812,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": 5790.96,
-    "y": -4304.52,
-    "z": 341.001,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u91ce\u5916_\u4e1c\u533a\u519b\u8425_\u533b\u7597\u5305_8-4false_BLoot0",
+    "pos": [
+      5790.96,
+      -4304.52,
+      341.001
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -5971.939,
-    "y": 11188.058,
-    "z": 237.97,
-    "pitch": 0.0,
-    "yaw": 6.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u519b\u8425_\u5c71\u8fb9\u96a7\u9053_\u5f39\u836f\u7bb1_41-7false_BLoot0",
+    "pos": [
+      -5971.939,
+      11188.058,
+      237.97
+    ],
+    "ang": [
+      0.0,
+      276.25,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -6878.318,
-    "y": 9119.34,
-    "z": 384.939,
-    "pitch": 0.0,
-    "yaw": 96.875,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u519b\u8425_\u5e10\u7bf7\u533a_\u5f39\u836f\u7bb1_89-33false_BLoot0",
+    "pos": [
+      -6878.318,
+      9119.34,
+      384.939
+    ],
+    "ang": [
+      0.0,
+      6.875,
+      0.0
+    ]
   },
   {
     "id": "med_supply_pile",
-    "x": -3869.258,
-    "y": 8947.728,
-    "z": 139.504,
-    "pitch": 0.0,
-    "yaw": 70.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedSupplyPile_C",
+    "name": "BP_InteractorContainer_MedSupplyPile_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u95e8\u536b\u5c0f\u5c4b_\u533b\u7597\u7269\u8d44\u5806_24-83false_BLoot0",
+    "pos": [
+      -3869.258,
+      8947.728,
+      139.504
+    ],
+    "ang": [
+      0.0,
+      340.313,
+      0.0
+    ]
   },
   {
     "id": "dumpster",
-    "x": -4537.8,
-    "y": 9057.6,
-    "z": 90.307,
-    "pitch": 0.0,
-    "yaw": 250.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Dupmster_C",
+    "name": "BP_InteractorContainer_Dupmster_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u95e8\u536b\u5c0f\u5c4b_\u5783\u573e\u7bb1_39-16false_BLoot0",
+    "pos": [
+      -4537.8,
+      9057.6,
+      90.497
+    ],
+    "ang": [
+      0.0,
+      160.312,
+      0.0
+    ]
   },
   {
     "id": "hanging_coat",
-    "x": -4680.292,
-    "y": 8503.246,
-    "z": 116.667,
-    "pitch": 0.0,
-    "yaw": 70.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u5927\u575d_\u884c\u653f\u697c\u5916\u56f4_\u95e8\u536b\u5c0f\u5c4b_\u8863\u670d_99-61false_BLoot0",
+    "pos": [
+      -4680.292,
+      8503.246,
+      116.667
+    ],
+    "ang": [
+      0.0,
+      340.0,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -11500.618,
-    "y": 10525.41,
-    "z": 529.532,
-    "pitch": 0.0,
-    "yaw": 129.375,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e09_\u5927\u5de5\u5177\u76d2_5-23false_BLoot0",
+    "pos": [
+      -11500.618,
+      10525.41,
+      529.532
+    ],
+    "ang": [
+      0.0,
+      39.375,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -10049.209,
-    "y": 11665.512,
-    "z": 585.734,
-    "pitch": 0.0,
-    "yaw": 199.687,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u91ce\u5916_\u7ba1\u9053\u533a\u4e09_\u5927\u86c7\u76ae\u53e3\u888b_8-40false_BLoot0",
+    "pos": [
+      -10049.209,
+      11665.512,
+      585.994
+    ],
+    "ang": [
+      0.0,
+      109.687,
+      0.0
+    ]
   },
   {
     "id": "ammo_crate",
-    "x": -8453.628,
-    "y": 9022.14,
-    "z": 417.926,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox2_C",
+    "name": "BP_InteractorContainer_Militarybox2_C_\u5927\u575d_\u519b\u8425_\u5e10\u7bf7\u533a_\u5f39\u836f\u7bb1_51-6false_BLoot0",
+    "pos": [
+      -8453.628,
+      9022.14,
+      417.926
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": -7317.648,
-    "y": 9701.028,
-    "z": 391.659,
-    "pitch": 0.0,
-    "yaw": 180.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u519b\u8425_\u5e10\u7bf7\u533a_\u533b\u7597\u5305_67-94false_BLoot0",
+    "pos": [
+      -7317.648,
+      9701.028,
+      391.659
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": -7660.811,
-    "y": 7242.012,
-    "z": 5.706,
-    "pitch": 0.0,
-    "yaw": 337.94,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u91ce\u5916_\u519b\u8425_\u6c34\u6ce5\u8f66_72-11false_BLoot0",
+    "pos": [
+      -7660.811,
+      7242.012,
+      5.706
+    ],
+    "ang": [
+      0.0,
+      247.94,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -8124.12,
-    "y": 5673.24,
-    "z": -33.663,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_WellLid_C",
+    "name": "BP_Interact_WellLid_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5c97\u4ead_\u85cf\u533f\u7269_43-75false_BLoot0",
+    "pos": [
+      -8124.12,
+      5673.24,
+      -33.663
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "operational_bag",
-    "x": -6612.962,
-    "y": 5224.478,
-    "z": 2.28,
-    "pitch": 0.0,
-    "yaw": 75.938,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_operationalbag_C",
+    "name": "BP_InteractorContainer_operationalbag_C_\u5927\u575d_\u5408\u540c_\u6c34\u6ce5\u5382\u7ba1\u7406\u5ba4_\u767b\u5c71\u5305_63-51false_BLoot0",
+    "pos": [
+      -6612.962,
+      5224.478,
+      2.37
+    ],
+    "ang": [
+      0.0,
+      345.938,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": -6499.35,
-    "y": 5274.99,
-    "z": -19.844,
-    "pitch": 0.0,
-    "yaw": 247.5,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u5927\u575d_\u5408\u540c_\u6c34\u6ce5\u5382\u7ba1\u7406\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_94-65false_BLoot0",
+    "pos": [
+      -6499.35,
+      5274.99,
+      -19.844
+    ],
+    "ang": [
+      0.0,
+      157.5,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": -6540.883,
-    "y": 5127.862,
-    "z": -19.844,
-    "pitch": 0.0,
-    "yaw": 70.707,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_filecabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_filecabinet_C_\u5927\u575d_\u5408\u540c_\u6c34\u6ce5\u5382\u7ba1\u7406\u5ba4_\u4e2a\u4eba\u50a8\u7269\u67dc_83-24false_BLoot0",
+    "pos": [
+      -6540.883,
+      5127.862,
+      -19.844
+    ],
+    "ang": [
+      0.0,
+      340.707,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -5694.703,
-    "y": 914.76,
-    "z": -401.927,
-    "pitch": 0.0,
-    "yaw": 218.475,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge2",
+    "pos": [
+      -5694.703,
+      914.76,
+      -401.707
+    ],
+    "ang": [
+      0.0,
+      140.445,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -6131.61,
-    "y": -999.72,
-    "z": -371.591,
-    "pitch": 0.0,
-    "yaw": 336.875,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_C_\u5927\u575d_\u6cb3\u9053_\u7ba1\u9053\u5165\u53e3_\u5927\u5de5\u5177\u76d2_96-22false_BLoot0",
+    "pos": [
+      -6131.61,
+      -999.72,
+      -371.591
+    ],
+    "ang": [
+      0.0,
+      246.875,
+      0.0
+    ]
   },
   {
     "id": "plastic_crate",
-    "x": -6417.81,
-    "y": -2975.4,
-    "z": -514.948,
-    "pitch": 0.0,
-    "yaw": 202.711,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_PlasticCrate_C",
+    "name": "BP_InteractorContainer_PlasticCrate_2",
+    "pos": [
+      -6417.81,
+      -2975.4,
+      -514.948
+    ],
+    "ang": [
+      0.0,
+      112.289,
+      0.0
+    ]
   },
   {
     "id": "metal_crate",
-    "x": -4240.425,
-    "y": -139.532,
-    "z": -258.77,
-    "pitch": 0.0,
-    "yaw": 205.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox8_C",
+    "name": "BP_InteractorContainer_Militarybox8_C_\u5927\u575d_\u6cb3\u9053_\u6cb3\u6ee9_\u91ce\u5916\u6218\u5907\u7bb1_23-60false_BLoot0",
+    "pos": [
+      -4240.425,
+      -139.532,
+      -258.77
+    ],
+    "ang": [
+      0.0,
+      115.0,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -5457.162,
-    "y": 369.958,
-    "z": -277.246,
-    "pitch": 0.0,
-    "yaw": 292.887,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u6cb3\u9053_\u6cb3\u6ee9_\u91ce\u5916\u6218\u5907\u7bb1_82-4false_BLoot0",
+    "pos": [
+      -5457.162,
+      369.958,
+      -277.246
+    ],
+    "ang": [
+      0.0,
+      202.887,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -4439.457,
-    "y": -3554.434,
-    "z": -431.481,
-    "pitch": 0.0,
-    "yaw": 51.012,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u6cb3\u9053_\u6cb3\u6ee9_\u91ce\u5916\u6218\u5907\u7bb1_66-10false_BLoot0",
+    "pos": [
+      -4439.457,
+      -3554.434,
+      -431.481
+    ],
+    "ang": [
+      0.0,
+      321.012,
+      0.0
+    ]
   },
   {
     "id": "wilderness_crate",
-    "x": -3389.734,
-    "y": -1775.718,
-    "z": -248.569,
-    "pitch": 8.43,
-    "yaw": 178.173,
-    "roll": 359.64
+    "bp": "BP_InteractorContainer_Militarybox7_C",
+    "name": "BP_InteractorContainer_Militarybox7_C_\u5927\u575d_\u6cb3\u9053_\u6cb3\u6ee9_\u91ce\u5916\u6218\u5907\u7bb1_60-8false_BLoot0",
+    "pos": [
+      -3389.734,
+      -1775.718,
+      -248.569
+    ],
+    "ang": [
+      359.644,
+      88.226,
+      351.57
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -5882.522,
-    "y": -355.968,
-    "z": -524.191,
-    "pitch": 358.059,
-    "yaw": 11.084,
-    "roll": 9.812
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag2",
+    "pos": [
+      -5882.522,
+      -355.968,
+      -523.931
+    ],
+    "ang": [
+      9.806,
+      281.419,
+      1.97
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -3078.36,
-    "y": -459.0,
-    "z": -71.546,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u6cb3\u9053_\u6cb3\u6ee9_\u9e1f\u7a9d_44-72false_BLoot0",
+    "pos": [
+      -3078.36,
+      -459.0,
+      -70.326
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -8781.829,
-    "y": 4531.788,
-    "z": 168.411,
-    "pitch": 0.0,
-    "yaw": 325.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u6ce5\u5904\u7406\u623f_\u5de5\u5177\u67dc_60-58false_BLoot0",
+    "pos": [
+      -8781.829,
+      4531.788,
+      168.631
+    ],
+    "ang": [
+      0.0,
+      235.0,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -8574.941,
-    "y": 3844.332,
-    "z": -19.406,
-    "pitch": 0.0,
-    "yaw": 106.563,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u6ce5\u5904\u7406\u623f_\u5de5\u5177\u67dc_18-67false_BLoot0",
+    "pos": [
+      -8574.941,
+      3844.332,
+      -19.186
+    ],
+    "ang": [
+      0.0,
+      16.563,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -8229.283,
-    "y": 5164.178,
-    "z": -27.0,
-    "pitch": 0.0,
-    "yaw": 108.437,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5f69\u86cb\u7ba1\u9053_\u5de5\u5177\u67dc_14-34false_BLoot0",
+    "pos": [
+      -8229.283,
+      5164.178,
+      -26.78
+    ],
+    "ang": [
+      0.0,
+      18.437,
+      0.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -7306.783,
-    "y": 2041.38,
-    "z": 165.121,
-    "pitch": 0.0,
-    "yaw": 205.312,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5de5\u68da\u5c0f\u5c4b_\u5de5\u5177\u67dc_70-67false_BLoot0",
+    "pos": [
+      -7306.783,
+      2041.38,
+      165.341
+    ],
+    "ang": [
+      0.0,
+      115.312,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": -8976.229,
-    "y": 2077.29,
-    "z": 333.36,
-    "pitch": 0.0,
-    "yaw": 70.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u623f\u9876_\u5927\u6b66\u5668\u7bb1_6-77false_BLoot0",
+    "pos": [
+      -8976.229,
+      2077.29,
+      333.36
+    ],
+    "ang": [
+      0.0,
+      340.0,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": -8589.319,
-    "y": 3846.218,
-    "z": 275.787,
-    "pitch": 0.0,
-    "yaw": 69.058,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Militarybox6_C",
+    "name": "BP_InteractorContainer_Militarybox6_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5f69\u86cb\u7ba1\u9053_\u5927\u6b66\u5668\u7bb1_14-68false_BLoot0",
+    "pos": [
+      -8589.319,
+      3846.218,
+      275.787
+    ],
+    "ang": [
+      0.0,
+      339.058,
+      0.0
+    ]
   },
   {
     "id": "computer_case",
-    "x": -7931.232,
-    "y": 1057.608,
-    "z": -12.36,
-    "pitch": 0.0,
-    "yaw": 156.25,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ComputerCase_C",
+    "name": "BP_InteractorContainer_ComputerCase_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u4e0b\u7ba1\u7406\u5ba4_\u7535\u8111_96-93false_BLoot0",
+    "pos": [
+      -7931.232,
+      1057.608,
+      -12.36
+    ],
+    "ang": [
+      0.0,
+      66.25,
+      0.0
+    ]
   },
   {
     "id": "hanging_coat",
-    "x": -7778.882,
-    "y": 1069.345,
-    "z": 0.586,
-    "pitch": 0.0,
-    "yaw": 160.084,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_Cloth_Grab2_C",
+    "name": "BP_InteractorContainer_Cloth_Grab2_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u4e0b\u7ba1\u7406\u5ba4_\u8863\u670d_39-96false_BLoot0",
+    "pos": [
+      -7778.882,
+      1069.345,
+      0.586
+    ],
+    "ang": [
+      0.0,
+      70.084,
+      0.0
+    ]
   },
   {
     "id": "drawer_cabinet",
-    "x": -10860.638,
-    "y": 3727.332,
-    "z": -17.684,
-    "pitch": 0.0,
-    "yaw": 242.188,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_CabinetDrawer_C",
+    "name": "BP_InteractorContainer_CabinetDrawer_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u5c0f\u5c4b_\u62bd\u5c49\u67dc_83-35false_BLoot0",
+    "pos": [
+      -10860.638,
+      3727.332,
+      -17.684
+    ],
+    "ang": [
+      0.0,
+      152.188,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": -8756.402,
-    "y": 3156.84,
-    "z": 357.29,
-    "pitch": 0.0,
-    "yaw": 160.313,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u9ad8\u53f0\u533a\u57df_\u822a\u7a7a\u50a8\u7269\u7bb1_67-76false_BLoot0",
+    "pos": [
+      -8756.402,
+      3156.84,
+      357.29
+    ],
+    "ang": [
+      0.0,
+      70.313,
+      0.0
+    ]
   },
   {
     "id": "aviation_crate",
-    "x": -9125.809,
-    "y": 2458.8,
-    "z": -7.389,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_AirCargoContainer_C",
+    "name": "BP_InteractorContainer_AirCargoContainer_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u623f_\u822a\u7a7a\u50a8\u7269\u7bb1_65-83false_BLoot0",
+    "pos": [
+      -9125.809,
+      2458.8,
+      -7.389
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": -8833.489,
-    "y": 2901.564,
-    "z": 355.097,
-    "pitch": 0.0,
-    "yaw": 160.0,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "name": "BP_Interactor_SingleItemContainer_WeaponBox_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u9ad8\u53f0\u533a\u57df_\u9ed1\u8272\u6f6e\u6c50\u6b66\u5668\u7bb1_46-6false_BLoot0",
+    "pos": [
+      -8833.489,
+      2901.564,
+      355.097
+    ],
+    "ang": [
+      0.0,
+      70.0,
+      0.0
+    ]
   },
   {
     "id": "large_weapon_crate",
-    "x": -8912.628,
-    "y": 3284.46,
-    "z": 355.097,
-    "pitch": 0.0,
-    "yaw": 250.0,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_WeaponBox_C",
+    "name": "BP_Interactor_SingleItemContainer_WeaponBox_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u9ad8\u53f0\u533a\u57df_\u9ed1\u8272\u6f6e\u6c50\u6b66\u5668\u7bb1_24-12false_BLoot0",
+    "pos": [
+      -8912.628,
+      3284.46,
+      355.097
+    ],
+    "ang": [
+      0.0,
+      160.0,
+      0.0
+    ]
   },
   {
     "id": "personal_locker",
-    "x": -8017.524,
-    "y": 1118.07,
-    "z": -12.24,
-    "pitch": 0.0,
-    "yaw": 70.313,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_Cabinet_C",
+    "name": "BP_Interactor_SingleItemContainer_Cabinet_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5bbf\u820d\u533a\u4e00\u697c\u94a5\u5319\u623f_\u4f4e\u7ea7\u4e2a\u4eba\u50a8\u7269\u67dc_72-10false_BLoot0",
+    "pos": [
+      -8017.524,
+      1118.07,
+      -11.39
+    ],
+    "ang": [
+      0.0,
+      340.313,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": -7646.749,
-    "y": 4318.762,
-    "z": -27.461,
-    "pitch": 0.0,
-    "yaw": 15.0,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5f69\u86cb\u7ba1\u9053_\u6c34\u6ce5\u8f66_75-99false_BLoot0",
+    "pos": [
+      -7646.749,
+      4318.762,
+      -27.461
+    ],
+    "ang": [
+      0.0,
+      285.0,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": -8681.652,
-    "y": 3403.764,
-    "z": 18.68,
-    "pitch": 0.0,
-    "yaw": 245.014,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5783\u573e\u5806_\u6c34\u6ce5\u8f66_88-45false_BLoot0",
+    "pos": [
+      -8681.652,
+      3403.764,
+      18.68
+    ],
+    "ang": [
+      0.0,
+      155.014,
+      0.0
+    ]
   },
   {
     "id": "safe_code",
-    "x": -10202.098,
-    "y": 4722.39,
-    "z": -27.276,
-    "pitch": 0.0,
-    "yaw": 115.005,
-    "roll": 0.0
+    "bp": "BP_Interactor_SingleItemContainer_AgitatingLorry_C",
+    "name": "BP_Interactor_SingleItemContainer_AgitatingLorry_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u50a8\u6c34\u7f50_\u6c34\u6ce5\u8f66_66-11false_BLoot0",
+    "pos": [
+      -10202.098,
+      4722.39,
+      -27.276
+    ],
+    "ang": [
+      0.0,
+      25.005,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -11584.418,
-    "y": 2394.922,
-    "z": 130.408,
-    "pitch": 0.0,
-    "yaw": 207.188,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6805\u680f_\u5927\u86c7\u76ae\u53e3\u888b_82-65false_BLoot0",
+    "pos": [
+      -11584.418,
+      2394.922,
+      130.668
+    ],
+    "ang": [
+      0.0,
+      117.188,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -7404.48,
-    "y": 2433.96,
-    "z": 210.483,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u5de5\u68da\u5c0f\u5c4b_\u5927\u86c7\u76ae\u53e3\u888b_43-76false_BLoot0",
+    "pos": [
+      -7404.48,
+      2433.96,
+      210.743
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -8887.006,
-    "y": 2098.08,
-    "z": 151.574,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 350.084
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u6c34\u6ce5\u5382_\u6c34\u623f\u9876_\u9e1f\u7a9d_31-82false_BLoot0",
+    "pos": [
+      -8887.006,
+      2098.08,
+      152.794
+    ],
+    "ang": [
+      350.084,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -7790.4,
-    "y": -1213.2,
-    "z": -224.29,
-    "pitch": 0.0,
-    "yaw": 180.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6cb3\u9053_\u7ba1\u9053\u5165\u53e3_\u5927\u86c7\u76ae\u53e3\u888b_36-63false_BLoot0",
+    "pos": [
+      -7790.4,
+      -1213.2,
+      -224.03
+    ],
+    "ang": [
+      0.0,
+      90.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -7679.124,
-    "y": -1854.828,
-    "z": -185.267,
-    "pitch": 0.0,
-    "yaw": 260.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6cb3\u9053_\u5b58\u50a8\u6c34\u7ba1\u5de5\u5730_\u5927\u86c7\u76ae\u53e3\u888b_66-84false_BLoot0",
+    "pos": [
+      -7679.124,
+      -1854.828,
+      -185.007
+    ],
+    "ang": [
+      0.0,
+      170.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -8924.4,
-    "y": -1688.04,
-    "z": -111.201,
-    "pitch": 0.0,
-    "yaw": 105.0,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6cb3\u9053_\u5b58\u50a8\u6c34\u7ba1\u5de5\u5730_\u5927\u86c7\u76ae\u53e3\u888b_21-31false_BLoot0",
+    "pos": [
+      -8924.4,
+      -1688.04,
+      -110.941
+    ],
+    "ang": [
+      0.0,
+      15.0,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -8871.739,
-    "y": -673.668,
-    "z": -102.566,
-    "pitch": 0.0,
-    "yaw": 164.999,
-    "roll": 355.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_C_\u5927\u575d_\u6cb3\u9053_\u5806\u7ba1\u9053_\u5927\u86c7\u76ae\u53e3\u888b_35-12false_BLoot0",
+    "pos": [
+      -8871.739,
+      -673.668,
+      -102.306
+    ],
+    "ang": [
+      355.0,
+      74.999,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -11027.34,
-    "y": 552.218,
-    "z": -56.916,
-    "pitch": 0.0,
-    "yaw": 286.875,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5728\u5efa\u5de5\u5730_\u9e1f\u7a9d_36-53false_BLoot0",
+    "pos": [
+      -11027.34,
+      552.218,
+      -55.696
+    ],
+    "ang": [
+      0.0,
+      196.875,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -7650.876,
-    "y": -1291.554,
-    "z": -316.445,
-    "pitch": 4.329,
-    "yaw": 267.495,
-    "roll": 329.905
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u6cb3\u9053_\u7ba1\u9053\u5165\u53e3_\u9e1f\u7a9d_75-41false_BLoot0",
+    "pos": [
+      -7650.876,
+      -1291.554,
+      -315.225
+    ],
+    "ang": [
+      330.0,
+      180.0,
+      355.0
+    ]
   },
   {
     "id": "tool_cabinet_b",
-    "x": -4532.04,
-    "y": -4376.16,
-    "z": -700.177,
-    "pitch": 0.0,
-    "yaw": 235.769,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_ToolCabinetLarge_C",
+    "name": "BP_InteractorContainer_ToolCabinetLarge_2",
+    "pos": [
+      -4532.04,
+      -4376.16,
+      -699.957
+    ],
+    "ang": [
+      0.0,
+      140.359,
+      0.0
+    ]
   },
   {
     "id": "travel_bag",
-    "x": -5953.32,
-    "y": -3821.76,
-    "z": -708.278,
-    "pitch": 0.0,
-    "yaw": 281.25,
-    "roll": 0.0
+    "bp": "BP_Interact_ShoppingBag_C",
+    "name": "BP_Interact_ShoppingBag_2",
+    "pos": [
+      -5953.32,
+      -3821.76,
+      -708.018
+    ],
+    "ang": [
+      0.0,
+      191.25,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -5299.2,
-    "y": -4377.96,
-    "z": -445.699,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_2",
+    "pos": [
+      -5299.2,
+      -4377.96,
+      -444.479
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -3052.303,
-    "y": -3991.342,
-    "z": -497.31,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest2",
+    "pos": [
+      -3052.303,
+      -3991.342,
+      -496.09
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   },
   {
     "id": "medical_kit",
-    "x": -13157.28,
-    "y": 871.2,
-    "z": 47.88,
-    "pitch": 0.0,
-    "yaw": 300.938,
-    "roll": 0.0
+    "bp": "BP_InteractorContainer_MedicalKit_C",
+    "name": "BP_InteractorContainer_MedicalKit_C_\u5927\u575d_\u91ce\u5916_\u5728\u5efa\u5de5\u5730_\u533b\u7597\u5305_45-42false_BLoot0",
+    "pos": [
+      -13157.28,
+      871.2,
+      47.88
+    ],
+    "ang": [
+      0.0,
+      210.938,
+      0.0
+    ]
   },
   {
     "id": "bird_nest",
-    "x": -11927.52,
-    "y": -420.48,
-    "z": 92.758,
-    "pitch": 0.0,
-    "yaw": 270.0,
-    "roll": 0.0
+    "bp": "BP_Interact_Nest_C",
+    "name": "BP_Interact_Nest_C_\u5927\u575d_\u91ce\u5916_\u5728\u5efa\u5de5\u5730_\u9e1f\u7a9d_86-83false_BLoot0",
+    "pos": [
+      -11927.52,
+      -420.48,
+      93.978
+    ],
+    "ang": [
+      0.0,
+      180.0,
+      0.0
+    ]
   }
 ]

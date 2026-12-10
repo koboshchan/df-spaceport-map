@@ -22,13 +22,13 @@
     ],
     "m_mesh": [
       [
+        -1,
         0,
-        1,
         0
       ],
       [
-        1,
         0,
+        1,
         0
       ],
       [
@@ -37,12 +37,12 @@
         1
       ]
     ],
-    "s_world_times_m_mesh": "Rz(-90 deg) = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]",
+    "s_world_times_m_mesh": "Rz(180 deg) = [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]",
     "world_pos_formula": "world_pos_ue = actor_pos_ue + R_ue(actor_rot) @ rloc_ue; cs2_pos = (world_pos_ue[0]*0.36, -world_pos_ue[1]*0.36, world_pos_ue[2]*0.36)",
-    "world_rot_formula": "R_cs2 = S_world @ R_ue(actor_rot) @ R_ue(comp_rrot) @ M_mesh  ==  QAngle(-P_a, -Y_a, +R_a) @ QAngle(-P_c, -Y_c, +R_c) @ Rz(-90 deg)",
-    "upright_yaw_shortcut": "When pitch==0 and roll==0: cs2_yaw = (-Y_a - Y_c - 90.0) % 360.0",
-    "spaceport_static_to_anim_yaw": "anim_yaw = (stat_yaw - 90.0) % 360.0",
-    "upright_clamp_algorithm": "Compose R_cs2 in 3D, extract intrinsic ZYX QAngle (pitch, yaw, roll). If clamp_upright or max(|pitch|,|roll|) > max_tilt_deg, set pitch=0, roll=0 and compute yaw = degrees(atan2(R_cs2[1,0], R_cs2[0,0])) % 360 (or (-Y_a - Y_c - 90.0) % 360 if |R_cs2[2,0]| > 0.98)."
+    "world_rot_formula": "R_cs2 = S_world @ R_ue(actor_rot) @ R_ue(comp_rrot) @ M_mesh  ==  QAngle(-P_a, -Y_a, +R_a) @ QAngle(-P_c, -Y_c, +R_c) @ Rz(180 deg)",
+    "upright_yaw_shortcut": "When pitch==0 and roll==0: cs2_yaw = (-Y_a - Y_c + 180.0) % 360.0",
+    "spaceport_static_to_anim_yaw": "anim_yaw = (stat_yaw - 180.0) % 360.0",
+    "upright_clamp_algorithm": "Compose R_cs2 in 3D, extract intrinsic ZYX QAngle (pitch, yaw, roll). If clamp_upright or max(|pitch|,|roll|) > max_tilt_deg, set pitch=0, roll=0 and compute yaw = degrees(atan2(R_cs2[1,0], R_cs2[0,0])) % 360 (or (-Y_a - Y_c + 180.0) % 360 if |R_cs2[2,0]| > 0.98)."
   },
   "bp_component_overrides": {
     "BP_Interact_Nest_C": {
@@ -536,7 +536,7 @@
     "tool_cabinet": {
       "clamp_upright": true,
       "max_tilt_deg": 0.0,
-      "front_axis_cs2": "+X",
+      "front_axis_cs2": "+Y",
       "bounds_min": [
         -20.11,
         -20.41,
@@ -633,7 +633,7 @@
         101.41
       ],
       "z_offset": 0.0,
-      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a for drawer_cabinet, -Y_a-180 for server_rack) and clamp upright (pitch=0, roll=0)."
+      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a+270 for drawer_cabinet, -Y_a+90 for server_rack) and clamp upright (pitch=0, roll=0)."
     },
     "briefcase": {
       "clamp_upright": true,
@@ -740,7 +740,7 @@
     "drawer_cabinet": {
       "clamp_upright": true,
       "max_tilt_deg": 0.0,
-      "front_axis_cs2": "+X",
+      "front_axis_cs2": "+Y",
       "bounds_min": [
         -11.07,
         -14.04,
@@ -752,7 +752,7 @@
         43.05
       ],
       "z_offset": 0.0,
-      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a for drawer_cabinet, -Y_a-180 for server_rack) and clamp upright (pitch=0, roll=0)."
+      "reason": "Standing furniture with BP rrot yaw (-90/+90): MUST use 3D matrix composition (net yaw -Y_a+270 for drawer_cabinet, -Y_a+90 for server_rack) and clamp upright (pitch=0, roll=0)."
     },
     "computer_case": {
       "clamp_upright": false,
@@ -893,7 +893,7 @@
     "medical_kit": {
       "clamp_upright": true,
       "max_tilt_deg": 0.0,
-      "front_axis_cs2": "+X",
+      "front_axis_cs2": "-Y",
       "bounds_min": [
         -9.21,
         -13.15,

@@ -89,6 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vmap", type=Path, default=None)
     ap.add_argument("--map-name", default=None)
+    ap.add_argument("--containers-json", type=Path, default=SP_CNT_PATH)
     args, _ = ap.parse_known_args()
     vmap_path = VMAP_PATH
     if args.vmap is not None:
@@ -174,7 +175,8 @@ def main():
         counts["extract_poly"] += 1
 
     # 5. Containers (spaceport_containers.json)
-    cnts = json.loads(SP_CNT_PATH.read_text(encoding="utf-8"))
+    cnts_path = Path(args.containers_json)
+    cnts = json.loads(cnts_path.read_text(encoding="utf-8"))
     for i, c in enumerate(cnts):
         cid = c["id"]
         add_target(

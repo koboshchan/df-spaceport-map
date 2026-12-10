@@ -850,23 +850,19 @@ def build_terrain_models():
     terrain_vmdls = []
     terrain_manifest = []
     step = 2
-    MAX_COORD = 15950.0
+    TER_X_MIN, TER_X_MAX = -8600.0, 12000.0
+    TER_Y_MIN, TER_Y_MAX = -11200.0, 9800.0
 
     for (cx, cy), tlist in sorted(chunks.items()):
         cname = f"terrain_c{cx}_{cy}"
         obj_p = TER_DIR / f"{cname}.obj"
         vmdl_p = TER_DIR / f"{cname}.vmdl"
 
-        mean_ue_x = float(np.mean([t["boundsOrigin"][0] for t in tlist]))
-        mean_ue_y = float(np.mean([t["boundsOrigin"][1] for t in tlist]))
-        mean_ue_z = -9000.0
-        chunk_cs2 = [round(SCALE * mean_ue_x + OX, 3), round(-SCALE * mean_ue_y + OY, 3), round(SCALE * mean_ue_z + OZ, 3)]
+        # Pass 1: identify triangles strictly inside playable terrain envelope & only referenced vertices
+        vert_coords = {}  # (t_idx, i, j) -> (cs_x, cs_y, cs_z, u, v)
+        kept_tris = []    # list of ((t_idx, i0, j0), (t_idx, i1, j1), (t_idx, i2, j2))
 
-        v_lines, vt_lines, f_lines = [], [], ["usemtl terrain_mat\n"]
-        v_base = 0
-        tri_cnt = 0
-
-        for t in tlist:
+        for t_idx, t in enumerate(tlist):
             bx, by, _ = t["boundsOrigin"]
             R, C = t["rows"], t["cols"]
             hs = float(t["geomScale"][0])
@@ -879,22 +875,31 @@ def build_terrain_models():
             if cs[-1] != C - 1: cs.append(C - 1)
             nr, nc = len(rs), len(cs)
 
-            in_bounds = np.zeros((nr, nc), dtype=bool)
+            cs_xs = np.empty(nr, dtype=np.float64)
+            us = np.empty(nr, dtype=np.float64)
             for i, ri in enumerate(rs):
                 ue_x = (bx + 6300.0) - ri * 100.0
-                cs_x = SCALE * ue_x + OX
-                for j, ci in enumerate(cs):
-                    ue_y = (by - 6300.0) + ci * 100.0
-                    cs_y = -SCALE * ue_y + OY
-                    ue_z = H[ri, ci]
-                    in_bounds[i, j] = (abs(cs_x) <= MAX_COORD and abs(cs_y) <= MAX_COORD)
-                    dx = max(-MAX_COORD, min(MAX_COORD, cs_x)) - chunk_cs2[0]
-                    dy_cs = max(-MAX_COORD, min(MAX_COORD, cs_y)) - chunk_cs2[1]
-                    dz_cs = (SCALE * ue_z + OZ) - chunk_cs2[2]
-                    v_lines.append(f"v {dy_cs:.4f} {dz_cs:.4f} {dx:.4f}\n")
-                    u = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
-                    v = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
-                    vt_lines.append(f"vt {u:.5f} {v:.5f}\n")
+                cs_xs[i] = SCALE * ue_x + OX
+                us[i] = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
+
+            cs_ys = np.empty(nc, dtype=np.float64)
+            vs = np.empty(nc, dtype=np.float64)
+            for j, ci in enumerate(cs):
+                ue_y = (by - 6300.0) + ci * 100.0
+                cs_ys[j] = -SCALE * ue_y + OY
+                vs[j] = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
+
+            in_x = (cs_xs >= TER_X_MIN) & (cs_xs <= TER_X_MAX)
+            in_y = (cs_ys >= TER_Y_MIN) & (cs_ys <= TER_Y_MAX)
+            in_bounds = in_x[:, None] & in_y[None, :]
+
+            def ensure_v(i, j):
+                k = (t_idx, i, j)
+                if k not in vert_coords:
+                    ri, ci = rs[i], cs[j]
+                    cs_z = SCALE * H[ri, ci] + OZ
+                    vert_coords[k] = (float(cs_xs[i]), float(cs_ys[j]), float(cs_z), float(us[i]), float(vs[j]))
+                return k
 
             for i in range(nr - 1):
                 for j in range(nc - 1):
@@ -903,17 +908,40 @@ def build_terrain_models():
                     r0, c0 = rs[i], cs[j]
                     if (int(M[r0, c0]) & 127) == 127 or (int(M[r0, min(c0 + 1, C - 1)]) & 127) == 127:
                         continue
-                    v00 = v_base + i * nc + j + 1
-                    v10 = v_base + (i + 1) * nc + j + 1
-                    v01 = v_base + i * nc + (j + 1) + 1
-                    v11 = v_base + (i + 1) * nc + (j + 1) + 1
-                    f_lines.append(f"f {v00}/{v00} {v11}/{v11} {v01}/{v01}\n")
-                    f_lines.append(f"f {v00}/{v00} {v10}/{v10} {v11}/{v11}\n")
-                    tri_cnt += 2
-            v_base += nr * nc
+                    k00 = ensure_v(i, j)
+                    k10 = ensure_v(i + 1, j)
+                    k01 = ensure_v(i, j + 1)
+                    k11 = ensure_v(i + 1, j + 1)
+                    kept_tris.append((k00, k11, k01))
+                    kept_tris.append((k00, k10, k11))
 
-        if tri_cnt == 0:
+        tri_cnt = len(kept_tris)
+        if tri_cnt == 0 or not vert_coords:
             continue
+
+        # Recompute chunk_cs2 from centroid of kept terrain vertices (never mean(boundsOrigin)!)
+        ordered_keys = sorted(vert_coords.keys())
+        arr_xyz = np.array([[vert_coords[k][0], vert_coords[k][1], vert_coords[k][2]] for k in ordered_keys], dtype=np.float64)
+        chunk_cs2 = [
+            round(float(arr_xyz[:, 0].mean()), 3),
+            round(float(arr_xyz[:, 1].mean()), 3),
+            round(float(arr_xyz[:, 2].mean()), 3),
+        ]
+
+        v_lines, vt_lines, f_lines = [], [], ["usemtl terrain_mat\n"]
+        key_to_obj_idx = {}
+        for idx1, k in enumerate(ordered_keys, start=1):
+            cs_x, cs_y, cs_z, u, v = vert_coords[k]
+            dx = cs_x - chunk_cs2[0]
+            dy_cs = cs_y - chunk_cs2[1]
+            dz_cs = cs_z - chunk_cs2[2]
+            v_lines.append(f"v {dy_cs:.4f} {dz_cs:.4f} {dx:.4f}\n")
+            vt_lines.append(f"vt {u:.5f} {v:.5f}\n")
+            key_to_obj_idx[k] = idx1
+
+        for ka, kb, kc in kept_tris:
+            ia, ib, ic = key_to_obj_idx[ka], key_to_obj_idx[kb], key_to_obj_idx[kc]
+            f_lines.append(f"f {ia}/{ia} {ib}/{ib} {ic}/{ic}\n")
         obj_p.write_text("".join(v_lines) + "".join(vt_lines) + "".join(f_lines), encoding="ascii")
         vmdl_p.write_text(
             '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc32:version{c5dcef98-b629-46ab-88e3-a17c005c935e} -->\n'
@@ -941,17 +969,29 @@ def build_terrain_models():
         terrain_vmdls.append(str(vmdl_p))
         terrain_manifest.append({"name": cname, "model": f"models/df_tp_terrain/{cname}.vmdl", "origin": chunk_cs2, "tris": tri_cnt, "tiles": len(tlist)})
 
+    keep_names = {x["name"] for x in terrain_manifest}
+    for d in (TER_DIR, GAME / "models" / "df_tp_terrain"):
+        if d.is_dir():
+            for p in d.iterdir():
+                if p.is_file() and p.name.startswith("terrain_"):
+                    stem = p.name.split(".")[0]
+                    if stem not in keep_names:
+                        p.unlink(missing_ok=True)
+
     ocean_cells = set()
     STEP_UE = 1000.0
     OCEAN_Z_UE = -7850.0
     OCEAN_Z_CS2 = round(SCALE * OCEAN_Z_UE + OZ, 3)
+    OCEAN_X_MIN, OCEAN_X_MAX = -8400.0, 12450.0
+    OCEAN_Y_MIN, OCEAN_Y_MAX = -11000.0, 9600.0
+    HALF_CELL_CS2 = 0.5 * STEP_UE * SCALE  # 180.0
     for ln in open(EXTRACTED / "placements.jsonl", encoding="utf-8-sig"):
         d = json.loads(ln)
         if d["layer"] != "WaterMesh" or abs(d["pos"][2] - OCEAN_Z_UE) > 10.0:
             continue
         cx_cs2 = SCALE * d["pos"][0] + OX
         cy_cs2 = -SCALE * d["pos"][1] + OY
-        if abs(cx_cs2) > 15750.0 or abs(cy_cs2) > 15750.0:
+        if (cx_cs2 + HALF_CELL_CS2 < OCEAN_X_MIN) or (cx_cs2 - HALF_CELL_CS2 > OCEAN_X_MAX) or (cy_cs2 + HALF_CELL_CS2 < OCEAN_Y_MIN) or (cy_cs2 - HALF_CELL_CS2 > OCEAN_Y_MAX):
             continue
         gx = int(round(d["pos"][0] / STEP_UE))
         gy = int(round(d["pos"][1] / STEP_UE))
@@ -981,10 +1021,10 @@ def build_terrain_models():
         ue_x1 = (gx1 + 0.5) * STEP_UE
         ue_y0 = (gy0 - 0.5) * STEP_UE
         ue_y1 = (gy1 + 0.5) * STEP_UE
-        x0 = max(-15950.0, min(15950.0, SCALE * ue_x0 + OX))
-        x1 = max(-15950.0, min(15950.0, SCALE * ue_x1 + OX))
-        y0 = max(-15950.0, min(15950.0, -SCALE * ue_y1 + OY))
-        y1 = max(-15950.0, min(15950.0, -SCALE * ue_y0 + OY))
+        x0 = max(OCEAN_X_MIN, min(OCEAN_X_MAX, SCALE * ue_x0 + OX))
+        x1 = max(OCEAN_X_MIN, min(OCEAN_X_MAX, SCALE * ue_x1 + OX))
+        y0 = max(OCEAN_Y_MIN, min(OCEAN_Y_MAX, -SCALE * ue_y1 + OY))
+        y1 = max(OCEAN_Y_MIN, min(OCEAN_Y_MAX, -SCALE * ue_y0 + OY))
         if x1 <= x0 + 1.0 or y1 <= y0 + 1.0:
             continue
         pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -1056,6 +1096,8 @@ def build_terrain_models():
     terrain_vmdls.append(str(ocean_vmdl))
     terrain_manifest.append({"name": "tide_ocean_surface", "model": "models/df_tp_terrain/tide_ocean_surface.vmdl", "origin": [0.0, 0.0, OCEAN_Z_CS2], "tris": len(merged_rects) * 2, "tiles": len(ocean_cells), "solid": False})
     (EXTRACTED / "water_swim_rects.json").write_text(json.dumps(swim_rects, indent=2), encoding="utf-8")
+    (ROOT / "gameplay").mkdir(parents=True, exist_ok=True)
+    (ROOT / "gameplay" / "water_swim_rects.json").write_text(json.dumps(swim_rects, indent=2), encoding="utf-8")
     (EXTRACTED / "terrain_chunks_manifest.json").write_text(json.dumps(terrain_manifest, indent=2), encoding="utf-8")
     print(f"Built {len(terrain_vmdls)-1} Tide Prison terrain chunks + 1 seamless ocean surface ({len(ocean_cells)} cells -> {len(merged_rects)} ocean rects + {len(INTERIOR_WATER_BASINS)} interior water rects)", flush=True)
     return [str(ocean_vmat), str(ter_vmat)] + terrain_vmdls
@@ -1099,6 +1141,15 @@ def main():
 
     # 2b. Build all lightweight OverrideMaterials .vmdl variants
     ov_targets = build_override_vmdls(base_info_by_hash, mi, mat_hash_by_path, compiled_vmat_hashes)
+
+    no_compile = ("--no-compile" in sys.argv) or ("--skip-rc" in sys.argv)
+    if no_compile:
+        print(
+            f"DONE build_models_and_terrain (--no-compile) in {time.time()-t0:.1f}s! "
+            f"Generated {len(terrain_targets)-2} terrain/ocean .vmdls, {len(vmdl_targets)} prop .vmdls, {len(ov_targets)} override .vmdls (skipped resourcecompiler.exe).",
+            flush=True,
+        )
+        return
 
     # 3. Compile terrain material + terrain VMDLs + all changed/missing prop & override VMDLs via resourcecompiler.exe!
     env = os.environ.copy()

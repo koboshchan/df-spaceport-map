@@ -592,7 +592,7 @@ def build_emissive_materials():
     return [p.name + "_c" for p in vmat_paths]
 
 
-def build_vpost():
+def build_vpost(compile_assets: bool = True):
     print("=== STEP 3: Build & compile spaceport_postprocess.vpost ===", flush=True)
     vpost_src = C / "lighting" / "postprocessing" / "spaceport_postprocess.vpost"
     vpost_src.parent.mkdir(parents=True, exist_ok=True)
@@ -614,12 +614,12 @@ def build_vpost():
         '\t\t\t\tm_flShoulderStrength = 0.15\n'
         '\t\t\t\tm_flLinearStrength = 0.5\n'
         '\t\t\t\tm_flLinearAngle = 0.1\n'
-        '\t\t\t\tm_flToeStrength = 0.22\n'
+        '\t\t\t\tm_flToeStrength = 0.18\n'
         '\t\t\t\tm_flToeNum = 0.02\n'
         '\t\t\t\tm_flToeDenom = 0.3\n'
         '\t\t\t\tm_flWhitePoint = 3.8\n'
         '\t\t\t\tm_flLuminanceSource = 0.0\n'
-        '\t\t\t\tm_flExposureBiasShadows = 0.15\n'
+        '\t\t\t\tm_flExposureBiasShadows = 0.25\n'
         '\t\t\t\tm_flExposureBiasHighlights = 0.0\n'
         '\t\t\t\tm_flMinShadowLum = 0.0\n'
         '\t\t\t\tm_flMaxShadowLum = 0.5\n'
@@ -665,6 +665,9 @@ def build_vpost():
         '}\n',
         encoding="utf-8",
     )
+    if not compile_assets:
+        print(f"  Wrote {vpost_src} (--no-compile: skipping resourcecompiler.exe)", flush=True)
+        return
     rc = subprocess.run(
         [str(RC_EXE), "-i", str(vpost_src), "-game", str(G), "-nop4", "-fshallow", "-outroot", str(R / "game")],
         cwd=R, env=env, capture_output=True, text=True, timeout=180,
@@ -678,6 +681,11 @@ def build_vpost():
 
 
 if __name__ == "__main__":
+    no_compile = "--no-compile" in sys.argv
+    if no_compile:
+        build_vpost(compile_assets=False)
+        print("VPOST_SOURCE_WRITTEN_NO_COMPILE_OK", flush=True)
+        sys.exit(0)
     build_planter_ground_fix()
     glass_list = build_glass_materials()
     emissive_list = build_emissive_materials()
@@ -685,5 +693,5 @@ if __name__ == "__main__":
     manifest_p = R / "light_export" / "fixed_v24_vmats.json"
     manifest_p.write_text(json.dumps(fixed_all, indent=2), encoding="utf-8")
     print(f"  Wrote {manifest_p} ({len(fixed_all)} vmat_c entries)", flush=True)
-    build_vpost()
+    build_vpost(compile_assets=True)
     print("ALL_SPACEPORT_ASSETS_BUILT_OK", flush=True)

@@ -1,3 +1,4 @@
+import argparse
 import base64
 import hashlib
 import json
@@ -212,8 +213,106 @@ def write_simple_obj(path: Path, V: np.ndarray, F: np.ndarray, flip_winding: boo
     path.write_text("".join(lines), encoding="ascii")
 
 
+WORLD_CLIP_LIMIT = 15950.0
+CLIP_MESH_NAMES = {
+    "sm_m_building_industrial_dammain_02",
+    "sm_m_building_industrial_dammain_03",
+    "sm_m_building_industrial_dammain_04",
+    "sm_m_building_industrial_dammain_04_railings",
+    "sm_m_building_industrial_dammain_02_decal",
+    "sm_m_building_industrial_dammain_03_decal_01",
+    "sm_m_building_industrial_dammain_04_decal",
+    "sm_building_industrial_dammain_03_ground_05",
+    "sm_m_building_industrial_dammain_07_decal",
+    "sm_m_building_transport_entrance_01c",
+    "sm_m_building_transport_entrance_01c_decal",
+    "sm_m_building_transport_entrance_01e",
+    "sm_m_building_transport_entrance_01h",
+    "sm_m_building_transport_entrance_01j",
+    "sm_m_building_transport_tunnel_02",
+    "sm_m_building_transport_tunnel_02b",
+}
+
+
+def _cs2_qangle_mat(pitch_deg: float, yaw_deg: float, roll_deg: float) -> np.ndarray:
+    sp, cp = math.sin(math.radians(pitch_deg)), math.cos(math.radians(pitch_deg))
+    sy, cy = math.sin(math.radians(yaw_deg)), math.cos(math.radians(yaw_deg))
+    sr, cr = math.sin(math.radians(roll_deg)), math.cos(math.radians(roll_deg))
+    rz = np.array([[cy, -sy, 0.0], [sy, cy, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    ry = np.array([[cp, 0.0, sp], [0.0, 1.0, 0.0], [-sp, 0.0, cp]], dtype=np.float64)
+    rx = np.array([[1.0, 0.0, 0.0], [0.0, cr, -sr], [0.0, sr, cr]], dtype=np.float64)
+    return rz @ ry @ rx
+
+
+def _clip_poly_plane(poly, axis: int, bound: float, keep_ge: bool):
+    if not poly:
+        return []
+    out = []
+    n = len(poly)
+    for i in range(n):
+        v0 = poly[i]
+        v1 = poly[(i + 1) % n]
+        p0, uv0, n0 = v0
+        p1, uv1, n1 = v1
+        in0 = (p0[axis] >= bound) if keep_ge else (p0[axis] <= bound)
+        in1 = (p1[axis] >= bound) if keep_ge else (p1[axis] <= bound)
+        if in0 and in1:
+            out.append(v1)
+        elif in0 and not in1:
+            denom = p1[axis] - p0[axis]
+            t = 0.0 if abs(denom) < 1e-12 else (bound - p0[axis]) / denom
+            t = max(0.0, min(1.0, t))
+            pi = p0 + t * (p1 - p0)
+            pi[axis] = bound
+            uvi = None if uv0 is None else (uv0 + t * (uv1 - uv0))
+            ni = None if n0 is None else (n0 + t * (n1 - n0))
+            out.append((pi, uvi, ni))
+        elif (not in0) and in1:
+            denom = p1[axis] - p0[axis]
+            t = 0.0 if abs(denom) < 1e-12 else (bound - p0[axis]) / denom
+            t = max(0.0, min(1.0, t))
+            pi = p0 + t * (p1 - p0)
+            pi[axis] = bound
+            uvi = None if uv0 is None else (uv0 + t * (uv1 - uv0))
+            ni = None if n0 is None else (n0 + t * (n1 - n0))
+            out.append((pi, uvi, ni))
+            out.append(v1)
+    return out
+
+
+def clip_tri_world_xy(p0, uv0, n0, p1, uv1, n1, p2, uv2, n2, lim: float = WORLD_CLIP_LIMIT):
+    """Exact Sutherland-Hodgman clip of a world-space triangle against X,Y in [-lim, +lim]."""
+    if (
+        max(abs(p0[0]), abs(p1[0]), abs(p2[0]), abs(p0[1]), abs(p1[1]), abs(p2[1])) <= lim
+    ):
+        return [(p0, uv0, n0, p1, uv1, n1, p2, uv2, n2)]
+    if (
+        (p0[0] < -lim and p1[0] < -lim and p2[0] < -lim)
+        or (p0[0] > lim and p1[0] > lim and p2[0] > lim)
+        or (p0[1] < -lim and p1[1] < -lim and p2[1] < -lim)
+        or (p0[1] > lim and p1[1] > lim and p2[1] > lim)
+    ):
+        return []
+    poly = [(p0, uv0, n0), (p1, uv1, n1), (p2, uv2, n2)]
+    poly = _clip_poly_plane(poly, 0, -lim, True)
+    poly = _clip_poly_plane(poly, 0, lim, False)
+    poly = _clip_poly_plane(poly, 1, -lim, True)
+    poly = _clip_poly_plane(poly, 1, lim, False)
+    if len(poly) < 3:
+        return []
+    tris = []
+    a = poly[0]
+    for i in range(1, len(poly) - 1):
+        b = poly[i]
+        c = poly[i + 1]
+        if np.linalg.norm(np.cross(b[0] - a[0], c[0] - a[0])) < 1e-8:
+            continue
+        tris.append((a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]))
+    return tris
+
+
 def build_one_model(args):
-    h16, mat_hash_by_path, compiled_vmat_hashes = args
+    h16, mat_hash_by_path, compiled_vmat_hashes, clip_xform = args
     src_dir = ASSETS / "meshes" / h16
     meta_p = src_dir / "meta.json"
     glb_p = src_dir / f"{h16}.glb"
@@ -262,6 +361,7 @@ def build_one_model(args):
         remaps.append(("slot_0", slot_to_vmat.get(0, "materials/df_zd/mat_fallback.vmat")))
 
     # Write visual OBJ in ModelDoc OBJ coordinates: GLB (gx,gy,gz) -> (-36*gz, 36*gy, 36*gx) (det=+1!)
+    # If clip_xform is set, transform to CS2 world space, triangle-clip at X,Y in [-15950, +15950], and transform back.
     v_lines = []
     vt_lines = []
     vn_lines = []
@@ -270,6 +370,12 @@ def build_one_model(args):
     vt_off = 0
     vn_off = 0
     total_tris = 0
+
+    if clip_xform is not None:
+        clip_pos, clip_R, clip_scl = clip_xform
+        clip_v_idx = 0
+        clip_vt_idx = 0
+        clip_vn_idx = 0
 
     for mesh in j["meshes"]:
         for prim in mesh.get("primitives", []):
@@ -281,20 +387,11 @@ def build_one_model(args):
             ox = -36.0 * pos[:, 2]
             oy = 36.0 * pos[:, 1]
             oz = 36.0 * pos[:, 0]
-            for x, y, z in zip(ox, oy, oz):
-                v_lines.append(f"v {x:.5f} {y:.5f} {z:.5f}\n")
 
             has_uv = "TEXCOORD_0" in attrs
-            if has_uv:
-                uv = read_accessor(j, buf, attrs["TEXCOORD_0"]).astype(np.float64)
-                for u, v in uv:
-                    vt_lines.append(f"vt {u:.5f} {1.0 - v:.5f}\n")
-
+            uv = read_accessor(j, buf, attrs["TEXCOORD_0"]).astype(np.float64) if has_uv else None
             has_n = "NORMAL" in attrs
-            if has_n:
-                nrm = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64)
-                for nx, ny, nz in zip(-nrm[:, 2], nrm[:, 1], nrm[:, 0]):
-                    vn_lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}\n")
+            nrm = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64) if has_n else None
 
             mi = prim.get("material", 0)
             omat = gmat_to_objmat.get(mi, "slot_0")
@@ -305,6 +402,68 @@ def build_one_model(args):
                 idx = read_accessor(j, buf, prim["indices"]).astype(np.int64).reshape(-1, 3)
             else:
                 idx = np.arange(len(pos), dtype=np.int64).reshape(-1, 3)
+
+            if clip_xform is not None:
+                # CS2 local (cx, cy, cz) = (oz, ox, oy)
+                cs2_loc = np.stack([oz, ox, oy], axis=-1)
+                w_pos = (cs2_loc * clip_scl) @ clip_R.T + clip_pos
+                w_uv = np.stack([uv[:, 0], 1.0 - uv[:, 1]], axis=-1) if has_uv else None
+                if has_n:
+                    n_loc = np.stack([nrm[:, 0], -nrm[:, 2], nrm[:, 1]], axis=-1)
+                    w_nrm = n_loc @ clip_R.T
+                else:
+                    w_nrm = None
+
+                for a, b, c in idx:
+                    a, b, c = int(a), int(b), int(c)
+                    clipped = clip_tri_world_xy(
+                        w_pos[a], (w_uv[a] if w_uv is not None else None), (w_nrm[a] if w_nrm is not None else None),
+                        w_pos[b], (w_uv[b] if w_uv is not None else None), (w_nrm[b] if w_nrm is not None else None),
+                        w_pos[c], (w_uv[c] if w_uv is not None else None), (w_nrm[c] if w_nrm is not None else None),
+                    )
+                    for wp0, wuv0, wn0, wp1, wuv1, wn1, wp2, wuv2, wn2 in clipped:
+                        tri_v_i = []
+                        tri_vt_i = []
+                        tri_vn_i = []
+                        for wp, wuv, wn in ((wp0, wuv0, wn0), (wp1, wuv1, wn1), (wp2, wuv2, wn2)):
+                            lp = ((wp - clip_pos) @ clip_R) / clip_scl
+                            # CS2 local (cx, cy, cz) -> ModelDoc OBJ (cy, cz, cx)
+                            v_lines.append(f"v {lp[1]:.5f} {lp[2]:.5f} {lp[0]:.5f}\n")
+                            clip_v_idx += 1
+                            tri_v_i.append(clip_v_idx)
+                            if wuv is not None:
+                                vt_lines.append(f"vt {wuv[0]:.5f} {wuv[1]:.5f}\n")
+                                clip_vt_idx += 1
+                                tri_vt_i.append(clip_vt_idx)
+                            if wn is not None:
+                                ln = wn @ clip_R
+                                nlen = float(np.linalg.norm(ln))
+                                if nlen > 1e-8:
+                                    ln = ln / nlen
+                                vn_lines.append(f"vn {ln[1]:.5f} {ln[2]:.5f} {ln[0]:.5f}\n")
+                                clip_vn_idx += 1
+                                tri_vn_i.append(clip_vn_idx)
+                        if has_uv and has_n:
+                            f_lines.append(f"f {tri_v_i[0]}/{tri_vt_i[0]}/{tri_vn_i[0]} {tri_v_i[1]}/{tri_vt_i[1]}/{tri_vn_i[1]} {tri_v_i[2]}/{tri_vt_i[2]}/{tri_vn_i[2]}\n")
+                        elif has_uv:
+                            f_lines.append(f"f {tri_v_i[0]}/{tri_vt_i[0]} {tri_v_i[1]}/{tri_vt_i[1]} {tri_v_i[2]}/{tri_vt_i[2]}\n")
+                        elif has_n:
+                            f_lines.append(f"f {tri_v_i[0]}//{tri_vn_i[0]} {tri_v_i[1]}//{tri_vn_i[1]} {tri_v_i[2]}//{tri_vn_i[2]}\n")
+                        else:
+                            f_lines.append(f"f {tri_v_i[0]} {tri_v_i[1]} {tri_v_i[2]}\n")
+                        total_tris += 1
+                continue
+
+            for x, y, z in zip(ox, oy, oz):
+                v_lines.append(f"v {x:.5f} {y:.5f} {z:.5f}\n")
+
+            if has_uv:
+                for u, v in uv:
+                    vt_lines.append(f"vt {u:.5f} {1.0 - v:.5f}\n")
+
+            if has_n:
+                for nx, ny, nz in zip(-nrm[:, 2], nrm[:, 1], nrm[:, 0]):
+                    vn_lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}\n")
 
             for a, b, c in idx:
                 va, vb, vc = int(a) + 1 + v_off, int(b) + 1 + v_off, int(c) + 1 + v_off
@@ -400,19 +559,53 @@ def build_one_model(args):
                     pf.append([int(p[1]) - 1, int(p[2]) - 1, int(p[3]) - 1])
             if pv and pf:
                 p_obj = out_dir / f"phys_{h16}.obj"
-                write_simple_obj(p_obj, ue_to_obj_pts(np.asarray(pv, dtype=np.float64)), np.asarray(pf, dtype=np.int32), flip_winding=True)
-                phys_children.append(
-                    f'\t\t\t\t\t{{\n'
-                    f'\t\t\t\t\t\t_class = "PhysicsMeshFile"\n'
-                    f'\t\t\t\t\t\tname = "phys_{h16}"\n'
-                    f'\t\t\t\t\t\tparent_bone = ""\n'
-                    f'\t\t\t\t\t\tsurface_prop = "default"\n'
-                    f'\t\t\t\t\t\tcollision_tags = "solid"\n'
-                    f'\t\t\t\t\t\trecenter_on_parent_bone = false\n'
-                    f'\t\t\t\t\t\timport_scale = 1.0\n'
-                    f'\t\t\t\t\t\tfilename = "models/df_zd/{h16}/phys_{h16}.obj"\n'
-                    f'\t\t\t\t\t}},\n'
-                )
+                p_obj_pts = ue_to_obj_pts(np.asarray(pv, dtype=np.float64))
+                p_faces = np.asarray(pf, dtype=np.int32)
+                if clip_xform is not None:
+                    clip_pos, clip_R, clip_scl = clip_xform
+                    cs2_loc = np.stack([p_obj_pts[:, 2], p_obj_pts[:, 0], p_obj_pts[:, 1]], axis=-1)
+                    w_pos = (cs2_loc * clip_scl) @ clip_R.T + clip_pos
+                    cv_lines = []
+                    cf_lines = []
+                    cvi = 0
+                    for a, b, c in p_faces:
+                        # Preserve flip_winding=True by clipping (a, c, b)
+                        for wp0, _, _, wp1, _, _, wp2, _, _ in clip_tri_world_xy(
+                            w_pos[int(a)], None, None, w_pos[int(c)], None, None, w_pos[int(b)], None, None
+                        ):
+                            for wp in (wp0, wp1, wp2):
+                                lp = ((wp - clip_pos) @ clip_R) / clip_scl
+                                cv_lines.append(f"v {lp[1]:.5f} {lp[2]:.5f} {lp[0]:.5f}\n")
+                            cf_lines.append(f"f {cvi + 1} {cvi + 2} {cvi + 3}\n")
+                            cvi += 3
+                    if cvi > 0:
+                        p_obj.write_text("".join(cv_lines) + "".join(cf_lines), encoding="ascii")
+                        phys_children.append(
+                            f'\t\t\t\t\t{{\n'
+                            f'\t\t\t\t\t\t_class = "PhysicsMeshFile"\n'
+                            f'\t\t\t\t\t\tname = "phys_{h16}"\n'
+                            f'\t\t\t\t\t\tparent_bone = ""\n'
+                            f'\t\t\t\t\t\tsurface_prop = "default"\n'
+                            f'\t\t\t\t\t\tcollision_tags = "solid"\n'
+                            f'\t\t\t\t\t\trecenter_on_parent_bone = false\n'
+                            f'\t\t\t\t\t\timport_scale = 1.0\n'
+                            f'\t\t\t\t\t\tfilename = "models/df_zd/{h16}/phys_{h16}.obj"\n'
+                            f'\t\t\t\t\t}},\n'
+                        )
+                else:
+                    write_simple_obj(p_obj, p_obj_pts, p_faces, flip_winding=True)
+                    phys_children.append(
+                        f'\t\t\t\t\t{{\n'
+                        f'\t\t\t\t\t\t_class = "PhysicsMeshFile"\n'
+                        f'\t\t\t\t\t\tname = "phys_{h16}"\n'
+                        f'\t\t\t\t\t\tparent_bone = ""\n'
+                        f'\t\t\t\t\t\tsurface_prop = "default"\n'
+                        f'\t\t\t\t\t\tcollision_tags = "solid"\n'
+                        f'\t\t\t\t\t\trecenter_on_parent_bone = false\n'
+                        f'\t\t\t\t\t\timport_scale = 1.0\n'
+                        f'\t\t\t\t\t\tfilename = "models/df_zd/{h16}/phys_{h16}.obj"\n'
+                        f'\t\t\t\t\t}},\n'
+                    )
         elif total_tris <= 25000:
             # Fallback (including thin ground slabs that would fail Flat Hull): exact visual mesh collision!
             phys_children.append(
@@ -737,23 +930,13 @@ def build_terrain_models():
         obj_p = TER_DIR / f"{cname}.obj"
         vmdl_p = TER_DIR / f"{cname}.vmdl"
 
-        # Compute chunk center clamped strictly inside [-MAX_COORD, +MAX_COORD]
-        mean_ue_x = float(np.mean([t["boundsOrigin"][0] for t in tlist]))
-        mean_ue_y = float(np.mean([t["boundsOrigin"][1] for t in tlist]))
-        mean_ue_z = -17000.0
-        chunk_cs2 = [
-            round(max(-MAX_COORD, min(MAX_COORD, SCALE * mean_ue_x + OX)), 3),
-            round(max(-MAX_COORD, min(MAX_COORD, -SCALE * mean_ue_y + OY)), 3),
-            round(max(-MAX_COORD, min(MAX_COORD, SCALE * mean_ue_z + OZ)), 3),
-        ]
+        # Prune out-of-bounds terrain triangles and vertices cleanly (never emit clamped +-15950 boundary verts!),
+        # and recompute chunk_cs2 from kept vertices' centroid.
+        kept_verts = []       # list of (wx, wy, wz, u, v)
+        kept_vert_map = {}    # (tile_idx, i, j) -> 1-based vertex index
+        kept_tris = []        # list of (v0, v1, v2) 1-based indices
 
-        v_lines = []
-        vt_lines = []
-        f_lines = ["usemtl terrain_mat\n"]
-        v_base = 0
-        tri_cnt = 0
-
-        for t in tlist:
+        for ti, t in enumerate(tlist):
             bx, by, _ = t["boundsOrigin"]
             R, C = t["rows"], t["cols"]
             hs = float(t["geomScale"][0])
@@ -768,6 +951,8 @@ def build_terrain_models():
                 cs.append(C - 1)
             nr, nc = len(rs), len(cs)
 
+            grid_w = np.zeros((nr, nc, 3), dtype=np.float64)
+            grid_uv = np.zeros((nr, nc, 2), dtype=np.float64)
             in_bounds = np.zeros((nr, nc), dtype=bool)
             for i, ri in enumerate(rs):
                 ue_x = (bx + 6300.0) - ri * 100.0
@@ -777,36 +962,53 @@ def build_terrain_models():
                     cs_y = -SCALE * ue_y + OY
                     ue_z = H[ri, ci]
                     cs_z = SCALE * ue_z + OZ
+                    grid_w[i, j] = (cs_x, cs_y, cs_z)
+                    grid_uv[i, j, 0] = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
+                    grid_uv[i, j, 1] = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
                     in_bounds[i, j] = (abs(cs_x) <= MAX_COORD and abs(cs_y) <= MAX_COORD and abs(cs_z) <= MAX_COORD)
-                    dx = max(-MAX_COORD, min(MAX_COORD, cs_x)) - chunk_cs2[0]
-                    dy_cs = max(-MAX_COORD, min(MAX_COORD, cs_y)) - chunk_cs2[1]
-                    dz_cs = max(-MAX_COORD, min(MAX_COORD, cs_z)) - chunk_cs2[2]
-                    v_lines.append(f"v {dy_cs:.4f} {dz_cs:.4f} {dx:.4f}\n")
-                    u = max(0.0, min(1.0, (ue_x - uv_x0) / uv_x_span))
-                    v = max(0.0, min(1.0, 1.0 - (ue_y - uv_y0) / uv_y_span))
-                    vt_lines.append(f"vt {u:.5f} {v:.5f}\n")
+
+            def get_v_idx(ii: int, jj: int) -> int:
+                k = (ti, ii, jj)
+                idx_v = kept_vert_map.get(k)
+                if idx_v is None:
+                    wx, wy, wz = grid_w[ii, jj]
+                    u_v, v_v = grid_uv[ii, jj]
+                    kept_verts.append((wx, wy, wz, u_v, v_v))
+                    idx_v = len(kept_verts)
+                    kept_vert_map[k] = idx_v
+                return idx_v
 
             for i in range(nr - 1):
                 for j in range(nc - 1):
-                    if not (in_bounds[i, j] and in_bounds[i + 1, j] and in_bounds[i, j + 1] and in_bounds[i + 1, j + 1]):
-                        continue
                     # Skip landscape visibility hole cells (tunnel / underground vault entrances!)
-                    r0, r1 = rs[i], rs[i + 1]
-                    c0, c1 = cs[j], cs[j + 1]
+                    r0 = rs[i]
+                    c0 = cs[j]
                     if (int(M[r0, c0]) & 127) == 127 or (int(M[r0, min(c0 + 1, C - 1)]) & 127) == 127:
                         continue
-                    v00 = v_base + i * nc + j + 1
-                    v10 = v_base + (i + 1) * nc + j + 1
-                    v01 = v_base + i * nc + (j + 1) + 1
-                    v11 = v_base + (i + 1) * nc + (j + 1) + 1
-                    # Upward (+Z in CS2 = +Y in OBJ) winding: v00->v11->v01 and v00->v10->v11 give normal.Y > 0!
-                    f_lines.append(f"f {v00}/{v00} {v11}/{v11} {v01}/{v01}\n")
-                    f_lines.append(f"f {v00}/{v00} {v10}/{v10} {v11}/{v11}\n")
-                    tri_cnt += 2
-            v_base += nr * nc
+                    # Upward (+Z in CS2 = +Y in OBJ) winding: v00->v11->v01 and v00->v10->v11
+                    if in_bounds[i, j] and in_bounds[i + 1, j + 1] and in_bounds[i, j + 1]:
+                        kept_tris.append((get_v_idx(i, j), get_v_idx(i + 1, j + 1), get_v_idx(i, j + 1)))
+                    if in_bounds[i, j] and in_bounds[i + 1, j] and in_bounds[i + 1, j + 1]:
+                        kept_tris.append((get_v_idx(i, j), get_v_idx(i + 1, j), get_v_idx(i + 1, j + 1)))
 
+        tri_cnt = len(kept_tris)
         if tri_cnt == 0:
             continue
+
+        arr_w = np.asarray([(v[0], v[1], v[2]) for v in kept_verts], dtype=np.float64)
+        chunk_cs2 = [
+            round(float(arr_w[:, 0].mean()), 3),
+            round(float(arr_w[:, 1].mean()), 3),
+            round(float(arr_w[:, 2].mean()), 3),
+        ]
+        v_lines = [
+            f"v {wy - chunk_cs2[1]:.4f} {wz - chunk_cs2[2]:.4f} {wx - chunk_cs2[0]:.4f}\n"
+            for wx, wy, wz, _, _ in kept_verts
+        ]
+        vt_lines = [f"vt {u_v:.5f} {v_v:.5f}\n" for _, _, _, u_v, v_v in kept_verts]
+        f_lines = ["usemtl terrain_mat\n"] + [
+            f"f {a}/{a} {b}/{b} {c}/{c}\n" for a, b, c in kept_tris
+        ]
         obj_p.write_text("".join(v_lines) + "".join(vt_lines) + "".join(f_lines), encoding="ascii")
         vmdl_p.write_text(
             '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc32:version{c5dcef98-b629-46ab-88e3-a17c005c935e} -->\n'
@@ -881,6 +1083,10 @@ def build_terrain_models():
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-compile", action="store_true", help="Generate .obj/.vmdl/.vmat sources without running resourcecompiler.exe")
+    args = ap.parse_args()
+
     t0 = time.time()
     MOD_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -892,8 +1098,23 @@ def main():
     # 1. Build terrain chunks + terrain material
     terrain_targets = build_terrain_models()
 
-    # 2. Build all 3,086 static mesh VMDLs in parallel
+    # 2. Build all 3,086 static mesh VMDLs in parallel (with world-space +-15950 clipping for DamMain_02/03/04_Railings & edge singletons)
     mi = json.loads((ASSETS / "mesh_index.json").read_text(encoding="utf-8"))
+    clip_xform_by_hash = {}
+    for ln in open(EXTRACTED / "placements.jsonl", encoding="utf-8"):
+        d = json.loads(ln)
+        info = mi.get(d["mesh"])
+        if not info:
+            continue
+        if info["name"].lower() in CLIP_MESH_NAMES:
+            h16 = info["hash"]
+            if h16 not in clip_xform_by_hash:
+                pos = np.array([SCALE * float(d["pos"][0]) + OX, -SCALE * float(d["pos"][1]) + OY, SCALE * float(d["pos"][2]) + OZ], dtype=np.float64)
+                R = _cs2_qangle_mat((-float(d["rot"][0])) % 360.0, (-float(d["rot"][1])) % 360.0, float(d["rot"][2]) % 360.0)
+                scl = np.array([float(s) for s in d["scale"]], dtype=np.float64)
+                clip_xform_by_hash[h16] = (pos, R, scl)
+    print(f"Prepared world-space +-15950 clip transforms for {len(clip_xform_by_hash)} DamMain/edge meshes.", flush=True)
+
     hashes = sorted({v["hash"] for v in mi.values()})
     print(f"Generating {len(hashes)} Zero Dam .vmdl + UE4 physics files...", flush=True)
 
@@ -903,7 +1124,7 @@ def main():
     workers = max(4, min(12, os.cpu_count() or 8))
     done = 0
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(build_one_model, (h, mat_hash_by_path, compiled_vmat_hashes)): h for h in hashes}
+        futs = {ex.submit(build_one_model, (h, mat_hash_by_path, compiled_vmat_hashes, clip_xform_by_hash.get(h))): h for h in hashes}
         for f in as_completed(futs):
             h = futs[f]
             res = f.result()
@@ -927,6 +1148,19 @@ def main():
         p.mkdir(parents=True, exist_ok=True)
         env[k] = str(p)
 
+    todo_vmdls = [
+        vp for vp in sorted(vmdl_targets)
+        if vp in changed_vmdls or not (GAME / "models" / "df_zd" / (Path(vp).name + "_c")).exists()
+    ] + sorted(ov_targets)
+
+    if args.no_compile:
+        print(
+            f"--no-compile set: skipping resourcecompiler.exe! "
+            f"(terrain_targets={len(terrain_targets)}, changed_vmdls={len(changed_vmdls)}, todo_vmdls={len(todo_vmdls)})",
+            flush=True,
+        )
+        return
+
     # Force-recompile terrain material & terrain VMDLs with verified MapInfoConfig_Dam UVs!
     print(f"Force-compiling terrain material + {len(terrain_targets)-1} terrain VMDLs...", flush=True)
     r_ter = subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f"] + terrain_targets, env=env, capture_output=True, text=True, timeout=600)
@@ -934,10 +1168,6 @@ def main():
         print("TERRAIN COMPILE WARN:", r_ter.stdout[-800:], r_ter.stderr[-800:], flush=True)
 
     # Compile changed or missing prop VMDLs + all override VMDLs with -f!
-    todo_vmdls = [
-        vp for vp in sorted(vmdl_targets)
-        if vp in changed_vmdls or not (GAME / "models" / "df_zd" / (Path(vp).name + "_c")).exists()
-    ] + sorted(ov_targets)
     print(f"Compiling {len(todo_vmdls)} Zero Dam prop + override .vmdl models...", flush=True)
     failed = []
 

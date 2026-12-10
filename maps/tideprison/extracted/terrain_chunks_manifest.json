@@ -1,90 +1,46 @@
 [
   {
-    "name": "terrain_c0_0",
-    "model": "models/df_tp_terrain/terrain_c0_0.vmdl",
-    "origin": [
-      -13608.0,
-      13608.0,
-      0.0
-    ],
-    "tris": 18050,
-    "tiles": 4
-  },
-  {
-    "name": "terrain_c0_1",
-    "model": "models/df_tp_terrain/terrain_c0_1.vmdl",
-    "origin": [
-      -13608.0,
-      4536.0,
-      0.0
-    ],
-    "tris": 23940,
-    "tiles": 4
-  },
-  {
-    "name": "terrain_c0_2",
-    "model": "models/df_tp_terrain/terrain_c0_2.vmdl",
-    "origin": [
-      -13608.0,
-      -4536.0,
-      0.0
-    ],
-    "tris": 23940,
-    "tiles": 4
-  },
-  {
-    "name": "terrain_c0_3",
-    "model": "models/df_tp_terrain/terrain_c0_3.vmdl",
-    "origin": [
-      -13608.0,
-      -13608.0,
-      0.0
-    ],
-    "tris": 18050,
-    "tiles": 4
-  },
-  {
     "name": "terrain_c1_0",
     "model": "models/df_tp_terrain/terrain_c1_0.vmdl",
     "origin": [
-      -4536.0,
-      13608.0,
-      0.0
+      -4286.083,
+      9432.0,
+      349.665
     ],
-    "tris": 23940,
+    "tris": 2380,
     "tiles": 4
   },
   {
     "name": "terrain_c1_1",
     "model": "models/df_tp_terrain/terrain_c1_1.vmdl",
     "origin": [
-      -4536.0,
-      4536.0,
-      0.0
+      -4364.122,
+      4603.407,
+      1282.497
     ],
-    "tris": 31056,
+    "tris": 29292,
     "tiles": 4
   },
   {
     "name": "terrain_c1_2",
     "model": "models/df_tp_terrain/terrain_c1_2.vmdl",
     "origin": [
-      -4536.0,
-      -4536.0,
-      0.0
+      -4358.248,
+      -4567.552,
+      499.813
     ],
-    "tris": 30968,
+    "tris": 29204,
     "tiles": 4
   },
   {
     "name": "terrain_c1_3",
     "model": "models/df_tp_terrain/terrain_c1_3.vmdl",
     "origin": [
-      -4536.0,
-      -13608.0,
-      0.0
+      -4286.083,
+      -10116.0,
+      -245.995
     ],
-    "tris": 23940,
+    "tris": 6902,
     "tiles": 4
   },
   {
@@ -92,19 +48,19 @@
     "model": "models/df_tp_terrain/terrain_c2_0.vmdl",
     "origin": [
       4536.0,
-      13608.0,
-      0.0
+      9432.0,
+      -126.315
     ],
-    "tris": 23940,
+    "tris": 2520,
     "tiles": 4
   },
   {
     "name": "terrain_c2_1",
     "model": "models/df_tp_terrain/terrain_c2_1.vmdl",
     "origin": [
-      4536.0,
-      4536.0,
-      0.0
+      4555.526,
+      4635.437,
+      1038.833
     ],
     "tris": 29812,
     "tiles": 4
@@ -113,9 +69,9 @@
     "name": "terrain_c2_2",
     "model": "models/df_tp_terrain/terrain_c2_2.vmdl",
     "origin": [
-      4536.0,
-      -4536.0,
-      0.0
+      4551.288,
+      -4716.168,
+      329.665
     ],
     "tris": 29336,
     "tiles": 4
@@ -125,54 +81,54 @@
     "model": "models/df_tp_terrain/terrain_c2_3.vmdl",
     "origin": [
       4536.0,
-      -13608.0,
-      0.0
+      -10116.0,
+      -586.496
     ],
-    "tris": 23940,
+    "tris": 7308,
     "tiles": 4
   },
   {
     "name": "terrain_c3_0",
     "model": "models/df_tp_terrain/terrain_c3_0.vmdl",
     "origin": [
-      13608.0,
-      13608.0,
-      0.0
+      10512.0,
+      9432.0,
+      -756.795
     ],
-    "tris": 18050,
+    "tris": 800,
     "tiles": 4
   },
   {
     "name": "terrain_c3_1",
     "model": "models/df_tp_terrain/terrain_c3_1.vmdl",
     "origin": [
-      13608.0,
+      10512.0,
       4536.0,
-      0.0
+      -423.661
     ],
-    "tris": 23586,
+    "tris": 10080,
     "tiles": 4
   },
   {
     "name": "terrain_c3_2",
     "model": "models/df_tp_terrain/terrain_c3_2.vmdl",
     "origin": [
-      13608.0,
-      -4536.0,
-      0.0
+      10585.236,
+      -4699.243,
+      -1196.697
     ],
-    "tris": 20002,
+    "tris": 9036,
     "tiles": 4
   },
   {
     "name": "terrain_c3_3",
     "model": "models/df_tp_terrain/terrain_c3_3.vmdl",
     "origin": [
-      13608.0,
-      -13608.0,
-      0.0
+      10512.0,
+      -10116.0,
+      -542.662
     ],
-    "tris": 18050,
+    "tris": 2320,
     "tiles": 4
   },
   {
@@ -184,7 +140,7 @@
       414.0
     ],
     "tris": 50,
-    "tiles": 6278,
+    "tiles": 2044,
     "solid": false
   }
 ]

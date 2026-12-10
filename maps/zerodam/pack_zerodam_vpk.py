@@ -105,9 +105,51 @@ def main():
     STAGE.mkdir(parents=True)
     OUT_VPK.parent.mkdir(parents=True, exist_ok=True)
 
+    # 1. Compute transitive RERL closure of referenced models/df_zd & materials/df_zd from COMPILED_MAP_VPK + dam_event_states.json
+    #    (keeps VPK well below 2040 MiB by omitting unplaced Decorations_SQ/SSQ/DamMain_01/Collider assets!)
+    zd_idx = read_vpk_index(COMPILED_MAP_VPK)
+    zd_seeds = collections.deque()
+    with open(COMPILED_MAP_VPK, "rb") as zf:
+        for k, (_, off, elen, pl) in zd_idx.items():
+            if k.endswith((".vmap_c", ".vwrld_c", ".vwnod_c", ".vents_c", ".vmdl_c")):
+                zf.seek(off)
+                for ref in parse_rerl(pl + zf.read(elen)):
+                    zd_seeds.append(ref)
+                    zd_seeds.append(ref + "_c")
+    dam_ev_path = ROOT / "gameplay" / "dam_event_states.json"
+    if dam_ev_path.is_file():
+        for sc_list in json.loads(dam_ev_path.read_text(encoding="utf-8")).values():
+            for it in sc_list:
+                mrel = it["model"].lower()
+                zd_seeds.append(mrel)
+                zd_seeds.append(mrel + "_c")
+    for sub in ("models/df_zd_terrain", "models/df_zd_ziplines"):
+        d = G_ZD / sub
+        if d.is_dir():
+            for p in d.rglob("*.vmdl_c"):
+                for ref in parse_rerl(p.read_bytes()):
+                    zd_seeds.append(ref)
+                    zd_seeds.append(ref + "_c")
+
+    referenced_zd = set()
+    while zd_seeds:
+        rk = zd_seeds.popleft()
+        if rk in referenced_zd:
+            continue
+        if not rk.startswith(("models/df_zd/", "materials/df_zd/")):
+            continue
+        p_rk = G_ZD / rk
+        if not p_rk.is_file():
+            continue
+        referenced_zd.add(rk)
+        for ref in parse_rerl(p_rk.read_bytes()):
+            for cand in (ref, ref + "_c"):
+                if cand not in referenced_zd:
+                    zd_seeds.append(cand)
+
     manifest = {}
 
-    # 1. All Zero Dam compiled materials, prop models, terrain chunks, ziplines, post-processing, radar, and map vote thumbnails!
+    # 1b. All referenced Zero Dam materials & prop models, plus terrain chunks, ziplines, post-processing, radar, and map vote thumbnails!
     for sub in (
         "materials/df_zd",
         "models/df_zd",
@@ -124,8 +166,11 @@ def main():
         for p in sorted(d.rglob("*")):
             if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vpost_c", ".txt")):
                 rel = p.relative_to(G_ZD).as_posix().lower()
+                if sub in ("models/df_zd", "materials/df_zd"):
+                    if (rel not in referenced_zd) and not rel.startswith(("materials/df_zd/terrain_zero_dam", "materials/df_zd/shared/", "materials/df_zd/mat_zipline_")):
+                        continue
                 manifest[rel] = str(p)
-    print(f"[1/3] Staged Zero Dam map assets (materials, models, terrain, ziplines, postprocess, radar): {len(manifest)}", flush=True)
+    print(f"[1/3] Staged Zero Dam map assets (referenced closure, terrain, ziplines, postprocess, radar): {len(manifest)}", flush=True)
 
     # 2. Extract shared DFCS gameplay HUDs, weapon SVGs, item/container models from SP_BASE_VPK (so Zero Dam is 100% playable with ItemSpawner!)
     sp_idx = read_vpk_index(SP_BASE_VPK)

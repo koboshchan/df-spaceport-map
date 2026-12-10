@@ -10,6 +10,7 @@ using CUE4Parse.FileProvider;
 using CUE4Parse.GameTypes.DFHO.Assets.Exports;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
 using CUE4Parse.UE4.Assets.Exports.Material;
@@ -3350,8 +3351,20 @@ else if (mode == "extract-lights")
     const double SCALE = 0.36;
     const double OX = -129600.0, OY = -275760.0, OZ = 6120.0;
 
-    static FTransform ComposeLightChain(UObject o)
+    static string ObjPathToPkgL(string objPath)
     {
+        var p = objPath.Contains('.') ? objPath[..objPath.LastIndexOf('.')] : objPath;
+        if (p.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+            p = "DeltaForce/Content/" + p[6..];
+        else if (p.StartsWith("/Engine/", StringComparison.OrdinalIgnoreCase))
+            p = "Engine/Content/" + p[8..];
+        if (!p.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)) p += ".uasset";
+        return p;
+    }
+
+    static FTransform ComposeLightChain(UObject o, out bool visitedRootCandidate, string? rootPath = null)
+    {
+        visitedRootCandidate = false;
         var chain = new List<FTransform>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         UObject? cur = o;
@@ -3360,6 +3373,8 @@ else if (mode == "extract-lights")
         {
             var path = cur.GetPathName();
             if (!seen.Add(path)) break;
+            if (!string.IsNullOrEmpty(rootPath) && string.Equals(path, rootPath, StringComparison.OrdinalIgnoreCase))
+                visitedRootCandidate = true;
             FVector loc = FVector.ZeroVector;
             FRotator rot = FRotator.ZeroRotator;
             FVector scl = FVector.OneVector;
@@ -3392,6 +3407,195 @@ else if (mode == "extract-lights")
         return world;
     }
 
+    static void ReadLightColor(UObject exp, ref int r, ref int g, ref int b)
+    {
+        if (exp.TryGetValue(out FColor fc, "LightColor")) { r = fc.R; g = fc.G; b = fc.B; }
+        else if (exp.TryGetValue(out FLinearColor flc, "LightColor"))
+        {
+            r = Math.Clamp((int)(flc.R * 255), 0, 255);
+            g = Math.Clamp((int)(flc.G * 255), 0, 255);
+            b = Math.Clamp((int)(flc.B * 255), 0, 255);
+        }
+    }
+
+    // Cache Blueprint SCS/CDO light templates for LF_* / BP_* / InteractorLightComponent actors
+    var bpLightCache = new ConcurrentDictionary<string, List<(string CompName, string Cls, FTransform RelTr, UObject Obj)>>(StringComparer.OrdinalIgnoreCase);
+    List<(string CompName, string Cls, FTransform RelTr, UObject Obj)> GetBpLightTemplates(string? clsPath)
+    {
+        if (string.IsNullOrEmpty(clsPath)) return new();
+        return bpLightCache.GetOrAdd(clsPath, key =>
+        {
+            var list = new List<(string, string, FTransform, UObject)>();
+            var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string? cur = key;
+            while (!string.IsNullOrEmpty(cur) && visited.Add(cur))
+            {
+                try
+                {
+                    string bpPkgPath = ObjPathToPkgL(cur);
+                    if (!provider.Files.ContainsKey(bpPkgPath)) break;
+                    var bpPkg = provider.LoadPackage(bpPkgPath) as Package;
+                    if (bpPkg == null) break;
+                    string? nextSuper = null;
+                    // Skip generic master templates unless no concrete SCS lights exist; prefer SCS_Node ComponentTemplates
+                    var scsTemplates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var bl in bpPkg.ExportsLazy)
+                    {
+                        UObject bo; try { bo = bl.Value; } catch { continue; }
+                        if (bo.ExportType == "SCS_Node" && bo.TryGetValue(out FPackageIndex ctIdx, "ComponentTemplate") && ctIdx != null && !ctIdx.IsNull)
+                        {
+                            try
+                            {
+                                var ct = ctIdx.Load();
+                                if (ct != null) scsTemplates.Add(ct.GetPathName());
+                            }
+                            catch { }
+                        }
+                    }
+                    bool isMasterBp = cur.Contains("LF_Lighting_Master", StringComparison.OrdinalIgnoreCase) ||
+                                      cur.Contains("LF_InteractiveLight_Master", StringComparison.OrdinalIgnoreCase);
+                    foreach (var bl in bpPkg.ExportsLazy)
+                    {
+                        UObject bo; try { bo = bl.Value; } catch { continue; }
+                        if (bo is UStruct ust && ust.SuperStruct != null && !ust.SuperStruct.IsNull)
+                            nextSuper = ust.SuperStruct.ResolvedObject?.GetPathName();
+                        if (isMasterBp && list.Count > 0) continue;
+                        var bcls = bo.ExportType ?? "";
+                        if (!bcls.Contains("LightComponent", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (scsTemplates.Count > 0 && !scsTemplates.Contains(bo.GetPathName())) continue;
+                        if (bcls.Contains("Directional", StringComparison.OrdinalIgnoreCase) ||
+                            bcls.Contains("SkyLight", StringComparison.OrdinalIgnoreCase) ||
+                            bcls.Contains("Lightmass", StringComparison.OrdinalIgnoreCase) ||
+                            bcls.Contains("CharacterLight", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (!(bcls.Contains("PointLightComponent", StringComparison.OrdinalIgnoreCase) ||
+                              bcls.Contains("SpotLightComponent", StringComparison.OrdinalIgnoreCase) ||
+                              bcls.Contains("RectLightComponent", StringComparison.OrdinalIgnoreCase) ||
+                              bcls.Contains("InteractorLightComponent", StringComparison.OrdinalIgnoreCase)))
+                            continue;
+                        if (bo.TryGetValue(out bool bv, "bVisible") && !bv) continue;
+                        if (bo.TryGetValue(out bool baw, "bAffectsWorld") && !baw) continue;
+                        string cname = bo.Name.Replace("_GEN_VARIABLE", "");
+                        if (!seenNames.Add(cname)) continue;
+                        var tr = ComposeLightChain(bo, out _);
+                        list.Add((cname, bcls, tr, bo));
+                    }
+                    cur = nextSuper;
+                }
+                catch { break; }
+            }
+            return list;
+        });
+    }
+
+    // Cache mesh default material paths + material emissive RGB
+    var meshFirstMatCache = new ConcurrentDictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+    string? GetMeshDefaultMatPath(string meshPath)
+    {
+        return meshFirstMatCache.GetOrAdd(meshPath, mp =>
+        {
+            try
+            {
+                string pkgPath = ObjPathToPkgL(mp);
+                if (!provider.Files.ContainsKey(pkgPath)) return null;
+                var pkg = provider.LoadPackage(pkgPath) as Package;
+                UStaticMesh? sm = null;
+                if (pkg != null)
+                {
+                    foreach (var l in pkg.ExportsLazy)
+                    {
+                        try { if (l.Value is UStaticMesh s) { sm = s; break; } } catch { }
+                    }
+                }
+                if (sm?.StaticMaterials != null)
+                {
+                    foreach (var slot in sm.StaticMaterials)
+                    {
+                        var m = slot.MaterialInterface?.ResolvedObject?.GetPathName();
+                        if (!string.IsNullOrEmpty(m)) return m;
+                    }
+                }
+            }
+            catch { }
+            return null;
+        });
+    }
+
+    var matEmissiveRgbCache = new ConcurrentDictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+    int[] ResolveMaterialEmissiveRgb(string? matPath)
+    {
+        var fallback = new[] { 255, 244, 224 };
+        if (string.IsNullOrEmpty(matPath)) return fallback;
+        return matEmissiveRgbCache.GetOrAdd(matPath, mp =>
+        {
+            try
+            {
+                string pkgPath = ObjPathToPkgL(mp);
+                if (!provider.Files.ContainsKey(pkgPath)) return fallback;
+                var pkg = provider.LoadPackage(pkgPath) as Package;
+                if (pkg == null) return fallback;
+                UObject? cur = null;
+                foreach (var l in pkg.ExportsLazy)
+                {
+                    try
+                    {
+                        var ex = l.Value;
+                        if (ex is UMaterialInterface || ex.ExportType.Contains("Material", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cur = ex;
+                            break;
+                        }
+                    }
+                    catch { }
+                }
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                while (cur != null && seen.Add(cur.GetPathName()))
+                {
+                    var j = JObject.Parse(JsonConvert.SerializeObject(cur));
+                    var props = j["Properties"] as JObject;
+                    if (props?["VectorParameterValues"] is JArray vpv)
+                    {
+                        foreach (var e in vpv)
+                        {
+                            string pn = (string?)e["ParameterInfo"]?["Name"] ?? "";
+                            if (pn.Contains("EmissiveColor", StringComparison.OrdinalIgnoreCase) ||
+                                pn.Contains("EmissionColor", StringComparison.OrdinalIgnoreCase) ||
+                                pn.Equals("Emissive", StringComparison.OrdinalIgnoreCase))
+                            {
+                                var pv = e["ParameterValue"] as JObject;
+                                if (pv != null)
+                                {
+                                    double fr = (double)(pv["R"] ?? 1.0);
+                                    double fg = (double)(pv["G"] ?? 1.0);
+                                    double fb = (double)(pv["B"] ?? 1.0);
+                                    double mx = Math.Max(fr, Math.Max(fg, fb));
+                                    if (mx > 0.01)
+                                    {
+                                        if (mx > 1.0) { fr /= mx; fg /= mx; fb /= mx; }
+                                        // Guard against UE4 magenta/pink placeholder EmissionColor_Bright (e.g., MI_FutureTech_Lighting_Emmsive_01_2)
+                                        if (fr > 0.7 && fg < 0.2 && fb > 0.35) return fallback;
+                                        int ri = Math.Clamp((int)Math.Round(Math.Pow(Math.Clamp(fr, 0, 1), 1.0 / 2.2) * 255), 0, 255);
+                                        int gi = Math.Clamp((int)Math.Round(Math.Pow(Math.Clamp(fg, 0, 1), 1.0 / 2.2) * 255), 0, 255);
+                                        int bi = Math.Clamp((int)Math.Round(Math.Pow(Math.Clamp(fb, 0, 1), 1.0 / 2.2) * 255), 0, 255);
+                                        if (ri >= 250 && gi >= 250 && bi >= 250) return fallback;
+                                        return new[] { ri, gi, bi };
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    UObject? nextParent = null;
+                    if (cur is UMaterialInstance mi) { try { nextParent = mi.Parent?.Load(); } catch { } }
+                    else if (cur.TryGetValue(out FPackageIndex pIdx, "Parent") && pIdx != null && !pIdx.IsNull) { try { nextParent = pIdx.Load(); } catch { } }
+                    cur = nextParent;
+                }
+            }
+            catch { }
+            return fallback;
+        });
+    }
+
     var skipTokens = new[]
     {
         "PhysicsProxy", "/HLOD/", "/AIConfig/", "/Loot/", "/InnerLoot/", "/QA/",
@@ -3406,10 +3610,12 @@ else if (mode == "extract-lights")
         .OrderBy(k => k)
         .ToList();
 
-    Console.WriteLine($"Scanning {lightUmaps.Count} Dam_Iris .umap packages for lights...");
+    Console.WriteLine($"Scanning {lightUmaps.Count} Dam_Iris .umap packages for lights & emissives...");
 
     var results = new ConcurrentBag<Dictionary<string, object?>>();
+    var emissives = new ConcurrentBag<Dictionary<string, object?>>();
     var classCounts = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    var sourceKindCounts = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
     var umapCounts = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
     int scanned = 0, errors = 0;
 
@@ -3419,125 +3625,412 @@ else if (mode == "extract-lights")
         {
             var pkg = provider.LoadPackage(umap) as Package;
             if (pkg == null) return;
-            foreach (var lazy in pkg.ExportsLazy)
+
+            var actorExports = new List<(UObject Actor, string ClsPath, FTransform RootWt)>();
+            var handledActorLights = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var actorsWithLightComps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int ei = 0; ei < pkg.ExportsLazy.Length; ei++)
             {
                 UObject exp;
-                try { exp = lazy.Value; } catch { continue; }
+                try { exp = pkg.ExportsLazy[ei].Value; } catch { continue; }
                 var cls = exp.ExportType ?? "";
-                if (!cls.Contains("LightComponent", StringComparison.OrdinalIgnoreCase)) continue;
-                // Keep local point/spot/rect lights (skip Directional/SkyLight/Lightmass helpers)
-                if (cls is not ("PointLightComponent" or "SpotLightComponent" or "RectLightComponent") &&
-                    !cls.EndsWith("PointLightComponent", StringComparison.OrdinalIgnoreCase) &&
-                    !cls.EndsWith("SpotLightComponent", StringComparison.OrdinalIgnoreCase) &&
-                    !cls.EndsWith("RectLightComponent", StringComparison.OrdinalIgnoreCase))
+
+                // Track BP / LF actors for SCS LightComponent inheritance fallback
+                if (!cls.EndsWith("Component", StringComparison.OrdinalIgnoreCase) &&
+                    (cls.StartsWith("LF_", StringComparison.OrdinalIgnoreCase) || cls.StartsWith("BP_", StringComparison.OrdinalIgnoreCase)))
                 {
-                    continue;
+                    string clsPath = pkg.ExportMap[ei].ClassIndex.ResolvedObject?.GetPathName() ?? "";
+                    if (!string.IsNullOrEmpty(clsPath) &&
+                        (cls.StartsWith("LF_", StringComparison.OrdinalIgnoreCase) ||
+                         clsPath.Contains("PhysicLighting", StringComparison.OrdinalIgnoreCase) ||
+                         cls.Contains("Light", StringComparison.OrdinalIgnoreCase) ||
+                         cls.Contains("Alarm", StringComparison.OrdinalIgnoreCase) ||
+                         cls.Contains("Lamp", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        if (exp.TryGetValue(out FPackageIndex rcIdx, "RootComponent") && rcIdx != null && !rcIdx.IsNull)
+                        {
+                            try
+                            {
+                                var rc = rcIdx.Load();
+                                if (rc != null)
+                                    actorExports.Add((exp, clsPath, ComposeLightChain(rc, out _)));
+                            }
+                            catch { }
+                        }
+                    }
                 }
 
-                var wt = ComposeLightChain(exp);
-                var wPos = wt.Translation;
-                var wRot = wt.Rotator();
-
-                // Fallback to Outer actor's RootComponent if component itself had no AttachParent and sits at 0,0,0
-                if (Math.Abs(wPos.X) < 1.0 && Math.Abs(wPos.Y) < 1.0 && Math.Abs(wPos.Z) < 1.0)
+                // 1 & 2. Direct LightComponents + InteractorLightComponent
+                if (cls.Contains("LightComponent", StringComparison.OrdinalIgnoreCase))
                 {
+                    bool isInteractor = cls.Contains("InteractorLightComponent", StringComparison.OrdinalIgnoreCase);
+                    if (!isInteractor &&
+                        cls is not ("PointLightComponent" or "SpotLightComponent" or "RectLightComponent") &&
+                        !cls.EndsWith("PointLightComponent", StringComparison.OrdinalIgnoreCase) &&
+                        !cls.EndsWith("SpotLightComponent", StringComparison.OrdinalIgnoreCase) &&
+                        !cls.EndsWith("RectLightComponent", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    UObject? outerObj = null;
+                    UObject? rootComp = null;
+                    string? rootPath = null;
                     try
                     {
-                        var outerObj = exp.Outer?.Load();
+                        outerObj = exp.Outer?.Load();
                         if (outerObj != null && outerObj.TryGetValue(out FPackageIndex rcIdx, "RootComponent") && rcIdx != null && !rcIdx.IsNull)
                         {
-                            var rc = rcIdx.Load();
-                            if (rc != null && rc.GetPathName() != exp.GetPathName())
-                            {
-                                var rwt = ComposeLightChain(rc);
-                                wt = wt * rwt;
-                                wPos = wt.Translation;
-                                wRot = wt.Rotator();
-                            }
+                            rootComp = rcIdx.Load();
+                            rootPath = rootComp?.GetPathName();
                         }
                     }
                     catch { }
+
+                    var wt = ComposeLightChain(exp, out bool visitedRoot, rootPath);
+                    var wPos = wt.Translation;
+                    var wRot = wt.Rotator();
+
+                    // Fallback to Outer actor's RootComponent whenever component local/chain pos is [0,0,0]
+                    if (Math.Abs(wPos.X) < 1.0 && Math.Abs(wPos.Y) < 1.0 && Math.Abs(wPos.Z) < 1.0 && rootComp != null && !visitedRoot)
+                    {
+                        var rwt = ComposeLightChain(rootComp, out _);
+                        wt = wt * rwt;
+                        wPos = wt.Translation;
+                        wRot = wt.Rotator();
+                    }
+
+                    if (Math.Abs(wPos.X) < 1.0 && Math.Abs(wPos.Y) < 1.0 && Math.Abs(wPos.Z) < 1.0)
+                        continue;
+
+                    // Resolve inherited SCS/CDO template properties if needed
+                    UObject? bpTmpl = null;
+                    string outerClsPath = "";
+                    if (outerObj != null)
+                    {
+                        try
+                        {
+                            var em = pkg.ExportMap.FirstOrDefault(x => x.ObjectName.Text == outerObj.Name);
+                            outerClsPath = em?.ClassIndex.ResolvedObject?.GetPathName() ?? "";
+                            if (!string.IsNullOrEmpty(outerClsPath))
+                            {
+                                var tmpls = GetBpLightTemplates(outerClsPath);
+                                bpTmpl = tmpls.FirstOrDefault(t => t.CompName.Equals(exp.Name, StringComparison.OrdinalIgnoreCase) || exp.Name.StartsWith(t.CompName, StringComparison.OrdinalIgnoreCase)).Obj
+                                         ?? tmpls.FirstOrDefault().Obj;
+                            }
+                        }
+                        catch { }
+                    }
+
+                    bool visible = exp.TryGetValue(out bool bv, "bVisible") ? bv : (bpTmpl == null || !bpTmpl.TryGetValue(out bool bv2, "bVisible") || bv2);
+                    bool hidden = exp.TryGetValue(out bool bh, "bHiddenInGame") ? bh : (bpTmpl != null && bpTmpl.TryGetValue(out bool bh2, "bHiddenInGame") && bh2);
+                    bool affectsWorld = exp.TryGetValue(out bool baw, "bAffectsWorld") ? baw : (bpTmpl == null || !bpTmpl.TryGetValue(out bool baw2, "bAffectsWorld") || baw2);
+                    if (!visible || !affectsWorld) continue;
+
+                    bool hasInt = exp.TryGetValue(out float intensity, "Intensity");
+                    if ((!hasInt || intensity < 0f) && bpTmpl != null && bpTmpl.TryGetValue(out float btInt, "Intensity") && btInt > 0f)
+                    {
+                        intensity = btInt;
+                        hasInt = true;
+                    }
+                    bool isBpActor = (outerObj?.ExportType ?? "").StartsWith("LF_", StringComparison.OrdinalIgnoreCase) ||
+                                     (outerObj?.ExportType ?? "").StartsWith("BP_", StringComparison.OrdinalIgnoreCase);
+                    if (isInteractor || isBpActor)
+                    {
+                        if (!hasInt || intensity < 0f) intensity = 3200f;
+                    }
+                    else if (!hasInt)
+                    {
+                        intensity = 5000f;
+                    }
+                    if (intensity <= 0.0f) continue;
+
+                    string intensityUnits = "Default";
+                    if (exp.TryGetValue(out object? iuObj, "IntensityUnits") && iuObj != null)
+                        intensityUnits = iuObj.ToString() ?? "Default";
+                    else if (bpTmpl != null && bpTmpl.TryGetValue(out object? iuObj2, "IntensityUnits") && iuObj2 != null)
+                        intensityUnits = iuObj2.ToString() ?? "Default";
+
+                    bool bUseInvSq = exp.TryGetValue(out bool binv, "bUseInverseSquaredFalloff") ? binv : (bpTmpl == null || !bpTmpl.TryGetValue(out bool binv2, "bUseInverseSquaredFalloff") || binv2);
+
+                    int r = 255, g = 255, b = 255;
+                    if (exp.TryGetValue(out FColor _) || exp.TryGetValue(out FLinearColor _))
+                        ReadLightColor(exp, ref r, ref g, ref b);
+                    else if (bpTmpl != null)
+                        ReadLightColor(bpTmpl, ref r, ref g, ref b);
+
+                    bool useTemp = exp.TryGetValue(out bool bt, "bUseTemperature") ? bt : (bpTmpl != null && bpTmpl.TryGetValue(out bool bt2, "bUseTemperature") && bt2);
+                    float temp = exp.TryGetValue(out float ft, "Temperature") ? ft : (bpTmpl != null && bpTmpl.TryGetValue(out float ft2, "Temperature") ? ft2 : 6500f);
+                    float atten = exp.TryGetValue(out float fa, "AttenuationRadius") ? fa : (bpTmpl != null && bpTmpl.TryGetValue(out float fa2, "AttenuationRadius") ? fa2 : 1000f);
+                    float srcRad = exp.TryGetValue(out float fsr, "SourceRadius") ? fsr : (bpTmpl != null && bpTmpl.TryGetValue(out float fsr2, "SourceRadius") ? fsr2 : 0f);
+                    float innerCone = exp.TryGetValue(out float fic, "InnerConeAngle") ? fic : (bpTmpl != null && bpTmpl.TryGetValue(out float fic2, "InnerConeAngle") ? fic2 : 0f);
+                    bool hasOuterCone = exp.TryGetValue(out float outerCone, "OuterConeAngle");
+                    if (!hasOuterCone && bpTmpl != null) hasOuterCone = bpTmpl.TryGetValue(out outerCone, "OuterConeAngle");
+                    if (!hasOuterCone) outerCone = 44f;
+                    float srcW = exp.TryGetValue(out float fsw, "SourceWidth") ? fsw : (bpTmpl != null && bpTmpl.TryGetValue(out float fsw2, "SourceWidth") ? fsw2 : 64f);
+                    float srcH = exp.TryGetValue(out float fsh, "SourceHeight") ? fsh : (bpTmpl != null && bpTmpl.TryGetValue(out float fsh2, "SourceHeight") ? fsh2 : 64f);
+                    bool castShadows = exp.TryGetValue(out bool bcs, "CastShadows") ? bcs : (bpTmpl == null || !bpTmpl.TryGetValue(out bool bcs2, "CastShadows") || bcs2);
+                    float indirect = exp.TryGetValue(out float fin, "IndirectLightingIntensity") ? fin : (bpTmpl != null && bpTmpl.TryGetValue(out float fin2, "IndirectLightingIntensity") ? fin2 : 1.0f);
+                    string mobility = exp.TryGetValue(out object? mob, "Mobility") && mob != null ? mob.ToString()! : "Static";
+
+                    string mappedType = cls;
+                    string sourceKind = "direct_light";
+                    if (isInteractor)
+                    {
+                        sourceKind = "interactor_light";
+                        mappedType = (hasOuterCone && outerCone < 85.0f) ? "SpotLightComponent" : "PointLightComponent";
+                    }
+
+                    string outerName = exp.Outer?.Name.Text ?? "";
+                    if (!string.IsNullOrEmpty(outerName))
+                    {
+                        handledActorLights.Add($"{outerName}|{exp.Name.Replace("_GEN_VARIABLE", "")}");
+                        actorsWithLightComps.Add(outerName);
+                    }
+
+                    double cx = Math.Round(SCALE * wPos.X + OX, 3);
+                    double cy = Math.Round(-SCALE * wPos.Y + OY, 3);
+                    double cz = Math.Round(SCALE * wPos.Z + OZ, 3);
+                    double cp = Math.Round((-wRot.Pitch % 360.0 + 360.0) % 360.0, 3);
+                    double cyaw = Math.Round((-wRot.Yaw % 360.0 + 360.0) % 360.0, 3);
+                    double croll = Math.Round((wRot.Roll % 360.0 + 360.0) % 360.0, 3);
+
+                    classCounts.AddOrUpdate(cls, 1, (_, c) => c + 1);
+                    sourceKindCounts.AddOrUpdate(sourceKind, 1, (_, c) => c + 1);
+                    umapCounts.AddOrUpdate(umap, 1, (_, c) => c + 1);
+
+                    results.Add(new Dictionary<string, object?>
+                    {
+                        ["umap"] = umap,
+                        ["outer"] = outerName,
+                        ["name"] = outerName != "" ? outerName : exp.Name,
+                        ["comp_name"] = exp.Name,
+                        ["type"] = mappedType,
+                        ["class"] = cls,
+                        ["source_kind"] = sourceKind,
+                        ["pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
+                        ["ue_pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
+                        ["ue_rot"] = new[] { Math.Round(wRot.Pitch, 2), Math.Round(wRot.Yaw, 2), Math.Round(wRot.Roll, 2) },
+                        ["cs2_pos"] = new[] { cx, cy, cz },
+                        ["cs2_ang"] = new[] { cp, cyaw, croll },
+                        ["color"] = new[] { r, g, b },
+                        ["use_temp"] = useTemp,
+                        ["temp"] = Math.Round(temp, 1),
+                        ["intensity"] = Math.Round(intensity, 3),
+                        ["units"] = intensityUnits,
+                        ["bUseInverseSquaredFalloff"] = bUseInvSq,
+                        ["indirect"] = Math.Round(indirect, 2),
+                        ["atten"] = Math.Round(atten, 1),
+                        ["atten_ue"] = Math.Round(atten, 1),
+                        ["atten_cs2"] = Math.Round(atten * SCALE, 1),
+                        ["src_rad_cs2"] = Math.Round(srcRad * SCALE, 1),
+                        ["rect_w_cs2"] = Math.Round(srcW * SCALE, 1),
+                        ["rect_h_cs2"] = Math.Round(srcH * SCALE, 1),
+                        ["inner_cone"] = Math.Round(innerCone, 1),
+                        ["outer_cone"] = Math.Round(outerCone, 1),
+                        ["visible"] = visible,
+                        ["hidden"] = hidden,
+                        ["affects_world"] = affectsWorld,
+                        ["cast_shadows"] = castShadows,
+                        ["mobility"] = mobility,
+                    });
+                    continue;
                 }
 
-                bool visible = !exp.TryGetValue(out bool bv, "bVisible") || bv;
-                bool hidden = exp.TryGetValue(out bool bh, "bHiddenInGame") && bh;
-                bool affectsWorld = !exp.TryGetValue(out bool baw, "bAffectsWorld") || baw;
-                if (!visible || !affectsWorld) continue;
-
-                float intensity = exp.TryGetValue(out float fInt, "Intensity") ? fInt : 5000f;
-                if (intensity <= 0.0f) continue;
-
-                string intensityUnits = "Default";
-                if (exp.TryGetValue(out object? iuObj, "IntensityUnits") && iuObj != null)
-                    intensityUnits = iuObj.ToString() ?? "Default";
-
-                bool bUseInvSq = !exp.TryGetValue(out bool binv, "bUseInverseSquaredFalloff") || binv;
-
-                int r = 255, g = 255, b = 255;
-                if (exp.TryGetValue(out FColor fc, "LightColor")) { r = fc.R; g = fc.G; b = fc.B; }
-                else if (exp.TryGetValue(out FLinearColor flc, "LightColor"))
+                // 3. Emissive Static Mesh Area Fixtures (bUseEmissiveForStaticLighting == true or SM_Emissive_* / emissive fixtures)
+                if (exp is UStaticMeshComponent smc)
                 {
-                    r = Math.Clamp((int)(flc.R * 255), 0, 255);
-                    g = Math.Clamp((int)(flc.G * 255), 0, 255);
-                    b = Math.Clamp((int)(flc.B * 255), 0, 255);
+                    var meshPath = smc.GetStaticMesh()?.ResolvedObject?.GetPathName();
+                    if (string.IsNullOrEmpty(meshPath)) continue;
+
+                    bool useEm = false;
+                    float emBoost = 1.0f;
+                    bool hasLmProp = false;
+                    if (smc.TryGetValue(out FStructFallback lmSettings, "LightmassSettings") && lmSettings != null)
+                    {
+                        hasLmProp = true;
+                        if (lmSettings.TryGetValue(out bool bue, "bUseEmissiveForStaticLighting")) useEm = bue;
+                        if (lmSettings.TryGetValue(out float eb, "EmissiveBoost")) emBoost = eb;
+                    }
+
+                    bool isSmEmissive = meshPath.Contains("SM_Emissive_", StringComparison.OrdinalIgnoreCase);
+                    bool isDecorLampWithBoost = hasLmProp && emBoost > 0.0f &&
+                        (meshPath.Contains("DecorativeLamp", StringComparison.OrdinalIgnoreCase) ||
+                         meshPath.Contains("Leuchtstabe", StringComparison.OrdinalIgnoreCase) ||
+                         meshPath.Contains("IndustrialDecorate_03", StringComparison.OrdinalIgnoreCase) ||
+                         meshPath.Contains("Sculpture_02B", StringComparison.OrdinalIgnoreCase) ||
+                         meshPath.Contains("WallLamp", StringComparison.OrdinalIgnoreCase));
+                    if (!(useEm || isSmEmissive || isDecorLampWithBoost)) continue;
+
+                    bool visible = !smc.TryGetValue(out bool bv, "bVisible") || bv;
+                    if (!visible) continue;
+
+                    string? rootPath = null;
+                    UObject? rootComp = null;
+                    try
+                    {
+                        var outerObj = smc.Outer?.Load();
+                        if (outerObj != null && outerObj.TryGetValue(out FPackageIndex rcIdx, "RootComponent") && rcIdx != null && !rcIdx.IsNull)
+                        {
+                            rootComp = rcIdx.Load();
+                            rootPath = rootComp?.GetPathName();
+                        }
+                    }
+                    catch { }
+
+                    var compWorld = ComposeLightChain(smc, out bool visitedRoot, rootPath);
+                    if (Math.Abs(compWorld.Translation.X) < 1.0 && Math.Abs(compWorld.Translation.Y) < 1.0 && Math.Abs(compWorld.Translation.Z) < 1.0 && rootComp != null && !visitedRoot)
+                        compWorld = compWorld * ComposeLightChain(rootComp, out _);
+
+                    string? matPath = null;
+                    if (smc.TryGetValue(out FPackageIndex[] ovMats, "OverrideMaterials") && ovMats != null)
+                    {
+                        foreach (var om in ovMats)
+                        {
+                            if (om != null && !om.IsNull) { matPath = om.ResolvedObject?.GetPathName(); if (!string.IsNullOrEmpty(matPath)) break; }
+                        }
+                    }
+                    if (string.IsNullOrEmpty(matPath)) matPath = GetMeshDefaultMatPath(meshPath);
+                    var emColor = ResolveMaterialEmissiveRgb(matPath);
+
+                    var instTransforms = new List<FTransform>();
+                    if (smc is UInstancedStaticMeshComponent ismc && ismc.PerInstanceSMData != null && ismc.PerInstanceSMData.Length > 0)
+                    {
+                        foreach (var inst in ismc.PerInstanceSMData)
+                            instTransforms.Add(inst.TransformData * compWorld);
+                    }
+                    else
+                    {
+                        instTransforms.Add(compWorld);
+                    }
+
+                    foreach (var wt in instTransforms)
+                    {
+                        var wPos = wt.Translation;
+                        if (Math.Abs(wPos.X) < 1.0 && Math.Abs(wPos.Y) < 1.0 && Math.Abs(wPos.Z) < 1.0) continue;
+                        var wRot = wt.Rotator();
+
+                        double cx = Math.Round(SCALE * wPos.X + OX, 3);
+                        double cy = Math.Round(-SCALE * wPos.Y + OY, 3);
+                        double cz = Math.Round(SCALE * wPos.Z + OZ, 3);
+                        double cp = Math.Round((-wRot.Pitch % 360.0 + 360.0) % 360.0, 3);
+                        double cyaw = Math.Round((-wRot.Yaw % 360.0 + 360.0) % 360.0, 3);
+                        double croll = Math.Round((wRot.Roll % 360.0 + 360.0) % 360.0, 3);
+
+                        emissives.Add(new Dictionary<string, object?>
+                        {
+                            ["umap"] = umap,
+                            ["outer"] = smc.Outer?.Name.Text ?? "",
+                            ["comp_name"] = smc.Name,
+                            ["mesh"] = meshPath,
+                            ["ue_pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
+                            ["ue_rot"] = new[] { Math.Round(wRot.Pitch, 2), Math.Round(wRot.Yaw, 2), Math.Round(wRot.Roll, 2) },
+                            ["cs2_pos"] = new[] { cx, cy, cz },
+                            ["cs2_ang"] = new[] { cp, cyaw, croll },
+                            ["scale"] = new[] { Math.Round(wt.Scale3D.X, 4), Math.Round(wt.Scale3D.Y, 4), Math.Round(wt.Scale3D.Z, 4) },
+                            ["emissive_boost"] = Math.Round(emBoost, 2),
+                            ["use_em"] = useEm,
+                            ["color"] = emColor,
+                            ["material"] = matPath,
+                            ["source_kind"] = "emissive_mesh",
+                        });
+                    }
                 }
+            }
 
-                bool useTemp = exp.TryGetValue(out bool bt, "bUseTemperature") && bt;
-                float temp = exp.TryGetValue(out float ft, "Temperature") ? ft : 6500f;
-                float atten = exp.TryGetValue(out float fa, "AttenuationRadius") ? fa : 1000f;
-                float srcRad = exp.TryGetValue(out float fsr, "SourceRadius") ? fsr : 0f;
-                float innerCone = exp.TryGetValue(out float fic, "InnerConeAngle") ? fic : 0f;
-                float outerCone = exp.TryGetValue(out float foc, "OuterConeAngle") ? foc : 44f;
-                float srcW = exp.TryGetValue(out float fsw, "SourceWidth") ? fsw : 64f;
-                float srcH = exp.TryGetValue(out float fsh, "SourceHeight") ? fsh : 64f;
-                bool castShadows = !exp.TryGetValue(out bool bcs, "CastShadows") || bcs;
-                float indirect = exp.TryGetValue(out float fin, "IndirectLightingIntensity") ? fin : 1.0f;
-                string mobility = exp.TryGetValue(out object? mob, "Mobility") && mob != null ? mob.ToString()! : "Static";
-
-                double cx = Math.Round(SCALE * wPos.X + OX, 3);
-                double cy = Math.Round(-SCALE * wPos.Y + OY, 3);
-                double cz = Math.Round(SCALE * wPos.Z + OZ, 3);
-                double cp = Math.Round((-wRot.Pitch % 360.0 + 360.0) % 360.0, 3);
-                double cyaw = Math.Round((-wRot.Yaw % 360.0 + 360.0) % 360.0, 3);
-                double croll = Math.Round((wRot.Roll % 360.0 + 360.0) % 360.0, 3);
-
-                classCounts.AddOrUpdate(cls, 1, (_, c) => c + 1);
-                umapCounts.AddOrUpdate(umap, 1, (_, c) => c + 1);
-
-                results.Add(new Dictionary<string, object?>
+            // 2b. Emit inherited Blueprint SCS LightComponents on LF_* / BP_* actors that lacked .umap component exports
+            foreach (var (actor, clsPath, rootWt) in actorExports)
+            {
+                if (actorsWithLightComps.Contains(actor.Name)) continue;
+                var rPos = rootWt.Translation;
+                if (Math.Abs(rPos.X) < 1.0 && Math.Abs(rPos.Y) < 1.0 && Math.Abs(rPos.Z) < 1.0) continue;
+                var tmpls = GetBpLightTemplates(clsPath);
+                if (tmpls.Count == 0) continue;
+                foreach (var (compName, tcls, relTr, tmplObj) in tmpls)
                 {
-                    ["umap"] = umap,
-                    ["outer"] = exp.Outer?.Name.Text ?? "",
-                    ["name"] = exp.Outer?.Name.Text ?? exp.Name,
-                    ["comp_name"] = exp.Name,
-                    ["type"] = cls,
-                    ["class"] = cls,
-                    ["pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
-                    ["ue_pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
-                    ["ue_rot"] = new[] { Math.Round(wRot.Pitch, 2), Math.Round(wRot.Yaw, 2), Math.Round(wRot.Roll, 2) },
-                    ["cs2_pos"] = new[] { cx, cy, cz },
-                    ["cs2_ang"] = new[] { cp, cyaw, croll },
-                    ["color"] = new[] { r, g, b },
-                    ["use_temp"] = useTemp,
-                    ["temp"] = Math.Round(temp, 1),
-                    ["intensity"] = Math.Round(intensity, 3),
-                    ["units"] = intensityUnits,
-                    ["bUseInverseSquaredFalloff"] = bUseInvSq,
-                    ["indirect"] = Math.Round(indirect, 2),
-                    ["atten"] = Math.Round(atten, 1),
-                    ["atten_ue"] = Math.Round(atten, 1),
-                    ["atten_cs2"] = Math.Round(atten * SCALE, 1),
-                    ["src_rad_cs2"] = Math.Round(srcRad * SCALE, 1),
-                    ["rect_w_cs2"] = Math.Round(srcW * SCALE, 1),
-                    ["rect_h_cs2"] = Math.Round(srcH * SCALE, 1),
-                    ["inner_cone"] = Math.Round(innerCone, 1),
-                    ["outer_cone"] = Math.Round(outerCone, 1),
-                    ["visible"] = visible,
-                    ["hidden"] = hidden,
-                    ["affects_world"] = affectsWorld,
-                    ["cast_shadows"] = castShadows,
-                    ["mobility"] = mobility,
-                });
+                    if (handledActorLights.Contains($"{actor.Name}|{compName}")) continue;
+                    bool visible = !tmplObj.TryGetValue(out bool bv, "bVisible") || bv;
+                    bool hidden = tmplObj.TryGetValue(out bool bh, "bHiddenInGame") && bh;
+                    bool affectsWorld = !tmplObj.TryGetValue(out bool baw, "bAffectsWorld") || baw;
+                    if (!visible || !affectsWorld) continue;
+
+                    float intensity = tmplObj.TryGetValue(out float fInt, "Intensity") ? fInt : 3200f;
+                    if (intensity <= 0.0f) intensity = 3200f;
+
+                    var wt = relTr * rootWt;
+                    var wPos = wt.Translation;
+                    var wRot = wt.Rotator();
+                    if (Math.Abs(wPos.X) < 1.0 && Math.Abs(wPos.Y) < 1.0 && Math.Abs(wPos.Z) < 1.0) continue;
+
+                    int r = 255, g = 255, b = 255;
+                    ReadLightColor(tmplObj, ref r, ref g, ref b);
+                    bool useTemp = tmplObj.TryGetValue(out bool bt, "bUseTemperature") && bt;
+                    float temp = tmplObj.TryGetValue(out float ft, "Temperature") ? ft : 6500f;
+                    float atten = tmplObj.TryGetValue(out float fa, "AttenuationRadius") ? fa : 1000f;
+                    float srcRad = tmplObj.TryGetValue(out float fsr, "SourceRadius") ? fsr : 0f;
+                    float innerCone = tmplObj.TryGetValue(out float fic, "InnerConeAngle") ? fic : 0f;
+                    bool hasOuterCone = tmplObj.TryGetValue(out float outerCone, "OuterConeAngle");
+                    if (!hasOuterCone) outerCone = 44f;
+                    float srcW = tmplObj.TryGetValue(out float fsw, "SourceWidth") ? fsw : 64f;
+                    float srcH = tmplObj.TryGetValue(out float fsh, "SourceHeight") ? fsh : 64f;
+                    bool castShadows = !tmplObj.TryGetValue(out bool bcs, "CastShadows") || bcs;
+                    float indirect = tmplObj.TryGetValue(out float fin, "IndirectLightingIntensity") ? fin : 1.0f;
+                    string mobility = tmplObj.TryGetValue(out object? mob, "Mobility") && mob != null ? mob.ToString()! : "Static";
+                    string intensityUnits = tmplObj.TryGetValue(out object? iuObj, "IntensityUnits") && iuObj != null ? iuObj.ToString() ?? "Default" : "Default";
+                    bool bUseInvSq = !tmplObj.TryGetValue(out bool binv, "bUseInverseSquaredFalloff") || binv;
+
+                    string mappedType = tcls;
+                    if (tcls.Contains("InteractorLightComponent", StringComparison.OrdinalIgnoreCase))
+                        mappedType = (hasOuterCone && outerCone < 85.0f) ? "SpotLightComponent" : "PointLightComponent";
+
+                    double cx = Math.Round(SCALE * wPos.X + OX, 3);
+                    double cy = Math.Round(-SCALE * wPos.Y + OY, 3);
+                    double cz = Math.Round(SCALE * wPos.Z + OZ, 3);
+                    double cp = Math.Round((-wRot.Pitch % 360.0 + 360.0) % 360.0, 3);
+                    double cyaw = Math.Round((-wRot.Yaw % 360.0 + 360.0) % 360.0, 3);
+                    double croll = Math.Round((wRot.Roll % 360.0 + 360.0) % 360.0, 3);
+
+                    classCounts.AddOrUpdate(tcls, 1, (_, c) => c + 1);
+                    sourceKindCounts.AddOrUpdate("bp_scs_light", 1, (_, c) => c + 1);
+                    umapCounts.AddOrUpdate(umap, 1, (_, c) => c + 1);
+
+                    results.Add(new Dictionary<string, object?>
+                    {
+                        ["umap"] = umap,
+                        ["outer"] = actor.Name,
+                        ["name"] = actor.Name,
+                        ["comp_name"] = compName,
+                        ["type"] = mappedType,
+                        ["class"] = tcls,
+                        ["source_kind"] = "bp_scs_light",
+                        ["pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
+                        ["ue_pos"] = new[] { Math.Round(wPos.X, 2), Math.Round(wPos.Y, 2), Math.Round(wPos.Z, 2) },
+                        ["ue_rot"] = new[] { Math.Round(wRot.Pitch, 2), Math.Round(wRot.Yaw, 2), Math.Round(wRot.Roll, 2) },
+                        ["cs2_pos"] = new[] { cx, cy, cz },
+                        ["cs2_ang"] = new[] { cp, cyaw, croll },
+                        ["color"] = new[] { r, g, b },
+                        ["use_temp"] = useTemp,
+                        ["temp"] = Math.Round(temp, 1),
+                        ["intensity"] = Math.Round(intensity, 3),
+                        ["units"] = intensityUnits,
+                        ["bUseInverseSquaredFalloff"] = bUseInvSq,
+                        ["indirect"] = Math.Round(indirect, 2),
+                        ["atten"] = Math.Round(atten, 1),
+                        ["atten_ue"] = Math.Round(atten, 1),
+                        ["atten_cs2"] = Math.Round(atten * SCALE, 1),
+                        ["src_rad_cs2"] = Math.Round(srcRad * SCALE, 1),
+                        ["rect_w_cs2"] = Math.Round(srcW * SCALE, 1),
+                        ["rect_h_cs2"] = Math.Round(srcH * SCALE, 1),
+                        ["inner_cone"] = Math.Round(innerCone, 1),
+                        ["outer_cone"] = Math.Round(outerCone, 1),
+                        ["visible"] = visible,
+                        ["hidden"] = hidden,
+                        ["affects_world"] = affectsWorld,
+                        ["cast_shadows"] = castShadows,
+                        ["mobility"] = mobility,
+                    });
+                }
             }
         }
         catch { Interlocked.Increment(ref errors); }
@@ -3545,16 +4038,23 @@ else if (mode == "extract-lights")
         {
             int n = Interlocked.Increment(ref scanned);
             if (n % 200 == 0 || n == lightUmaps.Count)
-                Console.WriteLine($"  scanned {n}/{lightUmaps.Count} umaps, lights so far={results.Count}");
+                Console.WriteLine($"  scanned {n}/{lightUmaps.Count} umaps, lights={results.Count}, emissives={emissives.Count}");
         }
     });
 
     var list = results.OrderBy(d => d["umap"]?.ToString()).ThenBy(d => d["outer"]?.ToString()).ThenBy(d => d["comp_name"]?.ToString()).ToList();
     string outJson = Path.Combine(exDir, "interior_lights.json");
     File.WriteAllText(outJson, System.Text.Json.JsonSerializer.Serialize(list));
-    Console.WriteLine($"DONE extract-lights in {sw.Elapsed.TotalSeconds:F1}s! scanned={scanned}, errors={errors}, extracted={list.Count} -> {outJson}");
+
+    var emList = emissives.OrderBy(d => d["umap"]?.ToString()).ThenBy(d => d["outer"]?.ToString()).ThenBy(d => d["comp_name"]?.ToString()).ToList();
+    string outEmJson = Path.Combine(exDir, "zerodam_emissives.json");
+    File.WriteAllText(outEmJson, System.Text.Json.JsonSerializer.Serialize(emList));
+
+    Console.WriteLine($"DONE extract-lights in {sw.Elapsed.TotalSeconds:F1}s! scanned={scanned}, errors={errors}, extracted={list.Count} -> {outJson}, emissives={emList.Count} -> {outEmJson}");
+    foreach (var kv in sourceKindCounts.OrderByDescending(k => k.Value))
+        Console.WriteLine($"  [kind] {kv.Value,6}  {kv.Key}");
     foreach (var kv in classCounts.OrderByDescending(k => k.Value))
-        Console.WriteLine($"  {kv.Value,6}  {kv.Key}");
+        Console.WriteLine($"  [cls ] {kv.Value,6}  {kv.Key}");
     foreach (var kv in umapCounts.GroupBy(u => string.Join("/", u.Key.Split('/').Take(5))).OrderByDescending(g => g.Sum(x => x.Value)).Take(15))
         Console.WriteLine($"  {kv.Sum(x => x.Value),6}  {kv.Key}");
 }

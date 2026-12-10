@@ -3,9 +3,9 @@
     "name": "terrain_c0_0",
     "model": "models/df_zd_terrain/terrain_c0_0.vmdl",
     "origin": [
-      -13932.0,
-      14544.0,
-      0.0
+      -13788.0,
+      12978.857,
+      3398.407
     ],
     "tris": 9676,
     "tiles": 2
@@ -14,9 +14,9 @@
     "name": "terrain_c0_1",
     "model": "models/df_zd_terrain/terrain_c0_1.vmdl",
     "origin": [
-      -13932.0,
-      3204.0,
-      0.0
+      -13788.185,
+      3199.002,
+      572.275
     ],
     "tris": 22220,
     "tiles": 3
@@ -25,9 +25,9 @@
     "name": "terrain_c0_2",
     "model": "models/df_zd_terrain/terrain_c0_2.vmdl",
     "origin": [
-      -13932.0,
-      -10404.0,
-      0.0
+      -13788.0,
+      -9763.448,
+      501.392
     ],
     "tris": 20178,
     "tiles": 3
@@ -36,9 +36,9 @@
     "name": "terrain_c1_0",
     "model": "models/df_zd_terrain/terrain_c1_0.vmdl",
     "origin": [
-      -4860.0,
-      14544.0,
-      0.0
+      -4858.498,
+      13004.917,
+      955.464
     ],
     "tris": 30470,
     "tiles": 6
@@ -47,9 +47,9 @@
     "name": "terrain_c1_1",
     "model": "models/df_zd_terrain/terrain_c1_1.vmdl",
     "origin": [
-      -4860.0,
-      3204.0,
-      0.0
+      -5015.763,
+      3069.543,
+      7.746
     ],
     "tris": 69066,
     "tiles": 9
@@ -59,8 +59,8 @@
     "model": "models/df_zd_terrain/terrain_c1_2.vmdl",
     "origin": [
       -4860.0,
-      -10404.0,
-      0.0
+      -9763.448,
+      -127.931
     ],
     "tris": 64638,
     "tiles": 9
@@ -69,9 +69,9 @@
     "name": "terrain_c2_0",
     "model": "models/df_zd_terrain/terrain_c2_0.vmdl",
     "origin": [
-      8748.0,
-      14544.0,
-      0.0
+      8756.905,
+      12978.933,
+      503.703
     ],
     "tris": 30880,
     "tiles": 6
@@ -80,9 +80,9 @@
     "name": "terrain_c2_1",
     "model": "models/df_zd_terrain/terrain_c2_1.vmdl",
     "origin": [
-      8748.0,
-      3204.0,
-      0.0
+      8878.972,
+      3107.936,
+      875.117
     ],
     "tris": 69672,
     "tiles": 9
@@ -91,9 +91,9 @@
     "name": "terrain_c2_2",
     "model": "models/df_zd_terrain/terrain_c2_2.vmdl",
     "origin": [
-      8748.0,
-      -10404.0,
-      0.0
+      8745.577,
+      -9765.622,
+      1074.832
     ],
     "tris": 64608,
     "tiles": 9
@@ -102,9 +102,9 @@
     "name": "terrain_c3_0",
     "model": "models/df_zd_terrain/terrain_c3_0.vmdl",
     "origin": [
-      15950.0,
-      14544.0,
-      0.0
+      15732.0,
+      12978.857,
+      3100.465
     ],
     "tris": 820,
     "tiles": 2
@@ -113,9 +113,9 @@
     "name": "terrain_c3_1",
     "model": "models/df_zd_terrain/terrain_c3_1.vmdl",
     "origin": [
-      15950.0,
-      3204.0,
-      0.0
+      15732.156,
+      3209.911,
+      3231.632
     ],
     "tris": 1888,
     "tiles": 3
@@ -124,9 +124,9 @@
     "name": "terrain_c3_2",
     "model": "models/df_zd_terrain/terrain_c3_2.vmdl",
     "origin": [
-      15950.0,
-      -10404.0,
-      0.0
+      15734.072,
+      -9871.657,
+      1702.747
     ],
     "tris": 1664,
     "tiles": 3
