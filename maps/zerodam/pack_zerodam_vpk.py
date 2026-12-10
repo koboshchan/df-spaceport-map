@@ -70,7 +70,7 @@ def parse_rerl(blob: bytes):
     if len(blob) < 16:
         return []
     file_sz, hdr_ver, ver, block_off, block_cnt = struct.unpack_from("<IHHII", blob, 0)
-    if block_cnt > 64 or block_off > len(blob):
+    if block_cnt > 1024 or block_off > len(blob):
         return []
     blk_table = 8 + block_off
     refs = []
@@ -123,7 +123,7 @@ def main():
                 mrel = it["model"].lower()
                 zd_seeds.append(mrel)
                 zd_seeds.append(mrel + "_c")
-    for sub in ("models/df_zd_terrain", "models/df_zd_ziplines"):
+    for sub in ("models/df_zd_terrain", "models/df_zd_ziplines", "models/df_zd_doors"):
         d = G_ZD / sub
         if d.is_dir():
             for p in d.rglob("*.vmdl_c"):
@@ -136,7 +136,7 @@ def main():
         rk = zd_seeds.popleft()
         if rk in referenced_zd:
             continue
-        if not rk.startswith(("models/df_zd/", "materials/df_zd/")):
+        if not rk.startswith(("models/df_zd/", "materials/df_zd/", "models/df_zd_doors/")):
             continue
         p_rk = G_ZD / rk
         if not p_rk.is_file():
@@ -155,6 +155,7 @@ def main():
         "models/df_zd",
         "models/df_zd_terrain",
         "models/df_zd_ziplines",
+        "models/df_zd_doors",
         "lighting/postprocessing",
         "panorama/images/overheadmaps",
         "panorama/images/map_icons",
@@ -170,7 +171,11 @@ def main():
                     if (rel not in referenced_zd) and not rel.startswith(("materials/df_zd/terrain_zero_dam", "materials/df_zd/shared/", "materials/df_zd/mat_zipline_")):
                         continue
                 manifest[rel] = str(p)
-    print(f"[1/3] Staged Zero Dam map assets (referenced closure, terrain, ziplines, postprocess, radar): {len(manifest)}", flush=True)
+    cubemap_rel = f"maps/{MAP_NAME}/cubemaps/env_cubemap_array.vtex_c"
+    cubemap_file = G_ZD / cubemap_rel
+    if cubemap_rel not in zd_idx and cubemap_file.is_file():
+        manifest[cubemap_rel] = str(cubemap_file)
+    print(f"[1/3] Staged Zero Dam map assets (referenced closure, terrain, ziplines, doors, cubemaps, postprocess, radar): {len(manifest)}", flush=True)
 
     # 2. Extract shared DFCS gameplay HUDs, weapon SVGs, item/container models from SP_BASE_VPK (so Zero Dam is 100% playable with ItemSpawner!)
     sp_idx = read_vpk_index(SP_BASE_VPK)

@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 import time
+import uuid
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -25,6 +26,7 @@ CONTENT = ROOT / "content" / "tideprison"
 GAME = ROOT / "game" / "tideprison"
 MOD_DIR = CONTENT / "models" / "df_tp"
 TER_DIR = CONTENT / "models" / "df_tp_terrain"
+DOOR_DIR = CONTENT / "models" / "df_tp_doors"
 MAT_C = CONTENT / "materials" / "df_tp"
 MAT_G = GAME / "materials" / "df_tp"
 CS = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive")
@@ -200,6 +202,181 @@ def make_sphyl_ue(s):
     return V, np.asarray(faces, dtype=np.int32)
 
 
+def write_bin9_mesh_dmx(
+    path: Path,
+    positions: np.ndarray,
+    normals: np.ndarray | None,
+    uv0: np.ndarray | None,
+    uv1: np.ndarray | None,
+    tris: np.ndarray,
+    mat_name: str,
+    flip_v: bool = False,
+) -> bool:
+    """Write a pure-Python Valve DMX binary v9 (format model 22) mesh preserving texcoord$0 + texcoord$1."""
+    nverts = int(len(positions))
+    v_indices = np.arange(nverts, dtype=np.int32)
+    t_arr = np.asarray(tris, dtype=np.int32).reshape(-1, 3)
+    faces = np.full((len(t_arr), 4), -1, dtype=np.int32)
+    faces[:, :3] = t_arr
+    faces_flat = faces.reshape(-1)
+
+    vfmt = ["position$0"]
+    vattrs = [
+        ("jointCount", 2, 0),
+        ("flipVCoordinates", 4, bool(flip_v)),
+        ("position$0", 10 + 32, np.asarray(positions, dtype=np.float32)),
+        ("position$0Indices", 2 + 32, v_indices),
+    ]
+    if normals is not None and len(normals) == nverts:
+        vfmt.append("normal$0")
+        vattrs.extend([
+            ("normal$0", 10 + 32, np.asarray(normals, dtype=np.float32)),
+            ("normal$0Indices", 2 + 32, v_indices),
+        ])
+    if uv0 is not None and len(uv0) == nverts:
+        vfmt.append("texcoord$0")
+        vattrs.extend([
+            ("texcoord$0", 9 + 32, np.asarray(uv0, dtype=np.float32)),
+            ("texcoord$0Indices", 2 + 32, v_indices),
+        ])
+    if uv1 is not None and len(uv1) == nverts:
+        vfmt.append("texcoord$1")
+        vattrs.extend([
+            ("texcoord$1", 9 + 32, np.asarray(uv1, dtype=np.float32)),
+            ("texcoord$1Indices", 2 + 32, v_indices),
+        ])
+    vattrs.insert(0, ("vertexFormat", 5 + 32, vfmt))
+
+    elements = [
+        ("DmElement", "root", [("skeleton", 1, 1), ("model", 1, 1)]),
+        ("DmeModel", "model", [
+            ("transform", 1, 2), ("shape", 1, -1), ("visible", 4, True),
+            ("children", 1 + 32, [4]), ("jointList", 1 + 32, []), ("baseStates", 1 + 32, [3]), ("upAxis", 5, "Z"),
+        ]),
+        ("DmeTransform", "model_xf", [("position", 10, (0.0, 0.0, 0.0)), ("orientation", 13, (0.0, 0.0, 0.0, 1.0))]),
+        ("DmeTransformsList", "base", [("transforms", 1 + 32, [])]),
+        ("DmeDag", "mesh_dag", [("transform", 1, 5), ("shape", 1, 6), ("visible", 4, True), ("children", 1 + 32, [])]),
+        ("DmeTransform", "dag_xf", [("position", 10, (0.0, 0.0, 0.0)), ("orientation", 13, (0.0, 0.0, 0.0, 1.0))]),
+        ("DmeMesh", "mesh", [
+            ("visible", 4, True), ("bindState", 1, 7), ("currentState", 1, 7),
+            ("baseStates", 1 + 32, [7]), ("faceSets", 1 + 32, [8]), ("deltaStates", 1 + 32, []),
+        ]),
+        ("DmeVertexData", "bind", vattrs),
+        ("DmeFaceSet", mat_name, [("material", 1, 9), ("faces", 2 + 32, faces_flat)]),
+        ("DmeMaterial", mat_name, [("mtlName", 5, f"{mat_name}.vmat")]),
+    ]
+
+    strings = {"name"}
+    for etype, ename, attrs in elements:
+        strings.add(etype)
+        strings.add(ename)
+        for aname, atype, aval in attrs:
+            strings.add(aname)
+            if atype == 5:
+                strings.add(aval)
+    slist = sorted(strings)
+    smap = {s: i for i, s in enumerate(slist)}
+
+    chunks = [
+        b"<!-- dmx encoding binary 9 format model 22 -->\n\x00",
+        struct.pack("<i", 0),
+        struct.pack("<i", len(slist)),
+        b"\x00".join(s.encode("utf-8") for s in slist) + b"\x00",
+        struct.pack("<i", len(elements)),
+    ]
+    for ei, (etype, ename, _) in enumerate(elements):
+        chunks.append(struct.pack("<ii", smap[etype], smap[ename]))
+        chunks.append(uuid.uuid5(uuid.NAMESPACE_URL, f"dmx/{ei}/{etype}/{ename}").bytes_le)
+
+    for _, _, attrs in elements:
+        chunks.append(struct.pack("<i", len(attrs)))
+        for aname, atype, aval in attrs:
+            chunks.append(struct.pack("<iB", smap[aname], atype))
+            is_arr = atype > 32
+            bt = atype - 32 if is_arr else atype
+            if not is_arr:
+                if bt in (1, 2):
+                    chunks.append(struct.pack("<i", int(aval)))
+                elif bt == 3:
+                    chunks.append(struct.pack("<f", float(aval)))
+                elif bt == 4:
+                    chunks.append(struct.pack("<B", 1 if aval else 0))
+                elif bt == 5:
+                    chunks.append(struct.pack("<i", smap[aval]))
+                elif bt == 9:
+                    chunks.append(struct.pack("<2f", float(aval[0]), float(aval[1])))
+                elif bt == 10:
+                    chunks.append(struct.pack("<3f", float(aval[0]), float(aval[1]), float(aval[2])))
+                elif bt == 13:
+                    chunks.append(struct.pack("<4f", float(aval[0]), float(aval[1]), float(aval[2]), float(aval[3])))
+            else:
+                if bt == 5:
+                    chunks.append(struct.pack("<i", len(aval)))
+                    if aval:
+                        chunks.append(b"\x00".join(s.encode("utf-8") for s in aval) + b"\x00")
+                elif bt in (1, 2):
+                    arr = np.asarray(aval, dtype="<i4")
+                    chunks.append(struct.pack("<i", len(arr)))
+                    chunks.append(arr.tobytes())
+                elif bt == 3:
+                    arr = np.asarray(aval, dtype="<f4")
+                    chunks.append(struct.pack("<i", len(arr)))
+                    chunks.append(arr.tobytes())
+                elif bt == 9:
+                    arr = np.asarray(aval, dtype="<f4").reshape(-1, 2)
+                    chunks.append(struct.pack("<i", len(arr)))
+                    chunks.append(arr.tobytes())
+                elif bt == 10:
+                    arr = np.asarray(aval, dtype="<f4").reshape(-1, 3)
+                    chunks.append(struct.pack("<i", len(arr)))
+                    chunks.append(arr.tobytes())
+
+    blob = b"".join(chunks)
+    if path.exists() and path.read_bytes() == blob:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(blob)
+    return True
+
+
+def write_slot_obj(path: Path, pos_cs2: np.ndarray, nrm_cs2: np.ndarray | None, uv0: np.ndarray | None, tris: np.ndarray, omat: str) -> bool:
+    v_lines = [f"v {p[1]:.5f} {p[2]:.5f} {p[0]:.5f}\n" for p in pos_cs2]
+    vt_lines = [f"vt {u[0]:.5f} {1.0 - u[1]:.5f}\n" for u in uv0] if uv0 is not None else []
+    vn_lines = [f"vn {n[1]:.5f} {n[2]:.5f} {n[0]:.5f}\n" for n in nrm_cs2] if nrm_cs2 is not None else []
+    f_lines = [f"g grp_{omat}\nusemtl {omat}\n"]
+    has_uv = uv0 is not None
+    has_n = nrm_cs2 is not None
+    for a, b, c in tris:
+        va, vb, vc = int(a) + 1, int(b) + 1, int(c) + 1
+        if has_uv and has_n:
+            f_lines.append(f"f {va}/{va}/{va} {vb}/{vb}/{vb} {vc}/{vc}/{vc}\n")
+        elif has_uv:
+            f_lines.append(f"f {va}/{va} {vb}/{vb} {vc}/{vc}\n")
+        elif has_n:
+            f_lines.append(f"f {va}//{va} {vb}//{vb} {vc}//{vc}\n")
+        else:
+            f_lines.append(f"f {va} {vb} {vc}\n")
+    txt = "".join(v_lines) + "".join(vt_lines) + "".join(vn_lines) + "".join(f_lines)
+    if path.exists() and path.read_text(encoding="ascii", errors="ignore") == txt:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(txt, encoding="ascii")
+    return True
+
+
+def _check_uv1_valid(uv1: np.ndarray | None, tris: np.ndarray) -> bool:
+    if uv1 is None or len(uv1) == 0 or len(tris) == 0:
+        return False
+    if not np.all(np.isfinite(uv1)):
+        return False
+    if float(uv1.min()) < -0.01 or float(uv1.max()) > 1.01:
+        return False
+    e1 = uv1[tris[:, 1]] - uv1[tris[:, 0]]
+    e2 = uv1[tris[:, 2]] - uv1[tris[:, 0]]
+    area = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+    return float(area.sum()) > 1e-6
+
+
 def write_simple_obj(path: Path, V: np.ndarray, F: np.ndarray, flip_winding: bool = True):
     lines = []
     for x, y, z in V:
@@ -214,7 +391,7 @@ def write_simple_obj(path: Path, V: np.ndarray, F: np.ndarray, flip_winding: boo
 
 
 def build_one_model(args):
-    h16, mat_hash_by_path, compiled_vmat_hashes = args
+    h16, mat_hash_by_path, compiled_vmat_hashes, decal_clone_map, is_decal_mesh = args
     src_dir = ASSETS / "meshes" / h16
     meta_p = src_dir / "meta.json"
     glb_p = src_dir / f"{h16}.glb"
@@ -231,43 +408,55 @@ def build_one_model(args):
     vis_obj = out_dir / f"m_{h16}.obj"
     vmdl_p = MOD_DIR / f"m_{h16}.vmdl"
 
-    # Build slot name -> vmat path mapping
+    # Build UE slot index + name -> vmat path mapping (Bug 2 slot alignment + Bug 3 decal isolation)
     mats_meta = meta.get("materials") or []
     slot_to_vmat = {}
     gltf_mats = j.get("materials") or []
-    name_to_vmat = {}
+    name_to_info = {}
     for sm in mats_meta:
         mp = sm.get("material") or ""
         mh = mat_hash_by_path.get(mp)
-        vmat_rel = f"materials/df_tp/mat_{mh}.vmat" if (mh and mh in compiled_vmat_hashes) else "materials/df_tp/mat_fallback.vmat"
-        sn = (sm.get("name") or f"slot_{sm['slot']}").strip()
-        slot_to_vmat[sm["slot"]] = vmat_rel
-        name_to_vmat[sn.lower()] = vmat_rel
+        if mh and mh in compiled_vmat_hashes:
+            if is_decal_mesh and mh in decal_clone_map:
+                vmat_rel = f"materials/df_tp/{decal_clone_map[mh]}.vmat"
+            else:
+                vmat_rel = f"materials/df_tp/mat_{mh}.vmat"
+        else:
+            vmat_rel = "materials/df_tp/mat_fallback.vmat"
+        ue_slot = int(sm["slot"])
+        sn = (sm.get("name") or f"slot_{ue_slot}").strip()
+        slot_to_vmat[ue_slot] = vmat_rel
+        name_to_info[sn.lower()] = (vmat_rel, ue_slot)
         if mp:
             aname = mp.split(".")[-1].strip().lower()
-            name_to_vmat.setdefault(aname, vmat_rel)
+            name_to_info.setdefault(aname, (vmat_rel, ue_slot))
 
-    # Resolve each glTF material index -> unique OBJ material name "slot_i" and vmat
-    remaps = []
+    # Resolve each glTF material index -> ("slot_i", vmat_rel, ue_slot)
+    remaps_info = []
     gmat_to_objmat = {}
     used_objmats = set()
     for gi, gm in enumerate(gltf_mats):
         gname = (gm.get("name") or "").strip().lower()
-        vmat_rel = name_to_vmat.get(gname) or slot_to_vmat.get(gi) or "materials/df_tp/mat_fallback.vmat"
+        if gname in name_to_info:
+            vmat_rel, ue_slot = name_to_info[gname]
+        else:
+            vmat_rel = slot_to_vmat.get(gi, "materials/df_tp/mat_fallback.vmat")
+            ue_slot = gi
         omat = f"slot_{gi}"
         gmat_to_objmat[gi] = omat
         if omat not in used_objmats:
             used_objmats.add(omat)
-            remaps.append((omat, vmat_rel))
-    if not remaps:
-        remaps.append(("slot_0", slot_to_vmat.get(0, "materials/df_tp/mat_fallback.vmat")))
+            remaps_info.append((omat, vmat_rel, ue_slot))
+    if not remaps_info:
+        remaps_info.append(("slot_0", slot_to_vmat.get(0, "materials/df_tp/mat_fallback.vmat"), 0))
 
     mname_low = (meta.get("name") or "").lower()
     is_water_plane = ("waterplan" in mname_low) or (mname_low == "plane")
     if is_water_plane:
-        remaps = [(omat, "materials/df_tp/mat_tide_ocean.vmat") for omat, _ in remaps]
+        remaps_info = [(omat, "materials/df_tp/mat_tide_ocean.vmat", ue_slot) for omat, _, ue_slot in remaps_info]
+    remaps = [(o, v) for o, v, _ in remaps_info]
 
-    # Write visual OBJ in ModelDoc OBJ coordinates: GLB (gx,gy,gz) -> (-36*gz, 36*gy, 36*gx) (det=+1!)
+    # Write merged m_<h16>.obj AND collect per-slot CS2 geometry for DMX / per-slot RenderMeshFile!
     v_lines = []
     vt_lines = []
     vn_lines = []
@@ -277,13 +466,15 @@ def build_one_model(args):
     vn_off = 0
     total_tris = 0
 
+    slot_geoms: dict[str, dict] = {}
+    all_uv1_valid = not is_water_plane
+
     for mesh in j["meshes"]:
         for prim in mesh.get("primitives", []):
             attrs = prim.get("attributes", {})
             if "POSITION" not in attrs:
                 continue
             pos = read_accessor(j, buf, attrs["POSITION"]).astype(np.float64)
-            # GLB (gx=ue_x/100, gy=ue_z/100, gz=ue_y/100) -> ModelDoc OBJ (-36*gz, 36*gy, 36*gx)
             ox = -36.0 * pos[:, 2]
             oy = 36.0 * pos[:, 1]
             oz = 36.0 * pos[:, 0]
@@ -291,26 +482,47 @@ def build_one_model(args):
                 v_lines.append(f"v {x:.5f} {y:.5f} {z:.5f}\n")
 
             has_uv = "TEXCOORD_0" in attrs
+            uv = read_accessor(j, buf, attrs["TEXCOORD_0"]).astype(np.float64) if has_uv else None
             if has_uv:
-                uv = read_accessor(j, buf, attrs["TEXCOORD_0"]).astype(np.float64)
                 for u, v in uv:
                     vt_lines.append(f"vt {u:.5f} {1.0 - v:.5f}\n")
 
+            has_uv1 = "TEXCOORD_1" in attrs
+            uv1 = read_accessor(j, buf, attrs["TEXCOORD_1"]).astype(np.float64) if has_uv1 else None
+
             has_n = "NORMAL" in attrs
+            nrm = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64) if has_n else None
             if has_n:
-                nrm = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64)
                 for nx, ny, nz in zip(-nrm[:, 2], nrm[:, 1], nrm[:, 0]):
                     vn_lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}\n")
 
             mi = prim.get("material", 0)
             omat = gmat_to_objmat.get(mi, "slot_0")
-            # CRITICAL: Source 2 ModelDoc OBJ importer silently drops slot_1+ unless each usemtl has its own 'g' group!
             f_lines.append(f"g grp_{omat}\nusemtl {omat}\n")
 
             if "indices" in prim:
                 idx = read_accessor(j, buf, prim["indices"]).astype(np.int64).reshape(-1, 3)
             else:
                 idx = np.arange(len(pos), dtype=np.int64).reshape(-1, 3)
+
+            sg = slot_geoms.setdefault(omat, {"pos": [], "nrm": [], "uv0": [], "uv1": [], "tris": [], "vbase": 0, "has_n": True, "has_uv": True, "has_uv1": True})
+            if not _check_uv1_valid(uv1, idx):
+                all_uv1_valid = False
+                sg["has_uv1"] = False
+
+            sg["pos"].append(np.stack([oz, ox, oy], axis=-1).astype(np.float32))
+            if has_n:
+                sg["nrm"].append(np.stack([nrm[:, 0], -nrm[:, 2], nrm[:, 1]], axis=-1).astype(np.float32))
+            else:
+                sg["has_n"] = False
+            if has_uv:
+                sg["uv0"].append(uv.astype(np.float32))
+            else:
+                sg["has_uv"] = False
+            if sg["has_uv1"] and uv1 is not None:
+                sg["uv1"].append(uv1.astype(np.float32))
+            sg["tris"].append(idx.astype(np.int32) + sg["vbase"])
+            sg["vbase"] += len(pos)
 
             for a, b, c in idx:
                 va, vb, vc = int(a) + 1 + v_off, int(b) + 1 + v_off, int(c) + 1 + v_off
@@ -340,6 +552,54 @@ def build_one_model(args):
     obj_changed = (not vis_obj.exists()) or (vis_obj.read_text(encoding="ascii", errors="ignore") != obj_txt)
     if obj_changed:
         vis_obj.write_text(obj_txt, encoding="ascii")
+
+    # Emit per-slot RenderMeshFiles (Bug 2 multi-slot fix + Bug 5 TEXCOORD1 DMX export)
+    active_slots = [(o, v, s) for o, v, s in remaps_info if o in slot_geoms and slot_geoms[o]["vbase"] > 0]
+    if not active_slots:
+        return None
+    remaps_info = active_slots
+    remaps = [(o, v) for o, v, _ in remaps_info]
+    is_multi = len(remaps_info) > 1
+    mesh_changed = obj_changed
+    render_mesh_children = []
+
+    for omat, _, _ in remaps_info:
+        sg = slot_geoms[omat]
+        p_arr = np.vstack(sg["pos"])
+        n_arr = np.vstack(sg["nrm"]) if sg["has_n"] and sg["nrm"] else None
+        u0_arr = np.vstack(sg["uv0"]) if sg["has_uv"] and sg["uv0"] else None
+        u1_arr = np.vstack(sg["uv1"]) if (all_uv1_valid and sg["has_uv1"] and sg["uv1"]) else None
+        t_arr = np.vstack(sg["tris"])
+
+        if all_uv1_valid and u1_arr is not None:
+            fname = f"{omat}.dmx" if is_multi else f"m_{h16}.dmx"
+            if write_bin9_mesh_dmx(out_dir / fname, p_arr, n_arr, u0_arr, u1_arr, t_arr, omat, flip_v=False):
+                mesh_changed = True
+            rel_mesh = f"models/df_tp/{h16}/{fname}"
+        elif is_multi:
+            fname = f"{omat}.obj"
+            if write_slot_obj(out_dir / fname, p_arr, n_arr, u0_arr, t_arr, omat):
+                mesh_changed = True
+            rel_mesh = f"models/df_tp/{h16}/{fname}"
+        else:
+            rel_mesh = f"models/df_tp/{h16}/m_{h16}.obj"
+
+        render_mesh_children.append(
+            '\t\t\t\t\t{\n'
+            '\t\t\t\t\t\t_class = "RenderMeshFile"\n'
+            f'\t\t\t\t\t\tfilename = "{rel_mesh}"\n'
+            '\t\t\t\t\t\timport_scale = 1.0\n'
+            '\t\t\t\t\t},\n'
+        )
+    render_mesh_block = (
+        '\t\t\t{\n'
+        '\t\t\t\t_class = "RenderMeshList"\n'
+        '\t\t\t\tchildren =\n'
+        '\t\t\t\t[\n'
+        + "".join(render_mesh_children)
+        + '\t\t\t\t]\n'
+        '\t\t\t},\n'
+    )
 
     # Build UE4 Physics Shape(s)
     is_non_solid = is_water_plane or any(k in mname_low for k in NON_SOLID_KEYWORDS)
@@ -470,17 +730,7 @@ def build_one_model(args):
         '\t\t\t\t]\n'
         '\t\t\t},\n'
         f'{phys_block}'
-        '\t\t\t{\n'
-        '\t\t\t\t_class = "RenderMeshList"\n'
-        '\t\t\t\tchildren =\n'
-        '\t\t\t\t[\n'
-        '\t\t\t\t\t{\n'
-        '\t\t\t\t\t\t_class = "RenderMeshFile"\n'
-        f'\t\t\t\t\t\tfilename = "models/df_tp/{h16}/m_{h16}.obj"\n'
-        '\t\t\t\t\t\timport_scale = 1.0\n'
-        '\t\t\t\t\t},\n'
-        '\t\t\t\t]\n'
-        '\t\t\t},\n'
+        f'{render_mesh_block}'
         '\t\t]\n'
         '\t\tmodel_archetype = ""\n'
         '\t\tprimary_associated_entity = ""\n'
@@ -491,11 +741,11 @@ def build_one_model(args):
     vmdl_changed = (not vmdl_p.exists()) or (vmdl_p.read_text(encoding="utf-8-sig") != vmdl_txt)
     if vmdl_changed:
         vmdl_p.write_text(vmdl_txt, encoding="utf-8")
-    return (str(vmdl_p), obj_changed or vmdl_changed, remaps, phys_block)
+    return (str(vmdl_p), mesh_changed or vmdl_changed, remaps_info, phys_block, render_mesh_block, all_uv1_valid, total_tris, is_decal_mesh)
 
 
-def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: dict, compiled_vmat_hashes: set):
-    """Build lightweight .vmdl variants for multi-slot OverrideMaterials (reusing identical .obj + physics hulls!)."""
+def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: dict, compiled_vmat_hashes: set, decal_clone_map: dict):
+    """Build lightweight .vmdl variants for multi-slot OverrideMaterials using UE meta.json slot mapping & per-slot RenderMeshFiles."""
     ov_map = {}
     ov_targets = []
     seen_ov = {}
@@ -525,12 +775,16 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
             continue
         seen_ov[vmdl_name] = True
 
-        base_remaps, phys_block = base_info_by_hash[h16]
+        base_remaps_info, phys_block, render_mesh_block, is_decal_mesh = base_info_by_hash[h16]
+        base_remaps = [(o, v) for o, v, _ in base_remaps_info]
         new_remaps = []
-        for idx, (omat, old_vmat) in enumerate(base_remaps):
-            oh = ov_hashes[idx] if idx < len(ov_hashes) else ""
+        for omat, old_vmat, ue_slot in base_remaps_info:
+            oh = ov_hashes[ue_slot] if ue_slot < len(ov_hashes) else ""
             if oh and oh in compiled_vmat_hashes:
-                new_remaps.append((omat, f"materials/df_tp/mat_{oh}.vmat"))
+                if is_decal_mesh and oh in decal_clone_map:
+                    new_remaps.append((omat, f"materials/df_tp/{decal_clone_map[oh]}.vmat"))
+                else:
+                    new_remaps.append((omat, f"materials/df_tp/mat_{oh}.vmat"))
             else:
                 new_remaps.append((omat, old_vmat))
         # Skip if identical to base model remaps
@@ -563,17 +817,7 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
             '\t\t\t\t]\n'
             '\t\t\t},\n'
             f'{phys_block}'
-            '\t\t\t{\n'
-            '\t\t\t\t_class = "RenderMeshList"\n'
-            '\t\t\t\tchildren =\n'
-            '\t\t\t\t[\n'
-            '\t\t\t\t\t{\n'
-            '\t\t\t\t\t\t_class = "RenderMeshFile"\n'
-            f'\t\t\t\t\t\tfilename = "models/df_tp/{h16}/m_{h16}.obj"\n'
-            '\t\t\t\t\t\timport_scale = 1.0\n'
-            '\t\t\t\t\t},\n'
-            '\t\t\t\t]\n'
-            '\t\t\t},\n'
+            f'{render_mesh_block}'
             '\t\t]\n'
             '\t\tmodel_archetype = ""\n'
             '\t\tprimary_associated_entity = ""\n'
@@ -585,7 +829,8 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
         changed = (not vp.exists()) or (vp.read_text(encoding="utf-8-sig") != vmdl_txt)
         if changed:
             vp.write_text(vmdl_txt, encoding="utf-8")
-        if changed or not (GAME / "models" / "df_tp" / f"{vmdl_name}.vmdl_c").exists():
+        vc_ov = GAME / "models" / "df_tp" / f"{vmdl_name}.vmdl_c"
+        if changed or (not vc_ov.exists()) or (vp.stat().st_mtime > vc_ov.stat().st_mtime):
             ov_targets.append(str(vp))
 
     (EXTRACTED / "override_vmdl_map.json").write_text(json.dumps(ov_map, indent=2), encoding="utf-8")
@@ -943,6 +1188,30 @@ def build_terrain_models():
             ia, ib, ic = key_to_obj_idx[ka], key_to_obj_idx[kb], key_to_obj_idx[kc]
             f_lines.append(f"f {ia}/{ia} {ib}/{ib} {ic}/{ic}\n")
         obj_p.write_text("".join(v_lines) + "".join(vt_lines) + "".join(f_lines), encoding="ascii")
+
+        # Write DMX with texcoord$0 + texcoord$1 (1:1 planar [0,1] terrain UVs, flip_v=True matches OBJ vt)
+        dmx_p = TER_DIR / f"{cname}.dmx"
+        t_pos = np.stack([
+            arr_xyz[:, 0] - chunk_cs2[0],
+            arr_xyz[:, 1] - chunk_cs2[1],
+            arr_xyz[:, 2] - chunk_cs2[2],
+        ], axis=-1).astype(np.float32)
+        t_tris = np.asarray(
+            [[key_to_obj_idx[ka] - 1, key_to_obj_idx[kb] - 1, key_to_obj_idx[kc] - 1] for ka, kb, kc in kept_tris],
+            dtype=np.int32,
+        )
+        t_nrm = np.zeros_like(t_pos, dtype=np.float64)
+        e1 = t_pos[t_tris[:, 1]] - t_pos[t_tris[:, 0]]
+        e2 = t_pos[t_tris[:, 2]] - t_pos[t_tris[:, 0]]
+        fn = np.cross(e1, e2)
+        np.add.at(t_nrm, t_tris[:, 0], fn)
+        np.add.at(t_nrm, t_tris[:, 1], fn)
+        np.add.at(t_nrm, t_tris[:, 2], fn)
+        nlen = np.linalg.norm(t_nrm, axis=-1, keepdims=True)
+        t_nrm = np.where(nlen > 1e-8, t_nrm / np.maximum(nlen, 1e-8), np.array([[0.0, 0.0, 1.0]])).astype(np.float32)
+        t_uv = np.asarray([[vert_coords[k][3], vert_coords[k][4]] for k in ordered_keys], dtype=np.float32)
+        write_bin9_mesh_dmx(dmx_p, t_pos, t_nrm, t_uv, t_uv, t_tris, "terrain_mat", flip_v=True)
+
         vmdl_p.write_text(
             '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc32:version{c5dcef98-b629-46ab-88e3-a17c005c935e} -->\n'
             '{\n\trootNode =\n\t{\n\t\t_class = "RootNode"\n\t\tchildren =\n\t\t[\n'
@@ -961,7 +1230,7 @@ def build_terrain_models():
             '\t\t\t\t]\n\t\t\t},\n'
             '\t\t\t{\n\t\t\t\t_class = "RenderMeshList"\n\t\t\t\tchildren =\n\t\t\t\t[\n'
             '\t\t\t\t\t{\n\t\t\t\t\t\t_class = "RenderMeshFile"\n'
-            f'\t\t\t\t\t\tfilename = "models/df_tp_terrain/{cname}.obj"\n\t\t\t\t\t\timport_scale = 1.0\n\t\t\t\t\t}},\n'
+            f'\t\t\t\t\t\tfilename = "models/df_tp_terrain/{cname}.dmx"\n\t\t\t\t\t\timport_scale = 1.0\n\t\t\t\t\t}},\n'
             '\t\t\t\t]\n\t\t\t},\n'
             '\t\t]\n\t\tmodel_archetype = ""\n\t\tprimary_associated_entity = ""\n\t\tanim_graph_name = ""\n\t}\n}\n',
             encoding="utf-8",
@@ -1102,74 +1371,379 @@ def build_terrain_models():
     print(f"Built {len(terrain_vmdls)-1} Tide Prison terrain chunks + 1 seamless ocean surface ({len(ocean_cells)} cells -> {len(merged_rects)} ocean rects + {len(INTERIOR_WATER_BASINS)} interior water rects)", flush=True)
     return [str(ocean_vmat), str(ter_vmat)] + terrain_vmdls
 
+def _compute_door_hinge_transform(pts_cs2: np.ndarray) -> tuple[np.ndarray, float]:
+    mn = pts_cs2.min(axis=0)
+    mx = pts_cs2.max(axis=0)
+    span = mx - mn
+    if span[1] > span[0] * 1.5:
+        if abs(mn[1]) <= 3.0 and mx[1] > 10.0:
+            hy = 0.0
+            yaw_delta = 90.0
+        elif abs(mx[1]) <= 3.0 and mn[1] < -10.0:
+            hy = 0.0
+            yaw_delta = -90.0
+        else:
+            hy = float(mn[1])
+            yaw_delta = 90.0
+        hx = 0.0 if abs(mn[0] + mx[0]) <= 3.0 else float(0.5 * (mn[0] + mx[0]))
+    else:
+        if abs(mn[0]) <= 3.0 and mx[0] > 10.0:
+            hx = 0.0
+            yaw_delta = 0.0
+        elif abs(mx[0]) <= 3.0 and mn[0] < -10.0:
+            hx = 0.0
+            yaw_delta = 180.0
+        else:
+            hx = float(mn[0])
+            yaw_delta = 0.0
+        hy = 0.0 if (mn[1] <= 1.0 and mx[1] >= -1.0) else float(0.5 * (mn[1] + mx[1]))
+    return np.array([hx, hy, 0.0], dtype=np.float64), float(yaw_delta)
+
+
+def build_door_models(mi: dict, mat_hash_by_path: dict, compiled_vmat_hashes: set) -> list[str]:
+    """Build hinge-normalized door VMDLs under models/df_tp_doors/ and write extracted/door_models_manifest.json."""
+    cat_p = EXTRACTED / "door_bp_catalog.json"
+    if not cat_p.is_file():
+        print("No door_bp_catalog.json found; skipping door model generation.", flush=True)
+        return []
+    DOOR_DIR.mkdir(parents=True, exist_ok=True)
+    cat = json.loads(cat_p.read_text(encoding="utf-8-sig"))
+
+    unique_pairs: dict[str, tuple[str, tuple[str, ...]]] = {}
+    for bp in cat:
+        for comp in bp.get("components") or []:
+            if comp.get("role") != "leaf":
+                continue
+            m = comp.get("mesh") or ""
+            info = mi.get(m)
+            if not info:
+                continue
+            h16 = info["hash"]
+            om = comp.get("overrideMats") or []
+            ov_hashes = tuple((mat_hash_by_path.get(x, "") if x else "") for x in om)
+            if not any(ov_hashes):
+                ov_hashes = ()
+            key_str = f"{h16}|" + ",".join(ov_hashes)
+            if key_str not in unique_pairs:
+                unique_pairs[key_str] = (h16, ov_hashes)
+
+    manifest = {}
+    door_targets = []
+    for key_str, (h16, ov_hashes) in sorted(unique_pairs.items()):
+        src_dir = ASSETS / "meshes" / h16
+        meta_p = src_dir / "meta.json"
+        glb_p = src_dir / f"{h16}.glb"
+        if not meta_p.exists() or not glb_p.exists():
+            continue
+        meta = json.loads(meta_p.read_text(encoding="utf-8-sig"))
+        j, buf = read_glb(glb_p)
+        if j is None or not j.get("meshes"):
+            continue
+
+        all_pts = []
+        for mesh in j["meshes"]:
+            for prim in mesh.get("primitives", []):
+                attrs = prim.get("attributes", {})
+                if "POSITION" not in attrs:
+                    continue
+                pos = read_accessor(j, buf, attrs["POSITION"]).astype(np.float64)
+                all_pts.append(np.stack([36.0 * pos[:, 0], -36.0 * pos[:, 2], 36.0 * pos[:, 1]], axis=-1))
+        if not all_pts:
+            continue
+        pts_all_cs2 = np.vstack(all_pts)
+        hinge_off, yaw_delta = _compute_door_hinge_transform(pts_all_cs2)
+        rad = math.radians(-yaw_delta)
+        c_r, s_r = math.cos(rad), math.sin(rad)
+        Rz_inv = np.array([[c_r, -s_r, 0.0], [s_r, c_r, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+
+        mats_meta = meta.get("materials") or []
+        slot_to_vmat = {}
+        name_to_info = {}
+        for sm in mats_meta:
+            mp = sm.get("material") or ""
+            mh = mat_hash_by_path.get(mp)
+            vmat_rel = f"materials/df_tp/mat_{mh}.vmat" if (mh and mh in compiled_vmat_hashes) else "materials/df_tp/mat_fallback.vmat"
+            ue_slot = int(sm["slot"])
+            sn = (sm.get("name") or f"slot_{ue_slot}").strip()
+            slot_to_vmat[ue_slot] = vmat_rel
+            name_to_info[sn.lower()] = (vmat_rel, ue_slot)
+            if mp:
+                name_to_info.setdefault(mp.split(".")[-1].strip().lower(), (vmat_rel, ue_slot))
+
+        gltf_mats = j.get("materials") or []
+        remaps = []
+        gmat_to_objmat = {}
+        used_objmats = set()
+        for gi, gm in enumerate(gltf_mats):
+            gname = (gm.get("name") or "").strip().lower()
+            if gname in name_to_info:
+                base_vmat, ue_slot = name_to_info[gname]
+            else:
+                base_vmat, ue_slot = slot_to_vmat.get(gi, "materials/df_tp/mat_fallback.vmat"), gi
+            oh = ov_hashes[ue_slot] if ue_slot < len(ov_hashes) else ""
+            vmat_rel = f"materials/df_tp/mat_{oh}.vmat" if (oh and oh in compiled_vmat_hashes) else base_vmat
+            omat = f"slot_{gi}"
+            gmat_to_objmat[gi] = omat
+            if omat not in used_objmats:
+                used_objmats.add(omat)
+                remaps.append((omat, vmat_rel))
+        if not remaps:
+            oh = ov_hashes[0] if ov_hashes else ""
+            v0 = f"materials/df_tp/mat_{oh}.vmat" if (oh and oh in compiled_vmat_hashes) else slot_to_vmat.get(0, "materials/df_tp/mat_fallback.vmat")
+            remaps.append(("slot_0", v0))
+
+        slot_geoms: dict[str, dict] = {}
+        norm_pts_all = []
+        for mesh in j["meshes"]:
+            for prim in mesh.get("primitives", []):
+                attrs = prim.get("attributes", {})
+                if "POSITION" not in attrs:
+                    continue
+                pos = read_accessor(j, buf, attrs["POSITION"]).astype(np.float64)
+                cs2_p = np.stack([36.0 * pos[:, 0], -36.0 * pos[:, 2], 36.0 * pos[:, 1]], axis=-1)
+                norm_p = ((cs2_p - hinge_off) @ Rz_inv.T).astype(np.float32)
+                norm_pts_all.append(norm_p)
+                has_n = "NORMAL" in attrs
+                if has_n:
+                    nrm = read_accessor(j, buf, attrs["NORMAL"]).astype(np.float64)
+                    cs2_n = np.stack([nrm[:, 0], -nrm[:, 2], nrm[:, 1]], axis=-1)
+                    norm_n = (cs2_n @ Rz_inv.T).astype(np.float32)
+                else:
+                    norm_n = None
+                has_uv = "TEXCOORD_0" in attrs
+                uv0 = read_accessor(j, buf, attrs["TEXCOORD_0"]).astype(np.float32) if has_uv else None
+                has_uv1 = "TEXCOORD_1" in attrs
+                uv1 = read_accessor(j, buf, attrs["TEXCOORD_1"]).astype(np.float32) if has_uv1 else None
+                idx = read_accessor(j, buf, prim["indices"]).astype(np.int32).reshape(-1, 3) if "indices" in prim else np.arange(len(pos), dtype=np.int32).reshape(-1, 3)
+
+                mi_idx = prim.get("material", 0)
+                omat = gmat_to_objmat.get(mi_idx, "slot_0")
+                sg = slot_geoms.setdefault(omat, {"pos": [], "nrm": [], "uv0": [], "uv1": [], "tris": [], "vbase": 0, "has_n": True, "has_uv": True, "has_uv1": True})
+                sg["pos"].append(norm_p)
+                if norm_n is not None:
+                    sg["nrm"].append(norm_n)
+                else:
+                    sg["has_n"] = False
+                if uv0 is not None:
+                    sg["uv0"].append(uv0)
+                else:
+                    sg["has_uv"] = False
+                if _check_uv1_valid(uv1, idx):
+                    sg["uv1"].append(uv1)
+                else:
+                    sg["has_uv1"] = False
+                sg["tris"].append(idx + sg["vbase"])
+                sg["vbase"] += len(pos)
+
+        active_remaps = [(o, v) for o, v in remaps if o in slot_geoms and slot_geoms[o]["vbase"] > 0]
+        if not active_remaps or not norm_pts_all:
+            continue
+
+        if any(ov_hashes):
+            ov8 = hashlib.sha256(key_str.encode("utf-8")).hexdigest()[:8]
+            door_id = f"{h16}_ov_{ov8}"
+        else:
+            door_id = h16
+        d_sub = DOOR_DIR / door_id
+        d_sub.mkdir(parents=True, exist_ok=True)
+        mesh_changed = False
+        rm_children = []
+        for omat, _ in active_remaps:
+            sg = slot_geoms[omat]
+            p_arr = np.vstack(sg["pos"])
+            n_arr = np.vstack(sg["nrm"]) if sg["has_n"] and sg["nrm"] else None
+            u0_arr = np.vstack(sg["uv0"]) if sg["has_uv"] and sg["uv0"] else None
+            u1_arr = np.vstack(sg["uv1"]) if sg["has_uv1"] and sg["uv1"] else None
+            t_arr = np.vstack(sg["tris"])
+            fname = f"{omat}.dmx"
+            if write_bin9_mesh_dmx(d_sub / fname, p_arr, n_arr, u0_arr, u1_arr, t_arr, omat, flip_v=False):
+                mesh_changed = True
+            rm_children.append(
+                '\t\t\t\t\t{\n'
+                '\t\t\t\t\t\t_class = "RenderMeshFile"\n'
+                f'\t\t\t\t\t\tfilename = "models/df_tp_doors/{door_id}/{fname}"\n'
+                '\t\t\t\t\t\timport_scale = 1.0\n'
+                '\t\t\t\t\t},\n'
+            )
+
+        remap_str = "".join(f'\t\t\t\t\t\t\t{{ from = "{a}.vmat" to = "{b}" }},\n' for a, b in active_remaps)
+        vmdl_p = DOOR_DIR / f"d_{door_id}.vmdl"
+        vmdl_txt = (
+            '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc32:version{c5dcef98-b629-46ab-88e3-a17c005c935e} -->\n'
+            '{\n'
+            '\trootNode =\n'
+            '\t{\n'
+            '\t\t_class = "RootNode"\n'
+            '\t\tchildren =\n'
+            '\t\t[\n'
+            '\t\t\t{\n'
+            '\t\t\t\t_class = "MaterialGroupList"\n'
+            '\t\t\t\tchildren =\n'
+            '\t\t\t\t[\n'
+            '\t\t\t\t\t{\n'
+            '\t\t\t\t\t\t_class = "DefaultMaterialGroup"\n'
+            '\t\t\t\t\t\tremaps =\n'
+            '\t\t\t\t\t\t[\n'
+            f'{remap_str}'
+            '\t\t\t\t\t\t]\n'
+            '\t\t\t\t\t\tuse_global_default = false\n'
+            '\t\t\t\t\t\tglobal_default_material = ""\n'
+            '\t\t\t\t\t},\n'
+            '\t\t\t\t]\n'
+            '\t\t\t},\n'
+            '\t\t\t{\n'
+            '\t\t\t\t_class = "PhysicsShapeList"\n'
+            '\t\t\t\tchildren =\n'
+            '\t\t\t\t[\n'
+            '\t\t\t\t\t{\n'
+            '\t\t\t\t\t\t_class = "PhysicsHullFromRender"\n'
+            '\t\t\t\t\t\tparent_bone = ""\n'
+            '\t\t\t\t\t\tsurface_prop = "default"\n'
+            '\t\t\t\t\t\tcollision_tags = "solid"\n'
+            '\t\t\t\t\t\tfaceMergeAngle = 20.0\n'
+            '\t\t\t\t\t\tmaxHullVertices = 24\n'
+            '\t\t\t\t\t\toptimization_algorithm = "IFR"\n'
+            '\t\t\t\t\t\trenderMeshList = []\n'
+            '\t\t\t\t\t},\n'
+            '\t\t\t\t]\n'
+            '\t\t\t},\n'
+            '\t\t\t{\n'
+            '\t\t\t\t_class = "RenderMeshList"\n'
+            '\t\t\t\tchildren =\n'
+            '\t\t\t\t[\n'
+            + "".join(rm_children)
+            + '\t\t\t\t]\n'
+            '\t\t\t},\n'
+            '\t\t]\n'
+            '\t\tmodel_archetype = ""\n'
+            '\t\tprimary_associated_entity = ""\n'
+            '\t\tanim_graph_name = ""\n'
+            '\t}\n'
+            '}\n'
+        )
+        vmdl_changed = (not vmdl_p.exists()) or (vmdl_p.read_text(encoding="utf-8-sig") != vmdl_txt)
+        if vmdl_changed:
+            vmdl_p.write_text(vmdl_txt, encoding="utf-8")
+        vc_door = GAME / "models" / "df_tp_doors" / f"d_{door_id}.vmdl_c"
+        if mesh_changed or vmdl_changed or (not vc_door.exists()) or (vmdl_p.stat().st_mtime > vc_door.stat().st_mtime):
+            door_targets.append(str(vmdl_p))
+
+        norm_stacked = np.vstack(norm_pts_all)
+        manifest[key_str] = {
+            "vmdl": f"models/df_tp_doors/d_{door_id}.vmdl",
+            "hinge_offset_cs2": [round(float(x), 4) for x in hinge_off],
+            "hinge_yaw_delta_deg": float(yaw_delta),
+            "local_bounds_cs2": [
+                [round(float(x), 3) for x in norm_stacked.min(axis=0)],
+                [round(float(x), 3) for x in norm_stacked.max(axis=0)],
+            ],
+        }
+
+    (EXTRACTED / "door_models_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"Prepared {len(manifest)} hinge-normalized door models ({len(door_targets)} new/changed to compile)", flush=True)
+    return door_targets
+
+
 def main():
     t0 = time.time()
     MOD_DIR.mkdir(parents=True, exist_ok=True)
+    no_compile = ("--no-compile" in sys.argv) or ("--skip-rc" in sys.argv)
 
     mm = json.loads((ASSETS / "materials_meta.json").read_text(encoding="utf-8-sig"))
     mat_hash_by_path = {mp: info["hash"] for mp, info in mm.items()}
-    compiled_vmat_hashes = {p.name[4:-7] for p in MAT_G.glob("mat_*.vmat_c")}
-    print(f"Loaded {len(compiled_vmat_hashes)} compiled Tide Prison materials.", flush=True)
+    compiled_vmat_hashes = set()
+    for p in MAT_G.glob("mat_*.vmat_c"):
+        stem = p.name[:-7]
+        if stem.startswith("mat_") and not stem.endswith("_decal"):
+            compiled_vmat_hashes.add(stem[4:])
+    decal_clone_map = {}
+    dcm_p = EXTRACTED / "decal_clone_map.json"
+    if dcm_p.is_file():
+        raw_dcm = json.loads(dcm_p.read_text(encoding="utf-8-sig"))
+        for bh16, clone_stem in raw_dcm.items():
+            if (MAT_G / f"{clone_stem}.vmat_c").is_file() or no_compile:
+                decal_clone_map[bh16] = clone_stem
+    print(f"Loaded {len(compiled_vmat_hashes)} compiled Tide Prison materials (+{len(decal_clone_map)} decal clones).", flush=True)
 
     # 1. Build terrain chunks + terrain material
     terrain_targets = build_terrain_models()
 
-    # 2. Build all 3,086 static mesh VMDLs in parallel
+    # 2. Build all static mesh VMDLs in parallel
     mi = json.loads((ASSETS / "mesh_index.json").read_text(encoding="utf-8-sig"))
+    decal_hashes = set()
+    for mpath_m, minfo in mi.items():
+        if "decal" in (minfo.get("name") or "").lower() or "decal" in mpath_m.lower():
+            decal_hashes.add(minfo["hash"])
+
     hashes = sorted({v["hash"] for v in mi.values()})
-    print(f"Generating {len(hashes)} Tide Prison .vmdl + UE4 physics files...", flush=True)
+    print(f"Generating {len(hashes)} Tide Prison .vmdl + DMX UV2 + UE4 physics files...", flush=True)
 
     vmdl_targets = []
     changed_vmdls = set()
     base_info_by_hash = {}
+    uv2_elig = {}
     workers = max(4, min(12, os.cpu_count() or 8))
     done = 0
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(build_one_model, (h, mat_hash_by_path, compiled_vmat_hashes)): h for h in hashes}
+        futs = {
+            ex.submit(build_one_model, (h, mat_hash_by_path, compiled_vmat_hashes, decal_clone_map, h in decal_hashes)): h
+            for h in hashes
+        }
         for f in as_completed(futs):
             h = futs[f]
             res = f.result()
             if res:
-                vp, changed, remaps, phys_block = res
+                vp, changed, remaps_info, phys_block, render_mesh_block, uv1_ok, ntris, is_dec = res
                 vmdl_targets.append(vp)
-                base_info_by_hash[h] = (remaps, phys_block)
+                base_info_by_hash[h] = (remaps_info, phys_block, render_mesh_block, is_dec)
+                uv2_elig[h] = {"uv1_valid": bool(uv1_ok), "slots": len(remaps_info), "tris": int(ntris)}
                 if changed:
                     changed_vmdls.add(vp)
             done += 1
             if done % 500 == 0 or done == len(hashes):
                 print(f"  Generated {done}/{len(hashes)} models ({time.time()-t0:.1f}s) changed={len(changed_vmdls)}", flush=True)
 
-    # 2b. Build all lightweight OverrideMaterials .vmdl variants
-    ov_targets = build_override_vmdls(base_info_by_hash, mi, mat_hash_by_path, compiled_vmat_hashes)
+    (EXTRACTED / "uv2_eligibility.json").write_text(json.dumps(uv2_elig, indent=2), encoding="utf-8")
+    uv1_cnt = sum(1 for v in uv2_elig.values() if v["uv1_valid"])
+    multi_cnt = sum(1 for v in uv2_elig.values() if v["slots"] > 1)
+    print(f"  UV1-valid meshes: {uv1_cnt}/{len(uv2_elig)}, multi-slot meshes: {multi_cnt}", flush=True)
 
-    no_compile = ("--no-compile" in sys.argv) or ("--skip-rc" in sys.argv)
+    # 2b. Build all lightweight OverrideMaterials .vmdl variants
+    ov_targets = build_override_vmdls(base_info_by_hash, mi, mat_hash_by_path, compiled_vmat_hashes, decal_clone_map)
+
+    # 2c. Build hinge-normalized door models
+    door_targets = build_door_models(mi, mat_hash_by_path, compiled_vmat_hashes)
+
     if no_compile:
         print(
             f"DONE build_models_and_terrain (--no-compile) in {time.time()-t0:.1f}s! "
-            f"Generated {len(terrain_targets)-2} terrain/ocean .vmdls, {len(vmdl_targets)} prop .vmdls, {len(ov_targets)} override .vmdls (skipped resourcecompiler.exe).",
+            f"Generated {len(terrain_targets)-2} terrain/ocean .vmdls, {len(vmdl_targets)} prop .vmdls, {len(ov_targets)} override .vmdls, {len(door_targets)} door .vmdls (skipped resourcecompiler.exe).",
             flush=True,
         )
         return
 
-    # 3. Compile terrain material + terrain VMDLs + all changed/missing prop & override VMDLs via resourcecompiler.exe!
+    # 3. Compile terrain material + terrain VMDLs + all changed/missing prop, override, and door VMDLs via resourcecompiler.exe!
     env = os.environ.copy()
     for k in ["TEMP", "TMP", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "HOME"]:
         p = ROOT / "env" / k
         p.mkdir(parents=True, exist_ok=True)
         env[k] = str(p)
 
-    # Force-recompile terrain material & terrain VMDLs with verified MapInfoConfig_Dam UVs!
+    # Force-recompile terrain material & terrain VMDLs with TEXCOORD1!
     print(f"Force-compiling terrain material + {len(terrain_targets)-1} terrain VMDLs...", flush=True)
     r_ter = subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f"] + terrain_targets, env=env, capture_output=True, text=True, timeout=600)
     if r_ter.returncode != 0:
         print("TERRAIN COMPILE WARN:", r_ter.stdout[-800:], r_ter.stderr[-800:], flush=True)
 
-    # Compile changed or missing prop VMDLs + all override VMDLs with -f!
-    todo_vmdls = [
-        vp for vp in sorted(vmdl_targets)
-        if vp in changed_vmdls or not (GAME / "models" / "df_tp" / (Path(vp).name + "_c")).exists()
-    ] + sorted(ov_targets)
-    print(f"Compiling {len(todo_vmdls)} Tide Prison prop + override .vmdl models...", flush=True)
+    # Compile changed or missing prop VMDLs + override VMDLs + door VMDLs with -fshallow!
+    todo_vmdls = []
+    for vp in sorted(vmdl_targets):
+        p_vp = Path(vp)
+        p_vc = GAME / "models" / "df_tp" / (p_vp.name + "_c")
+        if (vp in changed_vmdls) or (not p_vc.exists()) or (p_vp.stat().st_mtime > p_vc.stat().st_mtime):
+            todo_vmdls.append(vp)
+    todo_vmdls += sorted(ov_targets) + sorted(door_targets)
+    print(f"Compiling {len(todo_vmdls)} Tide Prison prop + override + door .vmdl models...", flush=True)
     failed = []
 
     def compile_batch(batch):
@@ -1192,11 +1766,13 @@ def main():
 
     comp_props = len(list((GAME / "models" / "df_tp").glob("*.vmdl_c")))
     comp_ter = len(list((GAME / "models" / "df_tp_terrain").glob("*.vmdl_c")))
+    comp_doors = len(list((GAME / "models" / "df_tp_doors").glob("*.vmdl_c")))
     tot_mb = (
         sum(p.stat().st_size for p in (GAME / "models" / "df_tp").rglob("*") if p.is_file())
         + sum(p.stat().st_size for p in (GAME / "models" / "df_tp_terrain").rglob("*") if p.is_file())
+        + sum(p.stat().st_size for p in (GAME / "models" / "df_tp_doors").rglob("*") if p.is_file())
     ) / 1048576.0
-    print(f"DONE build_models_and_terrain in {time.time()-t0:.1f}s! props={comp_props}/{len(hashes)}, terrain={comp_ter}, size={tot_mb:.1f} MiB, failed={len(failed)}", flush=True)
+    print(f"DONE build_models_and_terrain in {time.time()-t0:.1f}s! props={comp_props}/{len(hashes)}, terrain={comp_ter}, doors={comp_doors}, size={tot_mb:.1f} MiB, failed={len(failed)}", flush=True)
     if failed:
         (ROOT / "failed_vmdls.txt").write_text("\n".join(failed), encoding="utf-8")
 

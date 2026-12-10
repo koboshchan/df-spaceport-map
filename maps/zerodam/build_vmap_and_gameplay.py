@@ -1,5 +1,6 @@
 import argparse
 import collections
+import concurrent.futures
 import copy
 import hashlib
 import io
@@ -7,6 +8,7 @@ import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -15,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from srctools.dmx import Attribute, Element, ValueType
+from srctools.dmx import Attribute, Element, ValueType, Vec3
 
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.dont_write_bytecode = True
@@ -28,6 +30,7 @@ GAME = ROOT / "game" / "zerodam"
 TEMPLATE_VMAP = Path(r"F:\dfcs\spaceport-kat-rebuild-20261105\template.vmap")
 CS = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive")
 RC_EXE = CS / "game" / "bin" / "win64" / "resourcecompiler.exe"
+RESOURCEINFO_EXE = CS / "game" / "bin" / "win64" / "resourceinfo.exe"
 S2V_EXE = Path(r"F:\dfcs\spaceport-kat-rebuild-20261105\vrf\Source2Viewer-CLI.exe")
 
 
@@ -305,6 +308,235 @@ def rotated_verts_in_bounds(h16: str, aabb: list[list[float]] | None, pos, ang, 
     wmn = wpts.min(axis=0)
     wmx = wpts.max(axis=0)
     return max(abs(float(wmn[0])), abs(float(wmx[0])), abs(float(wmn[1])), abs(float(wmx[1])), abs(float(wmn[2])), abs(float(wmx[2]))) <= (lim + 0.05)
+
+
+_COMP_FMT = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+_TYPE_CNT = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+_GLB_CACHE: dict[tuple[str, bool], dict | None] = {}
+
+
+def get_glb_geom(h16: str, load_tris: bool = False) -> dict | None:
+    key = (h16, load_tris)
+    if key in _GLB_CACHE:
+        return _GLB_CACHE[key]
+    gp = ASSETS / "meshes" / h16 / f"{h16}.glb"
+    if not gp.is_file():
+        _GLB_CACHE[key] = None
+        return None
+    with open(gp, "rb") as f:
+        magic, _ver, _tot = struct.unpack("<III", f.read(12))
+        if magic != 0x46546C67:
+            _GLB_CACHE[key] = None
+            return None
+        clen, _ctype = struct.unpack("<II", f.read(8))
+        gj = json.loads(f.read(clen))
+        bin_buf = b""
+        if load_tris:
+            hdr = f.read(8)
+            if len(hdr) == 8:
+                blen, _btype = struct.unpack("<II", hdr)
+                bin_buf = f.read(blen)
+
+    def read_acc(acc_idx: int):
+        acc = gj["accessors"][acc_idx]
+        bv = gj["bufferViews"][acc["bufferView"]]
+        base = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        stride = bv.get("byteStride", 0)
+        cfmt, csz = _COMP_FMT[acc["componentType"]]
+        nc = _TYPE_CNT[acc["type"]]
+        if stride == 0:
+            stride = csz * nc
+        fmt = "<" + cfmt * nc
+        return [struct.unpack_from(fmt, bin_buf, base + i * stride) for i in range(acc["count"])]
+
+    mn = [1e18, 1e18, 1e18]
+    mx = [-1e18, -1e18, -1e18]
+    verts_cs2 = []
+    tris = []
+    nrm_sum = [0.0, 0.0, 0.0]
+    nrm_cnt = 0
+    v_off = 0
+    for mesh in gj.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            attrs = prim.get("attributes", {})
+            if "POSITION" not in attrs:
+                continue
+            pacc = gj["accessors"][attrs["POSITION"]]
+            if "min" in pacc and "max" in pacc:
+                for ax in range(3):
+                    mn[ax] = min(mn[ax], pacc["min"][ax])
+                    mx[ax] = max(mx[ax], pacc["max"][ax])
+            if load_tris:
+                pos_raw = read_acc(attrs["POSITION"])
+                for gx, gy, gz in pos_raw:
+                    verts_cs2.append((36.0 * gx, -36.0 * gz, 36.0 * gy))
+                if "NORMAL" in attrs:
+                    for nx, ny, nz in read_acc(attrs["NORMAL"]):
+                        nrm_sum[0] += nx
+                        nrm_sum[1] += -nz
+                        nrm_sum[2] += ny
+                        nrm_cnt += 1
+                if "indices" in prim:
+                    idxs = [x[0] for x in read_acc(prim["indices"])]
+                else:
+                    idxs = list(range(len(pos_raw)))
+                for k in range(0, len(idxs) - 2, 3):
+                    tris.append((v_off + idxs[k], v_off + idxs[k + 1], v_off + idxs[k + 2]))
+                v_off += len(pos_raw)
+
+    cs2_min = (36.0 * mn[0], -36.0 * mx[2], 36.0 * mn[1]) if mx[0] > mn[0] else None
+    cs2_max = (36.0 * mx[0], -36.0 * mn[2], 36.0 * mx[1]) if mx[0] > mn[0] else None
+    avg_nrm = None
+    if nrm_cnt > 0:
+        nlen = math.sqrt(nrm_sum[0] ** 2 + nrm_sum[1] ** 2 + nrm_sum[2] ** 2)
+        if nlen > 1e-6:
+            avg_nrm = (nrm_sum[0] / nlen, nrm_sum[1] / nlen, nrm_sum[2] / nlen)
+    out = {
+        "cs2_min": cs2_min,
+        "cs2_max": cs2_max,
+        "verts_cs2": verts_cs2,
+        "tri_indices": tris,
+        "avg_nrm_cs2": avg_nrm,
+    }
+    _GLB_CACHE[key] = out
+    return out
+
+
+def closest_point_on_tri(p, a, b, c):
+    ab = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    ac = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+    ap = (p[0] - a[0], p[1] - a[1], p[2] - a[2])
+    d1 = ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2]
+    d2 = ac[0] * ap[0] + ac[1] * ap[1] + ac[2] * ap[2]
+    if d1 <= 0.0 and d2 <= 0.0:
+        return a, ap[0] * ap[0] + ap[1] * ap[1] + ap[2] * ap[2]
+
+    bp = (p[0] - b[0], p[1] - b[1], p[2] - b[2])
+    d3 = ab[0] * bp[0] + ab[1] * bp[1] + ab[2] * bp[2]
+    d4 = ac[0] * bp[0] + ac[1] * bp[1] + ac[2] * bp[2]
+    if d3 >= 0.0 and d4 <= d3:
+        return b, bp[0] * bp[0] + bp[1] * bp[1] + bp[2] * bp[2]
+
+    vc = d1 * d4 - d3 * d2
+    if vc <= 0.0 and d1 >= 0.0 and d3 <= 0.0:
+        v = d1 / (d1 - d3) if (d1 - d3) != 0.0 else 0.0
+        q = (a[0] + v * ab[0], a[1] + v * ab[1], a[2] + v * ab[2])
+        return q, (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+
+    cp = (p[0] - c[0], p[1] - c[1], p[2] - c[2])
+    d5 = ab[0] * cp[0] + ab[1] * cp[1] + ab[2] * cp[2]
+    d6 = ac[0] * cp[0] + ac[1] * cp[1] + ac[2] * cp[2]
+    if d6 >= 0.0 and d5 <= d6:
+        return c, cp[0] * cp[0] + cp[1] * cp[1] + cp[2] * cp[2]
+
+    vb = d5 * d2 - d1 * d6
+    if vb <= 0.0 and d2 >= 0.0 and d6 <= 0.0:
+        w = d2 / (d2 - d6) if (d2 - d6) != 0.0 else 0.0
+        q = (a[0] + w * ac[0], a[1] + w * ac[1], a[2] + w * ac[2])
+        return q, (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+
+    va = d3 * d6 - d5 * d4
+    if va <= 0.0 and (d4 - d3) >= 0.0 and (d5 - d6) >= 0.0:
+        w = (d4 - d3) / ((d4 - d3) + (d5 - d6)) if ((d4 - d3) + (d5 - d6)) != 0.0 else 0.0
+        q = (b[0] + w * (c[0] - b[0]), b[1] + w * (c[1] - b[1]), b[2] + w * (c[2] - b[2]))
+        return q, (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+
+    denom = 1.0 / (va + vb + vc) if (va + vb + vc) != 0.0 else 0.0
+    v = vb * denom
+    w = vc * denom
+    q = (a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w)
+    return q, (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+
+
+def verify_models_mvtx_uv1(model_rels: set[str]) -> set[str]:
+    """Return subset of model_rels whose compiled .vmdl_c MVTX contains both TEXCOORD0 and TEXCOORD1."""
+    if not RESOURCEINFO_EXE.is_file():
+        return set(model_rels)
+    csgo_game = str(CS / "game" / "csgo")
+    pairs = []
+    for rel in sorted(model_rels):
+        p = GAME / (rel + "_c")
+        if p.is_file():
+            pairs.append((rel, p))
+
+    def check_one(item):
+        rel, fp = item
+        r = subprocess.run([str(RESOURCEINFO_EXE), "-game", csgo_game, "-i", str(fp), "-b", "MVTX"], capture_output=True, text=True, timeout=30)
+        txt_lo = r.stdout.lower()
+        ok = (r.returncode == 0) and ("texcoord0" in txt_lo) and ("texcoord1" in txt_lo)
+        return rel, ok
+
+    verified = set()
+    workers = min(12, max(4, os.cpu_count() or 8))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        for rel, ok in ex.map(check_one, pairs):
+            if ok:
+                verified.add(rel)
+    return verified
+
+
+def build_cubemap_array_vtex_c(out_path: Path, depth: int):
+    """Generate a valid BC6H CUBE_TEXTURE | TEXTURE_ARRAY env_cubemap_array.vtex_c matching Valve schema."""
+    red2_bytes = b""
+    shared_dir = GAME / "materials" / "df_zd" / "shared"
+    if shared_dir.is_dir():
+        for sv in sorted(shared_dir.glob("*.vtex_c")):
+            sb = sv.read_bytes()
+            if len(sb) >= 16:
+                _, _, _, s_boff, s_bcnt = struct.unpack_from("<IHHII", sb, 0)
+                for i in range(min(s_bcnt, 16)):
+                    p = 8 + s_boff + i * 12
+                    if sb[p : p + 4] == b"RED2":
+                        bo, bs = struct.unpack_from("<II", sb, p + 4)
+                        red2_bytes = sb[p + 4 + bo : p + 4 + bo + bs]
+                        break
+            if red2_bytes:
+                break
+    if not red2_bytes:
+        raise RuntimeError("Could not find template RED2 block from compiled .vtex_c")
+
+    width, height, num_mips = 256, 256, 7
+    fmt = 19  # VTEX_FORMAT_BC6H
+    flags = 0x50  # VTEX_FLAG_CUBE_TEXTURE | VTEX_FLAG_TEXTURE_ARRAY
+    refl = (0.20, 0.22, 0.25, 1.0)
+    mip_sizes = []
+    for m in range(num_mips):
+        mw = max(1, width >> m)
+        mh = max(1, height >> m)
+        bx = max(1, (mw + 3) // 4)
+        by = max(1, (mh + 3) // 4)
+        mip_sizes.append(bx * by * 16 * 6 * depth)
+
+    sh_cnt = depth * 27
+    ex0_payload = struct.pack(f"<III{num_mips}I", 0, 8, num_mips, *mip_sizes)
+    sh_vals = []
+    for _ in range(depth):
+        sh_vals.extend([0.52, 0.0, 0.08, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        sh_vals.extend([0.55, 0.0, 0.10, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        sh_vals.extend([0.60, 0.0, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    ex1_payload = struct.pack(f"<II{sh_cnt}f", 8, sh_cnt, *sh_vals)
+
+    ex0_rel = 64 - (40 + 4)
+    ex1_rel = (64 + len(ex0_payload)) - (52 + 4)
+    data_hdr = struct.pack("<HH4fHHHBBIII", 1, flags, *refl, width, height, depth, fmt, num_mips, 0, 8, 2)
+    ex_entries = struct.pack("<IIIIII", 4, ex0_rel, 12, 5, ex1_rel, 8)
+    data_block = data_hdr + ex_entries + ex0_payload + ex1_payload
+
+    red2_off = 48
+    data_off = (red2_off + len(red2_bytes) + 15) & ~15
+    hdr_end = data_off + len(data_block)
+    res_hdr = struct.pack("<IHHII", hdr_end, 12, 1, 8, 2)
+    blk_tbl = struct.pack("<4sII4sII", b"RED2", red2_off - 20, len(red2_bytes), b"DATA", data_off - 32, len(data_block))
+    hdr_pad = b"\x00" * (red2_off - (len(res_hdr) + len(blk_tbl)))
+    mid_pad = b"\x00" * (data_off - (red2_off + len(red2_bytes)))
+
+    # BC6H Mode 3 constant HDR ambient/sky block (linear ~0.18 RGB)
+    val = 3 | (415 << 5) | (422 << 15) | (435 << 25) | (415 << 35) | (422 << 45) | (435 << 55)
+    bc6_blk = val.to_bytes(16, "little")
+    mip_chunks = [bc6_blk * (m_sz // 16) for m_sz in reversed(mip_sizes)]
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(res_hdr + blk_tbl + hdr_pad + red2_bytes + mid_pad + data_block + b"".join(mip_chunks))
 
 
 def build_radar(no_compile: bool = False):
@@ -740,6 +972,31 @@ def export_gameplay_specs():
     return spaced_spawns, extractions, containers, loose_loot, ziplines
 
 
+def ensure_gameinfo_visbuilder():
+    """Ensure game/zerodam/gameinfo.gi has Spaceport-tuned VisBuilder settings for fast VVIS."""
+    gi_path = GAME / "gameinfo.gi"
+    if not gi_path.is_file():
+        return
+    txt = gi_path.read_text(encoding="utf-8")
+    nl = "\r\n" if "\r\n" in txt else "\n"
+    target_block = nl.join([
+        "\t\tVisBuilder",
+        "\t\t{",
+        '\t\t\tBaseVoxelSize "32"',
+        '\t\t\tMaxVisClusters "2048"',
+        '\t\t\tPreMergeOpenSpaceDistanceThreshold "256.0"',
+        '\t\t\tPreMergeOpenSpaceMaxDimension "2048.0"',
+        '\t\t\tPreMergeOpenSpaceMaxRatio "8.0"',
+        '\t\t\tPreMergeSmallRegionsSizeThreshold "64.0"',
+        '\t\t\tDeterministicBuild "1"',
+        "\t\t}",
+    ])
+    new_txt, n = re.subn(r"[ \t]*VisBuilder[ \t]*\r?\n[ \t]*\{[^}]*\}", target_block, txt, count=1)
+    if n == 1 and new_txt != txt:
+        gi_path.write_text(new_txt, encoding="utf-8")
+        print(f"Updated VisBuilder settings in {gi_path}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-compile", action="store_true", help="Write .vpost/.vtex/.obj/.vmdl/.vmap without invoking resourcecompiler.exe")
@@ -774,14 +1031,103 @@ def main():
                     return ov_rel
         return f"models/df_zd/m_{h16}.vmdl"
 
+    # Load decal isolation metadata (Bug 3) & door catalog (Bug 4) & UV2 eligibility (Bug 5)
+    decal_clone_map = json.loads((EXTRACTED / "decal_clone_map.json").read_text(encoding="utf-8")) if (EXTRACTED / "decal_clone_map.json").is_file() else {}
+    decal_mat_info = json.loads((EXTRACTED / "decal_materials_info.json").read_text(encoding="utf-8")) if (EXTRACTED / "decal_materials_info.json").is_file() else {}
+    uv2_elig = json.loads((EXTRACTED / "uv2_eligibility.json").read_text(encoding="utf-8")) if (EXTRACTED / "uv2_eligibility.json").is_file() else {}
+    door_cat = json.loads((EXTRACTED / "door_bp_catalog.json").read_text(encoding="utf-8")) if (EXTRACTED / "door_bp_catalog.json").is_file() else []
+    door_man = json.loads((EXTRACTED / "door_models_manifest.json").read_text(encoding="utf-8")) if (EXTRACTED / "door_models_manifest.json").is_file() else {}
+
+    mm_by_hash = {info["hash"]: info for info in mm.values()}
+    mesh_base_mats_cache: dict[str, list[str]] = {}
+
+    def get_mesh_base_mat_hashes(h16: str) -> list[str]:
+        if h16 in mesh_base_mats_cache:
+            return mesh_base_mats_cache[h16]
+        mp_json = ASSETS / "meshes" / h16 / "meta.json"
+        out_h = []
+        if mp_json.is_file():
+            mj = json.loads(mp_json.read_text(encoding="utf-8-sig"))
+            for sm in sorted(mj.get("materials") or [], key=lambda x: int(x.get("slot", 0))):
+                mh = mat_hash_by_path.get(sm.get("material") or "")
+                if mh:
+                    out_h.append(mh)
+        mesh_base_mats_cache[h16] = out_h
+        return out_h
+
+    def check_thin_decal_and_offset(h16: str, mesh_name: str, override_mats, pos, ang, scl):
+        """Return (keep_bool, adjusted_pos). Strips opaque/skip thin decals & offsets wall decals +0.35u."""
+        if "decal" not in mesh_name.lower():
+            return True, pos
+        gi = get_glb_geom(h16, load_tris=False)
+        if not gi or not gi["cs2_min"]:
+            return True, pos
+        exts = [gi["cs2_max"][k] - gi["cs2_min"][k] for k in range(3)]
+        if min(exts) < 3.0:
+            # Resolve effective material stems (override -> base, plus decal_clone_map)
+            base_hs = get_mesh_base_mat_hashes(h16)
+            eff_stems = []
+            if override_mats and any(override_mats):
+                for idx_s, om_p in enumerate(override_mats):
+                    mh = mat_hash_by_path.get(om_p) if om_p else (base_hs[idx_s] if idx_s < len(base_hs) else None)
+                    if mh:
+                        eff_stems.append(decal_clone_map.get(mh, f"mat_{mh}"))
+            else:
+                for mh in base_hs:
+                    eff_stems.append(decal_clone_map.get(mh, f"mat_{mh}"))
+            if eff_stems:
+                if all(decal_mat_info.get(st) == "decal_skip" for st in eff_stems):
+                    return False, pos
+                for st in eff_stems:
+                    if st not in decal_mat_info:
+                        mh = st[4:].split("_decal")[0] if st.startswith("mat_") else ""
+                        minfo = mm_by_hash.get(mh) or {}
+                        if minfo.get("blendMode", "BLEND_Opaque") == "BLEND_Opaque":
+                            return False, pos
+        if min(exts) < 2.0:
+            thin_ax = exts.index(min(exts))
+            R = cs2_qangle_mat(ang[0], ang[1], ang[2])
+            n_w = np.array([float(R[0, thin_ax]), float(R[1, thin_ax]), float(R[2, thin_ax])], dtype=np.float64)
+            if abs(n_w[2]) < 0.7:
+                gi_t = get_glb_geom(h16, load_tris=True)
+                if gi_t and gi_t["avg_nrm_cs2"]:
+                    an = np.asarray(gi_t["avg_nrm_cs2"], dtype=np.float64)
+                    an_w = R @ an
+                    if float(np.dot(an_w, n_w)) < 0.0:
+                        n_w = -n_w
+                n_norm = float(np.linalg.norm(n_w))
+                if n_norm > 1e-6:
+                    n_w /= n_norm
+                    pos = [
+                        round(max(-MAX_COORD, min(MAX_COORD, pos[0] + n_w[0] * 0.35)), 3),
+                        round(max(-MAX_COORD, min(MAX_COORD, pos[1] + n_w[1] * 0.35)), 3),
+                        round(max(-MAX_COORD, min(MAX_COORD, pos[2] + n_w[2] * 0.35)), 3),
+                    ]
+        return True, pos
+
     # Partition placements: static VMAP (shared + underground + foliage + interactors) vs dynamic dam event
     static_props = []
     dam_event_states = {"without_event": [], "with_event": []}
     seen_static = set()
     ov_applied = 0
     oob_skipped = 0
+    decal_stripped = 0
+    dup_skipped = 0
 
     SKIP_NAME_SUBSTRS = ("fogbox", "sm_emissive_plane", "_collider")
+    LAYER_PRIORITY = {
+        "BigMeshGroup": 5,
+        "MidMeshGroup": 5,
+        "SmallMeshGroup": 5,
+        "Decorations_HQ": 4,
+        "Decorations": 3,
+        "Landmark": 3,
+        "LandmarkWater": 3,
+        "Default": 2,
+    }
+
+    static_candidates = []
+    raw_event_items = {"without_event": [], "with_event": []}
 
     for ln in open(EXTRACTED / "placements.jsonl", encoding="utf-8"):
         d = json.loads(ln)
@@ -817,27 +1163,74 @@ def main():
         if not rotated_verts_in_bounds(h16, model_aabbs.get(h16), pos, ang, scl, MAX_COORD):
             oob_skipped += 1
             continue
+
+        keep_dec, pos = check_thin_decal_and_offset(h16, info["name"], d.get("overrideMats"), pos, ang, scl)
+        if not keep_dec:
+            decal_stripped += 1
+            continue
+
         solid = is_solid_placement(info["name"], d["layer"], d.get("colEnabled"), d.get("colProfile"))
         model_rel = resolve_model_rel(h16, d.get("overrideMats"))
         if "_ov_" in model_rel:
             ov_applied += 1
 
         if sc in ("without_event", "with_event"):
-            dam_event_states[sc].append({
+            raw_event_items[sc].append({
                 "model": model_rel,
+                "h16": h16,
                 "name": info["name"],
                 "layer": d["layer"],
                 "pos": pos,
                 "ang": ang,
                 "scale": scl,
                 "solid": solid,
+                "actor": d["actor"],
+                "tris": int(info.get("lod0Tris", 0)),
             })
         else:
-            dedup_k = (Path(model_rel).stem, round(pos[0], 1), round(pos[1], 1), round(pos[2], 1), round(ang[1], 1))
-            if dedup_k in seen_static:
+            is_lod1 = ("_lod1" in d.get("umap", "").lower()) or ("_lod1" in d["layer"].lower())
+            prio = (0 if is_lod1 else LAYER_PRIORITY.get(d["layer"], 1), 1 if "_ov_" in model_rel else 0)
+            static_candidates.append((prio, h16, model_rel, pos, ang, scl, solid, d["actor"], d["layer"], int(info.get("lod0Tris", 0)), info["name"]))
+
+    # Highest quality tier wins 1u deduplication across all static placements
+    static_candidates.sort(key=lambda x: x[0], reverse=True)
+    for _prio, h16, model_rel, pos, ang, scl, solid, actor, layer, tris, mname in static_candidates:
+        dedup_k = (h16, round(pos[0], 0), round(pos[1], 0), round(pos[2], 0))
+        if dedup_k in seen_static:
+            dup_skipped += 1
+            continue
+        seen_static.add(dedup_k)
+        static_props.append((model_rel, pos, ang, scl, solid, actor, layer, tris, mname))
+
+    # Deduplicate without_event vs with_event & move invariant shared props into static_props (0 overlaps!)
+    ev_by_key = {"without_event": {}, "with_event": {}}
+    for sc in ("without_event", "with_event"):
+        for it in raw_event_items[sc]:
+            k1u = (it["h16"], round(it["pos"][0], 0), round(it["pos"][1], 0), round(it["pos"][2], 0))
+            if k1u not in ev_by_key[sc]:
+                ev_by_key[sc][k1u] = it
+    shared_ev_keys = set(ev_by_key["without_event"]) & set(ev_by_key["with_event"])
+    ev_moved_static = 0
+    for k1u in sorted(shared_ev_keys):
+        it = ev_by_key["without_event"].pop(k1u)
+        ev_by_key["with_event"].pop(k1u, None)
+        if k1u not in seen_static:
+            seen_static.add(k1u)
+            static_props.append((it["model"], it["pos"], it["ang"], it["scale"], it["solid"], it["actor"], it["layer"], it["tris"], it["name"]))
+            ev_moved_static += 1
+    for sc in ("without_event", "with_event"):
+        for k1u, it in ev_by_key[sc].items():
+            if k1u in seen_static:
                 continue
-            seen_static.add(dedup_k)
-            static_props.append((model_rel, pos, ang, scl, solid, d["actor"], d["layer"], int(info.get("lod0Tris", 0)), info["name"]))
+            dam_event_states[sc].append({
+                "model": it["model"],
+                "name": it["name"],
+                "layer": it["layer"],
+                "pos": it["pos"],
+                "ang": it["ang"],
+                "scale": it["scale"],
+                "solid": it["solid"],
+            })
 
     # Add decoded native foliage (Trees, Bushes, DecorationFoliage, Grass) from foliage_native_placements.jsonl
     fol_added = 0
@@ -886,7 +1279,7 @@ def main():
                 oob_skipped += 1
                 continue
             mstem = f"m_{info['hash']}"
-            dedup_k = (mstem, round(pos[0], 0), round(pos[1], 0), round(pos[2], 0), 0)
+            dedup_k = (info["hash"], round(pos[0], 0), round(pos[1], 0), round(pos[2], 0))
             if dedup_k in seen_static:
                 continue
             seen_static.add(dedup_k)
@@ -912,15 +1305,32 @@ def main():
                     oob_skipped += 1
                     continue
                 mstem = f"m_{info['hash']}"
-                dedup_k = (mstem, round(pos[0], 0), round(pos[1], 0), round(pos[2], 0), 0)
+                dedup_k = (info["hash"], round(pos[0], 0), round(pos[1], 0), round(pos[2], 0))
                 if dedup_k in seen_static:
                     continue
                 seen_static.add(dedup_k)
                 static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, False, f["layer"], f["layer"], int(info.get("lod0Tris", 0)), info["name"]))
                 fol_added += 1
 
-    # Add extracted InterActor doors & vehicle glass panels (interactor_meshes.json)
+    # Collect interactive rotate/kick door positions first so static door leaves are never placed inside doorways
+    rot_door_actors = []
+    seen_door_pos = []
+    for ln in open(EXTRACTED / "all_gameplay_actors.jsonl", encoding="utf-8"):
+        da = json.loads(ln)
+        tl = da["type"].lower()
+        if not any(k in tl for k in ("rotatedoor", "kickdoor")):
+            continue
+        dpos = ue_to_cs2_pos(da["pos"])
+        if not in_bounds_cs2(dpos):
+            continue
+        if any(math.dist(dpos, p) < 28.0 for p in seen_door_pos):
+            continue
+        seen_door_pos.append(dpos)
+        rot_door_actors.append((da, dpos))
+
+    # Add extracted InterActor frames, glass, locks & non-rotate doors (skip rotate/kick static door leaves!)
     ia_added = 0
+    ia_door_leaves_skipped = 0
     ia_path = EXTRACTED / "interactor_meshes.json"
     if ia_path.exists():
         for ia in json.loads(ia_path.read_text(encoding="utf-8")):
@@ -937,19 +1347,36 @@ def main():
             if not rotated_verts_in_bounds(info["hash"], model_aabbs.get(info["hash"]), pos, ang, scl, MAX_COORD):
                 oob_skipped += 1
                 continue
-            mstem = f"m_{info['hash']}"
-            dedup_k = (mstem, round(pos[0], 1), round(pos[1], 1), round(pos[2], 1), round(ang[1], 1))
+
+            at_lo = ia.get("actorType", "").lower()
+            comp_lo = ia.get("comp", "").lower()
+            nm_lo = info["name"].lower()
+            is_frame = ("frame" in comp_lo) or ("frame" in nm_lo)
+            is_lock_or_handle = ("lock" in comp_lo) or ("handle" in comp_lo) or ("lock" in nm_lo)
+            is_rot_door_bp = any(k in at_lo for k in ("rotatedoor", "kickdoor"))
+            is_door_leaf = (not is_frame) and (not is_lock_or_handle) and ("decal" not in nm_lo) and (
+                (is_rot_door_bp and ("door" in comp_lo or "sm_small_door" in nm_lo or "door" in nm_lo))
+                or ("door" in nm_lo and any(math.dist(pos, dp) < 64.0 for dp in seen_door_pos))
+            )
+            if is_door_leaf:
+                ia_door_leaves_skipped += 1
+                continue
+
+            model_rel = resolve_model_rel(info["hash"], ia.get("overrideMats"))
+            dedup_k = (info["hash"], round(pos[0], 0), round(pos[1], 0), round(pos[2], 0))
             if dedup_k in seen_static:
+                dup_skipped += 1
                 continue
             seen_static.add(dedup_k)
-            # Keep doors non-blocking so players can walk into buildings cleanly, glass solid/non-blocking!
-            is_door = "door" in ia.get("actorType", "").lower() or "door" in info["name"].lower()
-            static_props.append((f"models/df_zd/{mstem}.vmdl", pos, ang, scl, not is_door, ia["actor"], "InterActors", int(info.get("lod0Tris", 0)), info["name"]))
+            is_solid_ia = True if is_frame else ("glass" not in nm_lo and "door" not in nm_lo)
+            static_props.append((model_rel, pos, ang, scl, is_solid_ia, ia["actor"], "InterActors", int(info.get("lod0Tris", 0)), info["name"]))
             ia_added += 1
 
     (ROOT / "gameplay" / "dam_event_states.json").write_text(json.dumps(dam_event_states, indent=2), encoding="utf-8")
     print(
-        f"Partitioned placements: static={len(static_props):,} (overrides={ov_applied:,}, foliage={fol_added:,}, interactors={ia_added:,}, oob_skipped={oob_skipped:,}), "
+        f"Partitioned placements: static={len(static_props):,} (overrides={ov_applied:,}, foliage={fol_added:,}, "
+        f"interactors={ia_added:,}, skipped_door_leaves={ia_door_leaves_skipped}, dups_skipped={dup_skipped}, "
+        f"decals_stripped={decal_stripped}, ev_moved_static={ev_moved_static}, oob_skipped={oob_skipped:,}), "
         f"without_event={len(dam_event_states['without_event'])}, with_event={len(dam_event_states['with_event'])}",
         flush=True,
     )
@@ -1023,22 +1450,75 @@ def main():
     if not args.no_compile:
         subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f", str(vpost_src)], env=rc_env, check=True)
 
-    # Assemble CS2 VMAP from template.vmap with calibrated SPEC.md §3.1 lighting!
+    # Assemble CS2 VMAP from template.vmap with calibrated SPEC.md §3.1 lighting + real VIS skybox hull!
     root = parse_vmap(TEMPLATE_VMAP.read_text(encoding="utf-8"))
     world = root["world"].val_elem
-    proto_prop = next(e for e in walk_dmx(root) if elem_cls(e) == "prop_static")
+    ep_w = world["entity_properties"].val_elem
+    ep_w["pvstype"] = "11"
+    ep_w["lightmap_queries"] = "0"
+
+    proto_ppv_mesh = None
+    for e in walk_dmx(root):
+        if elem_cls(e) == "post_processing_volume" and "children" in e:
+            for c in e["children"].iter_elem():
+                if c.type == "CMapMesh":
+                    proto_ppv_mesh = copy.deepcopy(c)
+                    break
+            if proto_ppv_mesh is not None:
+                break
+    assert proto_ppv_mesh is not None, "template.vmap missing post_processing_volume CMapMesh"
+
+    def make_box_mesh(
+        x0: float, x1: float, y0: float, y1: float, z0: float, z1: float,
+        node_id: int, tag_uid: str, *,
+        mat: str = "materials/tools/toolsskybox.vmat",
+        visexclude: bool = False,
+        bake_lighting: bool = True,
+        render_to_cubemaps: bool = True,
+        disable_shadows: bool = False,
+    ):
+        m = copy.deepcopy(proto_ppv_mesh)
+        for j, node in enumerate(walk_dmx(m)):
+            node.uuid = uuid.uuid5(uuid.NAMESPACE_URL, f"{tag_uid}/{j}")
+        cx, cy, cz = (x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5
+        hx, hy, hz = (x1 - x0) * 0.5, (y1 - y0) * 0.5, (z1 - z0) * 0.5
+        m["nodeID"] = node_id
+        m["referenceID"] = "__U64__0x" + hashlib.sha256(tag_uid.encode()).hexdigest()[:16]
+        m["origin"] = Attribute.vec3("origin", [cx, cy, cz])
+        m["angles"] = Attribute.angle("angles", [0.0, 0.0, 0.0])
+        m["scales"] = Attribute.vec3("scales", [1.0, 1.0, 1.0])
+        m["visexclude"] = bool(visexclude)
+        m["disablemerging"] = False
+        m["bakelighting"] = bool(bake_lighting)
+        m["rendertocubemaps"] = bool(render_to_cubemaps)
+        m["disableshadows"] = 1 if disable_shadows else 0
+        md = m["meshData"].val_elem
+        md["materials"] = Attribute.array("materials", ValueType.STRING, [mat])
+        vd = md["vertexData"].val_elem
+        for s in vd["streams"].iter_elem():
+            if s["name"].val_str.startswith("position"):
+                new_vecs = [
+                    [hx if v.x >= 0 else -hx, hy if v.y >= 0 else -hy, hz if v.z >= 0 else -hz]
+                    for v in s["data"].iter_vec3()
+                ]
+                s["data"] = Attribute.array("data", ValueType.VEC3, new_vecs)
+        return m
 
     spawn_proto_t = None
     spawn_proto_ct = None
     kept_ppv = False
+    ppv_entity = None
     kept_outer_probe = False
 
     def strip_and_fix_lighting(e):
-        nonlocal spawn_proto_t, spawn_proto_ct, kept_ppv, kept_outer_probe
+        nonlocal spawn_proto_t, spawn_proto_ct, kept_ppv, ppv_entity, kept_outer_probe
         if "children" not in e:
             return
         keep = []
         for child in e["children"].iter_elem():
+            # Strip ALL starter CMapMesh brushes from template.vmap (4/5 starter blocks + PPV brush)
+            if child.type == "CMapMesh":
+                continue
             c = elem_cls(child)
             if c == "info_player_terrorist" and spawn_proto_t is None:
                 spawn_proto_t = copy.deepcopy(child)
@@ -1057,6 +1537,7 @@ def main():
                 if kept_ppv:
                     continue
                 kept_ppv = True
+                ppv_entity = child
                 child["origin"] = Attribute.vec3("origin", [0.0, 0.0, 0.0])
                 child["angles"] = Attribute.angle("angles", [0.0, 0.0, 0.0])
                 ep_pp = child["entity_properties"].val_elem
@@ -1066,7 +1547,7 @@ def main():
                     "master": "1",
                     "enableexposure": "1",
                     "minexposure": "0.85",
-                    "maxexposure": "2.25",
+                    "maxexposure": "1.65",
                     "fadetime": "1.0",
                     "exposurespeedup": "1.5",
                     "exposurespeeddown": "1.0",
@@ -1131,7 +1612,36 @@ def main():
     new_children = []
     idx_counter = 0
 
-    def add_prop_static(model_rel, pos, ang, scl, solid, tag, bake_light=False, cast_shadow=True, fade_min=None, fade_max=None, in_cubemap=None):
+    if ppv_entity is not None:
+        ppv_mesh = make_box_mesh(
+            -15950.0, 15950.0, -15950.0, 15950.0, -3000.0, 6000.0,
+            next_id + idx_counter, "df-zerodam/ppv_box",
+            mat="materials/tools/toolsskybox.vmat",
+            visexclude=True, bake_lighting=False, render_to_cubemaps=False, disable_shadows=True,
+        )
+        idx_counter += 1
+        ppv_entity["children"] = Attribute.array("children", ValueType.ELEMENT, [ppv_mesh])
+
+    # Closed outer skybox hull (6 hollow slabs at +-15950 / [-3000..6500]) with materials/tools/toolsskybox.vmat
+    SKY_T = 64.0
+    SX0, SX1, SY0, SY1, SZ0, SZ1 = -15950.0, 15950.0, -15950.0, 15950.0, -3000.0, 6500.0
+    for sname, bx0, bx1, by0, by1, bz0, bz1 in (
+        ("sky_floor", SX0 - SKY_T, SX1 + SKY_T, SY0 - SKY_T, SY1 + SKY_T, SZ0 - SKY_T, SZ0),
+        ("sky_ceil",  SX0 - SKY_T, SX1 + SKY_T, SY0 - SKY_T, SY1 + SKY_T, SZ1,         SZ1 + SKY_T),
+        ("sky_west",  SX0 - SKY_T, SX0,         SY0,         SY1,         SZ0,         SZ1),
+        ("sky_east",  SX1,         SX1 + SKY_T, SY0,         SY1,         SZ0,         SZ1),
+        ("sky_south", SX0 - SKY_T, SX1 + SKY_T, SY0 - SKY_T, SY0,         SZ0,         SZ1),
+        ("sky_north", SX0 - SKY_T, SX1 + SKY_T, SY1,         SY1 + SKY_T, SZ0,         SZ1),
+    ):
+        new_children.append(make_box_mesh(
+            bx0, bx1, by0, by1, bz0, bz1,
+            next_id + idx_counter, f"df-zerodam/{sname}",
+            mat="materials/tools/toolsskybox.vmat",
+            visexclude=False, bake_lighting=True, render_to_cubemaps=True, disable_shadows=False,
+        ))
+        idx_counter += 1
+
+    def add_prop_static(model_rel, pos, ang, scl, solid, tag, bake_light=False, cast_shadow=True, fade_min=None, fade_max=None, in_cubemap=None, vis_occluder=False):
         nonlocal idx_counter
         ep = Element("entity_properties", "EditGameClassProps", uuid.uuid5(uuid.NAMESPACE_URL, f"df-zerodam/prop/{idx_counter}/ep"))
         ep["classname"] = "prop_static"
@@ -1140,7 +1650,8 @@ def main():
         ep["disableshadows"] = "0" if cast_shadow else "1"
         ep["baketoworld"] = "false"
         ep["bakelighting"] = "1" if bake_light else "0"
-        ep["disablemerging"] = "true"
+        ep["disablemerging"] = "false"
+        ep["visoccluder"] = "1" if vis_occluder else "0"
         ep["rendertocubemaps"] = "1" if (in_cubemap if in_cubemap is not None else solid) else "0"
         if fade_min is not None and fade_max is not None:
             ep["fademindist"] = str(fade_min)
@@ -1156,7 +1667,7 @@ def main():
         new_children.append(e)
         idx_counter += 1
 
-    def add_point_entity(classname: str, pos, ang, props_dict: dict, tag: str):
+    def add_point_entity(classname: str, pos, ang, props_dict: dict, tag: str, scl=None):
         nonlocal idx_counter
         ep = Element("entity_properties", "EditGameClassProps", uuid.uuid5(uuid.NAMESPACE_URL, f"df-zerodam/pt/{tag}/{idx_counter}/ep"))
         ep["classname"] = classname
@@ -1166,26 +1677,85 @@ def main():
         e["nodeID"] = next_id + idx_counter
         e["origin"] = Attribute.vec3("origin", pos)
         e["angles"] = Attribute.angle("angles", ang)
-        e["scales"] = Attribute.vec3("scales", [1.0, 1.0, 1.0])
+        e["scales"] = Attribute.vec3("scales", scl if scl is not None else [1.0, 1.0, 1.0])
         e["children"] = Attribute.array("children", ValueType.ELEMENT, [])
         e["entity_properties"] = ep
         e["connectionsData"] = Attribute.array("connectionsData", ValueType.ELEMENT, [])
         new_children.append(e)
         idx_counter += 1
 
-    # 1. Add all Zero Dam terrain chunks (lightmapped + shadows, clamped to +-15950!)
+    # Pre-compute authentic prop_door_rotating placements so static_props can drop any overlapping static door meshes
+    door_cat_pts = [(dc, ue_to_cs2_pos(dc["root_pos"])) for dc in door_cat if dc.get("root_pos")]
+    placed_doors = []
+    if door_cat_pts and door_man:
+        for da, dpos in rot_door_actors:
+            dc, cp = min(door_cat_pts, key=lambda t: math.dist(dpos, t[1]))
+            if math.dist(dpos, cp) > 24.0:
+                continue
+            leaves = [c for c in dc.get("components", []) if c.get("role") == "leaf"]
+            if not leaves:
+                continue
+            lf = leaves[0]
+            linfo = mi.get(lf.get("mesh", ""))
+            if not linfo:
+                continue
+            ov_h = [(mat_hash_by_path.get(m, "") if m else "") for m in (lf.get("overrideMats") or [])]
+            mkey = f"{linfo['hash']}|" + ",".join(ov_h)
+            ment = door_man.get(mkey) or door_man.get(f"{linfo['hash']}|")
+            if not ment:
+                continue
+            wp = lf.get("world_pos") or dc["root_pos"]
+            wr = lf.get("world_rot") or dc.get("root_rot", [0.0, 0.0, 0.0])
+            ws = [float(x) for x in (lf.get("world_scale") or [1.0, 1.0, 1.0])]
+            lc_pos = np.asarray(ue_to_cs2_pos(wp), dtype=np.float64)
+            lc_ang = ue_to_cs2_ang(wr)
+            R_l = cs2_qangle_mat(lc_ang[0], lc_ang[1], lc_ang[2])
+            hoff = np.asarray(ment.get("hinge_offset_cs2", [0.0, 0.0, 0.0]), dtype=np.float64) * np.asarray(ws, dtype=np.float64)
+            w_origin = lc_pos + (R_l @ hoff)
+            w_yaw = (lc_ang[1] + float(ment.get("hinge_yaw_delta_deg", 0.0))) % 360.0
+            placed_doors.append({
+                "model": ment["vmdl"],
+                "origin": [round(float(w_origin[0]), 3), round(float(w_origin[1]), 3), round(float(w_origin[2]), 3)],
+                "angles": [0.0, round(float(w_yaw), 4), 0.0],
+                "scales": [round(abs(ws[0]), 4), round(abs(ws[1]), 4), round(abs(ws[2]), 4)],
+            })
+    door_origins = [d["origin"] for d in placed_doors]
+    if door_origins:
+        before_sp = len(static_props)
+        filtered_sp = []
+        for rec in static_props:
+            nm_lo = rec[8].lower()
+            if "door" in nm_lo and "frame" not in nm_lo and "handle" not in nm_lo and "decal" not in nm_lo:
+                if any(math.dist(rec[1], dp) < 48.0 for dp in door_origins):
+                    continue
+            filtered_sp.append(rec)
+        if len(filtered_sp) != before_sp:
+            print(f"Filtered {before_sp - len(filtered_sp)} residual static door leaves within 48u of placed prop_door_rotating", flush=True)
+        static_props = filtered_sp
+
+    # 1. Add all Zero Dam terrain chunks (lightmapped + visoccluder, clamped to +-15950!)
     ter_man = json.loads((EXTRACTED / "terrain_chunks_manifest.json").read_text(encoding="utf-8"))
     ter_added = 0
     for tc in ter_man:
         if tc["name"] in compiled_terrain and in_bounds_cs2(tc["origin"]):
-            add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True, in_cubemap=True)
+            add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True, in_cubemap=True, vis_occluder=True)
             ter_added += 1
 
-    # 2. Add all Zero Dam static props, foliage & interactors (bakelighting="1" on diag >= 150u structural/building/rock/cliff props, sized <= 2040 MiB!)
+    # 2. Add all Zero Dam static props, foliage & interactors (MVTX TEXCOORD1-verified bakelighting="1" capped <=1900 & <=4.2M tris, visoccluder="1" on large opaque shells, disablemerging="false")
     model_diags = load_or_compute_model_diags()
     NO_BAKE_KW = (
         "lamp", "chandelier", "coin", "tree", "bush", "grass", "hedge",
         "strelitzia", "datepalm", "door", "glass", "foliage",
+        "crate", "barrel", "chair", "table", "desk", "shelf", "cabinet",
+        "vehicle", "truck", "car", "tank", "heli",
+    )
+    NO_OCCLUDER_KW = (
+        "lamp", "chandelier", "coin", "tree", "bush", "grass", "hedge",
+        "strelitzia", "datepalm", "door", "glass", "foliage",
+        "window", "fence", "railing", "wire", "cable", "pipe",
+        "vehicle", "truck", "bus", "forklift", "car", "tank", "heli",
+        "fragments", "debris", "rubble", "crate", "container", "scaffold",
+        "rock", "cliff",
     )
     STRUCT_SHELL_KW = (
         "building", "wall", "floor", "ceiling", "roof", "stair", "bridge", "dammain",
@@ -1193,35 +1763,68 @@ def main():
         "barracks", "pillar", "arch", "corridor", "room", "hall", "gate", "platform",
         "shelter", "bunker", "cellar",
     )
-    baked_prop_cnt = 0
-    baked_ge150_cnt = 0
-    struct_ge150_cnt = 0
-    baked_tris = 0
-    for model_rel, pos, ang, scl, solid, actor, layer, tris, mesh_name in static_props:
+
+    # First pass: determine candidate UV1 models and inspect compiled .vmdl_c MVTX for TEXCOORD1
+    sp_meta = []
+    cand_models = set()
+    for idx_sp, (model_rel, pos, ang, scl, solid, actor, layer, tris, mesh_name) in enumerate(static_props):
         mlo = mesh_name.lower()
-        mstem = Path(model_rel).stem.lower()
-        diag = model_diags.get(mstem, 0.0)
+        base_stem = Path(model_rel).stem.lower().split("_ov_")[0]
+        h16 = base_stem[2:18] if base_stem.startswith("m_") else ""
+        diag = model_diags.get(base_stem, model_diags.get(Path(model_rel).stem.lower(), 0.0))
         is_structural = layer in ("BigMeshGroup", "MidMeshGroup", "Landmark", "LandmarkWater", "Default")
         is_decal_or_water = (layer == "WaterMesh") or any(k in mlo for k in NON_SOLID_KEYWORDS)
-        if is_structural and diag >= 150.0 and "glass" not in mlo and "foliage" not in mlo:
-            struct_ge150_cnt += 1
-        is_arch_shell = (layer in ("Landmark", "LandmarkWater")) or (
-            is_structural
-            and diag >= 150.0
+        uv_ok_json = bool(uv2_elig.get(h16, {}).get("uv1_valid", False)) if h16 else False
+        bake_cand = (
+            in_bounds_cs2(pos)
+            and solid
+            and is_structural
+            and diag >= 240.0
             and not is_decal_or_water
             and not any(k in mlo for k in NO_BAKE_KW)
+            and uv_ok_json
             and ((tris <= 7000) or (tris <= 25000 and any(k in mlo for k in STRUCT_SHELL_KW)))
         )
+        if bake_cand:
+            cand_models.add(model_rel)
+        vis_occ = bool(solid and is_structural and diag >= 420.0 and not is_decal_or_water and not any(k in mlo for k in NO_OCCLUDER_KW))
+        sp_meta.append((base_stem, h16, diag, is_structural, is_decal_or_water, bake_cand, vis_occ))
+
+    mvtx_uv1_ok = verify_models_mvtx_uv1(cand_models) if cand_models else set()
+    bake_candidates = []
+    for idx_sp, (model_rel, pos, ang, scl, solid, actor, layer, tris, mesh_name) in enumerate(static_props):
+        base_stem, h16, diag, is_structural, is_decal_or_water, bake_cand, vis_occ = sp_meta[idx_sp]
+        if bake_cand and (model_rel in mvtx_uv1_ok):
+            mlo = mesh_name.lower()
+            prio = (
+                2 if (layer in ("Landmark", "LandmarkWater") or any(k in mlo for k in STRUCT_SHELL_KW)) else 1,
+                diag,
+                -tris,
+            )
+            bake_candidates.append((prio, idx_sp, tris))
+    bake_candidates.sort(key=lambda x: x[0], reverse=True)
+    selected_bake = set()
+    baked_prop_cnt = 0
+    baked_tris = 0
+    for _, idx_sp, tris in bake_candidates:
+        if baked_prop_cnt >= 1900:
+            break
+        if baked_tris + tris > 4_200_000:
+            continue
+        selected_bake.add(idx_sp)
+        baked_prop_cnt += 1
+        baked_tris += tris
+
+    visocc_cnt = ter_added
+    for idx_sp, (model_rel, pos, ang, scl, solid, actor, layer, tris, mesh_name) in enumerate(static_props):
+        _, _, diag, is_structural, _, _, vis_occ = sp_meta[idx_sp]
         cast_shadow = (layer in ("BigMeshGroup", "MidMeshGroup", "Landmark", "LandmarkWater", "Default") and (tris <= 15000)) or (layer == "Tree" and (tris <= 8000))
-        bake_light = is_arch_shell and in_bounds_cs2(pos)
-        if bake_light:
-            baked_prop_cnt += 1
-            baked_tris += tris
-            if diag >= 150.0:
-                baked_ge150_cnt += 1
+        bake_light = idx_sp in selected_bake
+        if vis_occ:
+            visocc_cnt += 1
         fmin, fmax = (2400, 3400) if layer == "Grass" else (None, None)
-        add_prop_static(model_rel, pos, ang, scl, solid, actor, bake_light=bake_light, cast_shadow=cast_shadow, fade_min=fmin, fade_max=fmax, in_cubemap=is_structural)
-    print(f"Static props placed: {len(static_props):,} (bakelighting=1 total: {baked_prop_cnt:,}, diag>=150: {baked_ge150_cnt:,}/{struct_ge150_cnt:,} + {ter_added} terrain, baked_tris={baked_tris:,})", flush=True)
+        add_prop_static(model_rel, pos, ang, scl, solid, actor, bake_light=bake_light, cast_shadow=cast_shadow, fade_min=fmin, fade_max=fmax, in_cubemap=is_structural, vis_occluder=vis_occ)
+    print(f"Static props placed: {len(static_props):,} (bakelighting=1: {baked_prop_cnt:,}/{len(bake_candidates):,} UV1-verified + {ter_added} terrain, baked_tris={baked_tris:,}, visoccluder=1: {visocc_cnt:,})", flush=True)
 
     # 3. Calibrated Zero Dam UE4 Local Lights + Emissive Fixtures (SPEC.md §2.2 & §2.3)
     lights_added = 0
@@ -1253,34 +1856,34 @@ def main():
             ang = list(lt.get("cs2_ang") or ue_to_cs2_ang(lt.get("ue_rot", [0.0, 0.0, 0.0])))
             outer_cone = float(lt.get("outer_cone", 44.0))
             inner_cone = float(lt.get("inner_cone", 0.0))
-            src_rad_in = max(0.0, (float(lt.get("src_rad_cs2", 0.0)) / SCALE) * 0.3937)
+            src_rad_in = max(6.0, min(24.0, (float(lt.get("src_rad_cs2", 0.0)) / SCALE) * 0.3937))
 
             if "RectLight" in ltype:
                 cls = "light_rect"
-                K_type, L_min, L_max = 780.0, 240.0, 2600.0
-                # Offset +6u off sconce/ceiling along forward vector
+                K_type, L_min, L_max = 620.0, 220.0, 750.0
+                # Offset +14u off sconce/ceiling along forward vector
                 pr, yr = math.radians(ang[0]), math.radians(ang[1])
                 fwd = [math.cos(pr) * math.cos(yr), math.cos(pr) * math.sin(yr), -math.sin(pr)]
                 pos = [
-                    round(max(-MAX_COORD, min(MAX_COORD, pos[0] + fwd[0] * 6.0)), 3),
-                    round(max(-MAX_COORD, min(MAX_COORD, pos[1] + fwd[1] * 6.0)), 3),
-                    round(max(-MAX_COORD, min(MAX_COORD, pos[2] + fwd[2] * 6.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[0] + fwd[0] * 14.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[1] + fwd[1] * 14.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, pos[2] + fwd[2] * 14.0)), 3),
                 ]
             elif "SpotLight" in ltype:
                 if outer_cone >= 75.0:
                     cls = "light_omni2"
-                    K_type, L_min, L_max = 680.0, 220.0, 2600.0
+                    K_type, L_min, L_max = 580.0, 200.0, 750.0
                     ang = [0.0, 0.0, 0.0]
                 else:
                     cls = "light_barn"
-                    K_type, L_min, L_max = 900.0, 260.0, 3600.0
-                    # Housing-safe -6u Z offset for downward recessed ceiling downlights (pitch in [55..90])
+                    K_type, L_min, L_max = 680.0, 240.0, 750.0
+                    # Housing-safe -14u Z offset for downward recessed ceiling downlights
                     fwd_z = -math.sin(math.radians(ang[0]))
                     if fwd_z <= -0.819:
-                        pos[2] = round(max(-MAX_COORD, min(MAX_COORD, pos[2] - 6.0)), 3)
+                        pos[2] = round(max(-MAX_COORD, min(MAX_COORD, pos[2] - 14.0)), 3)
             else:
                 cls = "light_omni2"
-                K_type, L_min, L_max = 680.0, 220.0, 2600.0
+                K_type, L_min, L_max = 580.0, 200.0, 750.0
                 ang = [0.0, 0.0, 0.0]
 
             L_cs2 = max(L_min, min(L_max, K_type * ((L_ue / 8000.0) ** 0.45)))
@@ -1289,8 +1892,8 @@ def main():
             indirect = float(lt.get("indirect", 1.0))
             bscale = 0.0 if indirect == 0.0 else max(1.25, min(2.0, 1.25 + 0.40 * max(0.0, indirect - 1.0)))
             cast_sh = "2" if lt.get("cast_shadows", True) else "0"
-            if cast_sh == "0" and cls == "light_omni2":
-                pos[2] = round(max(-MAX_COORD, min(MAX_COORD, pos[2] - 4.0)), 3)
+            if cls == "light_omni2":
+                pos[2] = round(max(-MAX_COORD, min(MAX_COORD, pos[2] - 10.0)), 3)
 
             c = lt.get("color", [255, 247, 236])
             cr, cg, cb = float(c[0]), float(c[1]), float(c[2])
@@ -1300,8 +1903,8 @@ def main():
             cr_i = max(0, min(255, int(round(cr))))
             cg_i = max(0, min(255, int(round(cg))))
             cb_i = max(0, min(255, int(round(cb))))
-            w_in = max(6.0, min(128.0, (float(lt.get("rect_w_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
-            h_in = max(6.0, min(128.0, (float(lt.get("rect_h_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
+            w_in = max(12.0, min(128.0, (float(lt.get("rect_w_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
+            h_in = max(12.0, min(128.0, (float(lt.get("rect_h_cs2", 64.0 * SCALE)) / SCALE) * 0.3937))
 
             candidates.append({
                 "cls": cls, "pos": pos, "ang": ang, "lumens": L_cs2,
@@ -1346,12 +1949,12 @@ def main():
             else:
                 is_tube = ("sm_emissive_cylinder" in mesh_lo) or ("leuchtstabe" in mesh_lo)
                 base_lm = 520.0 if (use_em or "sm_emissive_" in mesh_lo or is_tube) else 320.0
-                L_em = max(280.0, min(1400.0, base_lm * ((max(boost, 1.0) / 1000.0) ** 0.35)))
+                L_em = max(240.0, min(750.0, base_lm * ((max(boost, 1.0) / 1000.0) ** 0.35)))
                 is_horiz = abs(float(R_em[2, 2])) > 0.7
-                off_vec = np.array([0.0, 0.0, -6.0]) if is_horiz else (R_em[:, 2] * 6.0)
+                off_vec = np.array([0.0, 0.0, -14.0]) if is_horiz else (R_em[:, 2] * 14.0)
                 if "sm_emissive_cylinder" in mesh_lo and 180.0 * abs(scl[0]) > 120.0:
                     pts_off = [-45.0 * scl[0], 45.0 * scl[0]]
-                    per_lm = max(280.0, round(L_em * 0.7, 1))
+                    per_lm = max(240.0, round(L_em * 0.7, 1))
                 else:
                     pts_off = [0.0]
                     per_lm = L_em
@@ -1360,9 +1963,9 @@ def main():
                     p_list = [round(max(-MAX_COORD, min(MAX_COORD, float(p_em[k]))), 3) for k in range(3)]
                     candidates.append({
                         "cls": "light_omni2", "pos": p_list, "ang": [0.0, 0.0, 0.0],
-                        "lumens": per_lm, "L_min": 220.0, "L_max": 1400.0, "range": 384.0,
+                        "lumens": per_lm, "L_min": 200.0, "L_max": 750.0, "range": 384.0,
                         "bouncescale": 1.6, "castshadows": "0", "color": col,
-                        "src_rad_in": 4.0, "w_in": 24.0, "h_in": 24.0,
+                        "src_rad_in": 6.0, "w_in": 24.0, "h_in": 24.0,
                         "inner_cone": 0.0, "outer_cone": 44.0,
                         "is_emissive": True, "source_kind": "emissive_mesh",
                     })
@@ -1405,35 +2008,36 @@ def main():
             max_boost = max(c["boost"] for c in cluster)
             use_em_any = any(c["use_em"] for c in cluster)
             base_lm = 520.0 if use_em_any else 320.0
-            L_em = max(280.0, min(1400.0, base_lm * ((max(max_boost, 1.0) / 1000.0) ** 0.35) * area_factor))
+            L_em = max(240.0, min(750.0, base_lm * ((max(max_boost, 1.0) / 1000.0) ** 0.35) * area_factor))
 
             if abs(float(n_vec[2])) > 0.7:
-                # Horizontal ceiling panel -> downward light_rect offset -6u Z
+                # Horizontal ceiling panel -> downward light_rect offset -14u Z
                 p_list = [
                     round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[0]))), 3),
                     round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[1]))), 3),
-                    round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[2]) - 6.0)), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[2]) - 14.0)), 3),
                 ]
                 candidates.append({
                     "cls": "light_rect", "pos": p_list, "ang": [90.0, ref["ang"][1], 0.0],
-                    "lumens": L_em, "L_min": 240.0, "L_max": 1400.0, "range": 420.0,
+                    "lumens": L_em, "L_min": 220.0, "L_max": 750.0, "range": 420.0,
                     "bouncescale": 1.6, "castshadows": "0", "color": ref["color"],
-                    "src_rad_in": 4.0, "w_in": w_in, "h_in": h_in,
+                    "src_rad_in": 6.0, "w_in": w_in, "h_in": h_in,
                     "inner_cone": 0.0, "outer_cone": 44.0,
                     "is_emissive": True, "source_kind": "emissive_mesh",
                 })
             else:
-                # Vertical wall strip/panel -> omni fill at panel center (+6u clear) so light never shines into wall
+                # Vertical wall strip/panel -> omni fill offset +14u along panel normal
+                p_off = c_pos + n_vec * 14.0
                 p_list = [
-                    round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[0]))), 3),
-                    round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[1]))), 3),
-                    round(max(-MAX_COORD, min(MAX_COORD, float(c_pos[2]))), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, float(p_off[0]))), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, float(p_off[1]))), 3),
+                    round(max(-MAX_COORD, min(MAX_COORD, float(p_off[2]))), 3),
                 ]
                 candidates.append({
                     "cls": "light_omni2", "pos": p_list, "ang": [0.0, 0.0, 0.0],
-                    "lumens": L_em, "L_min": 220.0, "L_max": 1400.0, "range": 400.0,
+                    "lumens": L_em, "L_min": 200.0, "L_max": 750.0, "range": 400.0,
                     "bouncescale": 1.6, "castshadows": "0", "color": ref["color"],
-                    "src_rad_in": max(4.0, min(24.0, 0.25 * max(w_in, h_in))),
+                    "src_rad_in": max(6.0, min(24.0, 0.25 * max(w_in, h_in))),
                     "w_in": w_in, "h_in": h_in,
                     "inner_cone": 0.0, "outer_cone": 44.0,
                     "is_emissive": True, "source_kind": "emissive_mesh",
@@ -1466,6 +2070,135 @@ def main():
                 dedup_grid[(gx, gy, gz)].append(cand)
                 deduped.append(cand)
 
+        # Enforce >=12.0u surface clearance from all solid non-lamp/non-decal/non-glass prop triangles
+        LIGHT_HOUSING_SKIP_KW = (
+            "lamp", "light", "lantern", "sconce", "chandelier", "bulb",
+            "emissive", "fixture", "leucht", "neon", "led", "decal", "glass",
+        )
+        clr_grid = collections.defaultdict(list)
+        large_clr_indices = []
+        clr_aabbs = []
+        for model_rel, pos_sp, ang_sp, scl_sp, solid_sp, _, _, _, mname_sp in static_props:
+            if not solid_sp:
+                continue
+            mstem_sp = Path(model_rel).stem.lower()
+            if not mstem_sp.startswith("m_"):
+                continue
+            mname_lo = mname_sp.lower()
+            if any(k in mname_lo for k in LIGHT_HOUSING_SKIP_KW):
+                continue
+            h16_sp = mstem_sp[2:].split("_ov_")[0]
+            gi_sp = get_glb_geom(h16_sp, load_tris=False)
+            if not gi_sp or not gi_sp["cs2_min"]:
+                continue
+            mn, mx = gi_sp["cs2_min"], gi_sp["cs2_max"]
+            R_sp = cs2_qangle_mat(*ang_sp)
+            cx_l = 0.5 * (mn[0] + mx[0]) * scl_sp[0]
+            cy_l = 0.5 * (mn[1] + mx[1]) * scl_sp[1]
+            cz_l = 0.5 * (mn[2] + mx[2]) * scl_sp[2]
+            hx_l = 0.5 * (mx[0] - mn[0]) * abs(scl_sp[0])
+            hy_l = 0.5 * (mx[1] - mn[1]) * abs(scl_sp[1])
+            hz_l = 0.5 * (mx[2] - mn[2]) * abs(scl_sp[2])
+            wc = (
+                pos_sp[0] + R_sp[0, 0] * cx_l + R_sp[0, 1] * cy_l + R_sp[0, 2] * cz_l,
+                pos_sp[1] + R_sp[1, 0] * cx_l + R_sp[1, 1] * cy_l + R_sp[1, 2] * cz_l,
+                pos_sp[2] + R_sp[2, 0] * cx_l + R_sp[2, 1] * cy_l + R_sp[2, 2] * cz_l,
+            )
+            wh = (
+                abs(R_sp[0, 0]) * hx_l + abs(R_sp[0, 1]) * hy_l + abs(R_sp[0, 2]) * hz_l,
+                abs(R_sp[1, 0]) * hx_l + abs(R_sp[1, 1]) * hy_l + abs(R_sp[1, 2]) * hz_l,
+                abs(R_sp[2, 0]) * hx_l + abs(R_sp[2, 1]) * hy_l + abs(R_sp[2, 2]) * hz_l,
+            )
+            wmin = (wc[0] - wh[0], wc[1] - wh[1], wc[2] - wh[2])
+            wmax = (wc[0] + wh[0], wc[1] + wh[1], wc[2] + wh[2])
+            rec_idx = len(clr_aabbs)
+            clr_aabbs.append((h16_sp, np.asarray(pos_sp, dtype=np.float64), R_sp, np.asarray(scl_sp, dtype=np.float64), wmin, wmax))
+            gx0, gx1 = int((wmin[0] - 24.0) // 256.0), int((wmax[0] + 24.0) // 256.0)
+            gy0, gy1 = int((wmin[1] - 24.0) // 256.0), int((wmax[1] + 24.0) // 256.0)
+            gz0, gz1 = int((wmin[2] - 24.0) // 256.0), int((wmax[2] + 24.0) // 256.0)
+            if (gx1 - gx0 + 1) * (gy1 - gy0 + 1) * (gz1 - gz0 + 1) <= 512:
+                for gx in range(gx0, gx1 + 1):
+                    for gy in range(gy0, gy1 + 1):
+                        for gz in range(gz0, gz1 + 1):
+                            clr_grid[(gx, gy, gz)].append(rec_idx)
+            else:
+                large_clr_indices.append(rec_idx)
+
+        glb_np_cache = {}
+
+        def nearest_tri_point_and_dist(p_arr):
+            gx, gy, gz = int(p_arr[0] // 256.0), int(p_arr[1] // 256.0), int(p_arr[2] // 256.0)
+            best_d2 = 1e18
+            best_q = None
+            best_n = None
+            for rec_idx in list(clr_grid.get((gx, gy, gz), [])) + large_clr_indices:
+                h16_sp, p_sp, R_sp, s_sp, wmin, wmax = clr_aabbs[rec_idx]
+                if (
+                    p_arr[0] < wmin[0] - 13.5 or p_arr[0] > wmax[0] + 13.5
+                    or p_arr[1] < wmin[1] - 13.5 or p_arr[1] > wmax[1] + 13.5
+                    or p_arr[2] < wmin[2] - 13.5 or p_arr[2] > wmax[2] + 13.5
+                ):
+                    continue
+                if h16_sp not in glb_np_cache:
+                    gi_full = get_glb_geom(h16_sp, load_tris=True)
+                    if not gi_full or not gi_full["verts_cs2"] or not gi_full["tri_indices"]:
+                        glb_np_cache[h16_sp] = None
+                    else:
+                        glb_np_cache[h16_sp] = (
+                            np.asarray(gi_full["verts_cs2"], dtype=np.float64),
+                            np.asarray(gi_full["tri_indices"], dtype=np.int32),
+                        )
+                cached = glb_np_cache[h16_sp]
+                if cached is None:
+                    continue
+                verts_np, tris_idx = cached
+                wverts = (verts_np * s_sp) @ R_sp.T + p_sp
+                ta = wverts[tris_idx[:, 0]]
+                tb = wverts[tris_idx[:, 1]]
+                tc = wverts[tris_idx[:, 2]]
+                t_min = np.minimum(np.minimum(ta, tb), tc)
+                t_max = np.maximum(np.maximum(ta, tb), tc)
+                mask = (
+                    (t_max[:, 0] >= p_arr[0] - 13.5) & (t_min[:, 0] <= p_arr[0] + 13.5)
+                    & (t_max[:, 1] >= p_arr[1] - 13.5) & (t_min[:, 1] <= p_arr[1] + 13.5)
+                    & (t_max[:, 2] >= p_arr[2] - 13.5) & (t_min[:, 2] <= p_arr[2] + 13.5)
+                )
+                for ti in np.nonzero(mask)[0]:
+                    va, vb, vc = ta[ti], tb[ti], tc[ti]
+                    q, d2 = closest_point_on_tri(p_arr, va, vb, vc)
+                    if d2 < best_d2:
+                        best_d2 = d2
+                        best_q = np.asarray(q, dtype=np.float64)
+                        n_raw = np.cross(vb - va, vc - va)
+                        nlen = float(np.linalg.norm(n_raw))
+                        best_n = (n_raw / nlen) if nlen > 1e-6 else None
+            return math.sqrt(best_d2), best_q, best_n
+
+        pushed_cnt = 0
+        clear_ok_cnt = 0
+        for lt in deduped:
+            p_cur = np.asarray(lt["pos"], dtype=np.float64)
+            for _ in range(4):
+                d_min, q_pt, n_tri = nearest_tri_point_and_dist(p_cur)
+                if d_min >= 12.6 or q_pt is None:
+                    break
+                diff = p_cur - q_pt
+                dlen = float(np.linalg.norm(diff))
+                if dlen > 0.25:
+                    push_dir = diff / dlen
+                elif n_tri is not None:
+                    push_dir = n_tri if float(np.dot(n_tri, np.array([0.0, 0.0, -1.0]))) >= 0.0 else -n_tri
+                else:
+                    push_dir = np.array([0.0, 0.0, -1.0])
+                p_cur = np.clip(q_pt + push_dir * 13.5, -MAX_COORD, MAX_COORD)
+                pushed_cnt += 1
+            d_fin, _, _ = nearest_tri_point_and_dist(p_cur)
+            lt["pos"] = [round(float(p_cur[0]), 3), round(float(p_cur[1]), 3), round(float(p_cur[2]), 3)]
+            lt["clear_ok"] = (d_fin >= 12.2)
+            if lt["clear_ok"]:
+                clear_ok_cnt += 1
+        print(f"Light triangle clearance check: deduped={len(deduped)}, push_steps={pushed_cnt}, clear>=12.2u={clear_ok_cnt}/{len(deduped)}", flush=True)
+
         # Density weighting W_i over 240u (W_i^0.55) & 256u sphere <= 5,500 lm enforcement
         norm_grid = collections.defaultdict(list)
         for i, lt in enumerate(deduped):
@@ -1487,7 +2220,7 @@ def main():
         for i, lt in enumerate(deduped):
             nbrs = neighbors_within(i, 240.0)
             W_i = sum(math.exp(-(math.dist(lt["pos"], deduped[j]["pos"]) ** 2) / (2.0 * 160.0 * 160.0)) for j in nbrs)
-            lt["lumens"] = max(lt["L_min"], lt["lumens"] / max(1.0, W_i ** 0.55))
+            lt["lumens"] = max(lt["L_min"], min(750.0, lt["lumens"] / max(1.0, W_i ** 0.55)))
 
         # Enforce 256u-radius sphere sum <= 5,500 lm (5490.0 pre-rounding margin)
         dropped = set()
@@ -1501,7 +2234,7 @@ def main():
                 if tot > 5490.0:
                     scale_f = 5490.0 / tot
                     for j in nbrs:
-                        deduped[j]["lumens"] = round(max(deduped[j]["L_min"], deduped[j]["lumens"] * scale_f), 1)
+                        deduped[j]["lumens"] = round(max(deduped[j]["L_min"], min(750.0, deduped[j]["lumens"] * scale_f)), 1)
                     while len(nbrs) > 1 and sum(round(deduped[j]["lumens"], 1) for j in nbrs) > 5490.0:
                         weakest = min(nbrs, key=lambda j: (deduped[j]["lumens"], 0 if deduped[j]["castshadows"] == "0" else 1))
                         dropped.add(weakest)
@@ -1511,19 +2244,23 @@ def main():
                 break
 
         for i, lt in enumerate(deduped):
-            lt["lumens"] = round(lt["lumens"], 1)
+            lt["lumens"] = min(750.0, round(lt["lumens"], 1))
             lt["directlight"] = "1"
 
-        # Assign directlight="3" (Baked + Dynamic, castshadows="0" on dynamic fills) on primary representative interior lights per 240u room cluster
+        # Assign directlight="3" (Baked + Dynamic, castshadows="0") to at most 250 highest-importance clear room lights
         room_cells = collections.defaultdict(list)
         for i, lt in enumerate(deduped):
-            if i in dropped:
+            if i in dropped or not lt.get("clear_ok", True):
                 continue
             px, py, pz = lt["pos"]
-            room_cells[(int(math.floor(px / 240.0)), int(math.floor(py / 240.0)), int(math.floor(pz / 180.0)))].append(i)
-        dl3_count = 0
+            room_cells[(int(math.floor(px / 360.0)), int(math.floor(py / 360.0)), int(math.floor(pz / 220.0)))].append(i)
+        cell_reps = []
         for cell_idxs in room_cells.values():
-            best_i = max(cell_idxs, key=lambda idx: (deduped[idx]["lumens"], 0 if deduped[idx]["is_emissive"] else 1))
+            best_i = max(cell_idxs, key=lambda idx: (0 if deduped[idx]["is_emissive"] else 1, deduped[idx]["lumens"]))
+            cell_reps.append(best_i)
+        cell_reps.sort(key=lambda idx: (0 if not deduped[idx]["is_emissive"] else 1, -deduped[idx]["lumens"]))
+        dl3_count = 0
+        for best_i in cell_reps[:250]:
             deduped[best_i]["directlight"] = "3"
             deduped[best_i]["castshadows"] = "0"
             dl3_count += 1
@@ -1542,6 +2279,7 @@ def main():
                 continue
             cls = lt["cls"]
             c = lt["color"]
+            rad_clamped = max(6.0, min(24.0, lt["src_rad_in"]))
             props = {
                 "enabled": "1",
                 "color": f"{c[0]} {c[1]} {c[2]}",
@@ -1557,15 +2295,15 @@ def main():
             }
             if cls == "light_omni2":
                 props["shape"] = "0"
-                props["size_params"] = f"{max(lt['src_rad_in'], 2.0):.2f} 0.0 0.15"
+                props["size_params"] = f"{rad_clamped:.2f} 0.0 0.15"
             elif cls == "light_rect":
                 props["shape"] = "0"
-                props["size_params"] = f"{lt['w_in']:.2f} {lt['h_in']:.2f} 0.15"
+                props["size_params"] = f"{max(12.0, lt['w_in']):.2f} {max(12.0, lt['h_in']):.2f} 0.15"
             elif cls == "light_barn":
                 soft_val = max(0.15, min(0.90, (lt["outer_cone"] - lt["inner_cone"]) / max(lt["outer_cone"], 1.0)))
                 spread = max(0.04, min(0.85, lt["outer_cone"] / 90.0 * 0.5))
                 props["luminaire_shape"] = "1"
-                props["luminaire_size"] = f"{max(6.0, min(48.0, lt['src_rad_in'] * 2.0)):.2f}"
+                props["luminaire_size"] = f"{max(12.0, min(48.0, rad_clamped * 2.0)):.2f}"
                 props["shape"] = "1"
                 props["size_params"] = f"16.0 16.0 {spread:.4f}"
                 props["soft_x"] = f"{soft_val:.3f}"
@@ -1577,71 +2315,73 @@ def main():
             lights_added += 1
         print(f"Calibrated local lights placed: {lights_added} (raw={len(raw_lights)}, emissive={emissive_converted}, deduped={len(deduped)}, dropped={len(dropped)}, directlight3={dl3_count}, max_256u={max_256_sum:.1f}lm) -> {dict(cls_counts)}", flush=True)
 
-    # 3a. Zoned Interior env_combined_light_probe_volume Boxes (<= 119 interior + 1 outer <= 120, respecting CS2 128-LPV engine cap!)
+    # 3a. Disjoint BSP Interior env_combined_light_probe_volume Boxes (<= 48 interior + 1 outer <= 49 total, 0 pairwise overlap!)
+    total_lpvs = 1
     if kept_light_records:
-        zone_bins = collections.defaultdict(list)
-        for lt in kept_light_records:
-            px, py, pz = lt["pos"]
-            gx = int(math.floor(px / 1800.0))
-            gy = int(math.floor(py / 1800.0))
-            gz = int(math.floor(pz / 560.0))
-            zone_bins[(gx, gy, gz)].append((px, py, pz))
-        probe_boxes = []
-        for (gx, gy, gz), pts in sorted(zone_bins.items()):
-            if len(pts) < 2:
-                continue
-            x0 = max(-15900.0, min(p[0] for p in pts) - 240.0)
-            x1 = min(15900.0, max(p[0] for p in pts) + 240.0)
-            y0 = max(-15900.0, min(p[1] for p in pts) - 240.0)
-            y1 = min(15900.0, max(p[1] for p in pts) + 240.0)
-            z0 = max(-15900.0, min(p[2] for p in pts) - 180.0)
-            z1 = min(15900.0, max(p[2] for p in pts) + 240.0)
-            if (x1 - x0) < 512.0:
-                mid = (x0 + x1) * 0.5; x0, x1 = mid - 256.0, mid + 256.0
-            if (y1 - y0) < 512.0:
-                mid = (y0 + y1) * 0.5; y0, y1 = mid - 256.0, mid + 256.0
-            if (z1 - z0) < 384.0:
-                mid = (z0 + z1) * 0.5; z0, z1 = mid - 192.0, mid + 192.0
-            probe_boxes.append([x0, x1, y0, y1, z0, z1])
+        all_pts = [tuple(lt["pos"]) for lt in kept_light_records]
 
-        # Greedily merge adjacent/Z-sharing interior boxes until <= 115 interior (<= 116 total <= 120 cap)
-        MAX_INT_PROBES = 115
-        while len(probe_boxes) > MAX_INT_PROBES:
-            best_pair = None
-            best_cost = 1e30
-            n_pb = len(probe_boxes)
-            for i in range(n_pb):
-                ax0, ax1, ay0, ay1, az0, az1 = probe_boxes[i]
-                va = (ax1 - ax0) * (ay1 - ay0) * (az1 - az0)
-                for j in range(i + 1, n_pb):
-                    bx0, bx1, by0, by1, bz0, bz1 = probe_boxes[j]
-                    mx0, mx1 = min(ax0, bx0), max(ax1, bx1)
-                    my0, my1 = min(ay0, by0), max(ay1, by1)
-                    mz0, mz1 = min(az0, bz0), max(az1, bz1)
-                    if (mx1 - mx0) > 2600.0 or (my1 - my0) > 2600.0 or (mz1 - mz0) > 960.0:
+        def tight_box_clamped(pts, dom):
+            x0 = max(dom[0], min(p[0] for p in pts) - 240.0)
+            x1 = min(dom[1], max(p[0] for p in pts) + 240.0)
+            y0 = max(dom[2], min(p[1] for p in pts) - 240.0)
+            y1 = min(dom[3], max(p[1] for p in pts) + 240.0)
+            z0 = max(dom[4], min(p[2] for p in pts) - 180.0)
+            z1 = min(dom[5], max(p[2] for p in pts) + 240.0)
+            return [x0, x1, y0, y1, z0, z1]
+
+        root_dom = [-15900.0, 15900.0, -15900.0, 15900.0, -2900.0, 5900.0]
+        bsp_nodes = [(all_pts, root_dom, tight_box_clamped(all_pts, root_dom))]
+        MAX_INT_PROBES = 48
+        while len(bsp_nodes) < MAX_INT_PROBES:
+            best_idx = -1
+            best_score = -1.0
+            best_split = None
+            for ni, (pts_n, dom_n, box_n) in enumerate(bsp_nodes):
+                if len(pts_n) < 4:
+                    continue
+                spans = [(box_n[2 * ax + 1] - box_n[2 * ax], ax) for ax in (0, 1, 2)]
+                spans.sort(reverse=True)
+                for span, ax in spans:
+                    if span < 512.0:
                         continue
-                    z_gap = max(0.0, max(az0, bz0) - min(az1, bz1))
-                    if z_gap > 160.0:
+                    s_pts = sorted(pts_n, key=lambda p: p[ax])
+                    lo = max(2, len(s_pts) // 3)
+                    hi = min(len(s_pts) - 2, (2 * len(s_pts)) // 3)
+                    if hi < lo:
+                        lo, hi = 1, len(s_pts) - 1
+                    best_k = max(range(lo, hi + 1), key=lambda k: s_pts[k][ax] - s_pts[k - 1][ax])
+                    gap = s_pts[best_k][ax] - s_pts[best_k - 1][ax]
+                    if gap < 1.0:
                         continue
-                    xy_gap = math.hypot(max(0.0, max(ax0, bx0) - min(ax1, bx1)), max(0.0, max(ay0, by0) - min(ay1, by1)))
-                    vb = (bx1 - bx0) * (by1 - by0) * (bz1 - bz0)
-                    vm = (mx1 - mx0) * (my1 - my0) * (mz1 - mz0)
-                    cost = (vm - (va + vb)) + (xy_gap * 1e4) + (z_gap * 5e4)
-                    if cost < best_cost:
-                        best_cost = cost
-                        best_pair = (i, j, [mx0, mx1, my0, my1, mz0, mz1])
-            if best_pair is None:
+                    split_v = 0.5 * (s_pts[best_k - 1][ax] + s_pts[best_k][ax])
+                    dom_l = list(dom_n); dom_l[2 * ax + 1] = split_v
+                    dom_r = list(dom_n); dom_r[2 * ax] = split_v
+                    pts_l = s_pts[:best_k]
+                    pts_r = s_pts[best_k:]
+                    box_l = tight_box_clamped(pts_l, dom_l)
+                    box_r = tight_box_clamped(pts_r, dom_r)
+                    if (box_l[2 * ax + 1] - box_l[2 * ax]) < 64.0 or (box_r[2 * ax + 1] - box_r[2 * ax]) < 64.0:
+                        continue
+                    score = span * math.sqrt(len(pts_n))
+                    if score > best_score:
+                        best_score = score
+                        best_idx = ni
+                        best_split = ((pts_l, dom_l, box_l), (pts_r, dom_r, box_r))
+                    break
+            if best_idx < 0 or best_split is None:
                 break
-            i, j, merged_b = best_pair
-            probe_boxes[i] = merged_b
-            probe_boxes.pop(j)
+            left_n, right_n = best_split
+            bsp_nodes.pop(best_idx)
+            bsp_nodes.append(left_n)
+            bsp_nodes.append(right_n)
 
+        probe_boxes = [bn[2] for bn in bsp_nodes]
         probe_idx = 0
         for x0, x1, y0, y1, z0, z1 in probe_boxes:
             cx, cy, cz = round((x0 + x1) * 0.5, 1), round((y0 + y1) * 0.5, 1), round((z0 + z1) * 0.5, 1)
-            hx = max(256.0, round((x1 - x0) * 0.5, 1))
-            hy = max(256.0, round((y1 - y0) * 0.5, 1))
-            hz = max(192.0, round((z1 - z0) * 0.5, 1))
+            hx = max(32.0, round((x1 - x0) * 0.5, 1))
+            hy = max(32.0, round((y1 - y0) * 0.5, 1))
+            hz = max(32.0, round((z1 - z0) * 0.5, 1))
             if max(abs(cx), abs(cy), abs(cz)) > MAX_COORD:
                 continue
             vox = "32.0" if max(hx, hy) <= 640.0 else "48.0"
@@ -1665,52 +2405,40 @@ def main():
                 f"probe_int_{probe_idx}",
             )
             probe_idx += 1
+        total_lpvs = probe_idx + 1
         cov_lt = sum(
             1 for lt in kept_light_records
-            if any(x0 <= lt["pos"][0] <= x1 and y0 <= lt["pos"][1] <= y1 and z0 <= lt["pos"][2] <= z1 for x0, x1, y0, y1, z0, z1 in probe_boxes)
+            if any(x0 - 1.0 <= lt["pos"][0] <= x1 + 1.0 and y0 - 1.0 <= lt["pos"][1] <= y1 + 1.0 and z0 - 1.0 <= lt["pos"][2] <= z1 + 1.0 for x0, x1, y0, y1, z0, z1 in probe_boxes)
         )
-        assert probe_idx + 1 <= 120, f"LPV count {probe_idx + 1} exceeds 120 cap!"
-        print(f"Placed {probe_idx} zoned interior env_combined_light_probe_volume boxes (total LPVs={probe_idx + 1}/120, light_cov={cov_lt}/{len(kept_light_records)}={100.0*cov_lt/len(kept_light_records):.1f}%, flood_fill=0, voxel_size=32..48)", flush=True)
+        assert total_lpvs <= 49, f"LPV count {total_lpvs} exceeds 49 cap!"
+        print(f"Placed {probe_idx} disjoint BSP interior env_combined_light_probe_volume boxes (total LPVs={total_lpvs}/49, light_cov={cov_lt}/{len(kept_light_records)}={100.0*cov_lt/len(kept_light_records):.1f}%)", flush=True)
 
-    # 3b. Add interactive [E]-openable CS2 prop_door_rotating doors for Zero Dam BP_Interactor_RotateDoor* & KickDoor*!
+    # 3b. Authentic flush CS2 prop_door_rotating doors (from door_bp_catalog.json + door_models_manifest.json)
     doors_added = 0
-    door_model = "models/df_zd/m_cb13b1b66290835f.vmdl"  # SM_Small_Door_06 (hinge at X=0, leaf along -X, convex hull!)
-    if "m_cb13b1b66290835f" in compiled_props:
-        seen_doors = []
-        for ln in open(EXTRACTED / "all_gameplay_actors.jsonl", encoding="utf-8"):
-            d = json.loads(ln)
-            tl = d["type"].lower()
-            if not any(k in tl for k in ("rotatedoor", "kickdoor")):
-                continue
-            pos = ue_to_cs2_pos(d["pos"])
-            if not in_bounds_cs2(pos):
-                continue
-            if any(math.dist(pos, p) < 28.0 for p in seen_doors):
-                continue
-            seen_doors.append(pos)
-            ang = ue_to_cs2_ang(d["rot"])
-            add_point_entity(
-                "prop_door_rotating",
-                pos,
-                [0.0, ang[1], 0.0],
-                {
-                    "targetname": f"zd_door_{doors_added}",
-                    "model": door_model,
-                    "spawnflags": "8192",
-                    "distance": "90",
-                    "speed": "110",
-                    "spawnpos": "0",
-                    "opendir": "0",
-                    "hardware": "0",
-                    "health": "0",
-                    "returndelay": "-1",
-                    "forceclosed": "0",
-                    "solid": "6",
-                },
-                f"door_{doors_added}",
-            )
-            doors_added += 1
-    print(f"Added interactive prop_door_rotating doors: {doors_added}", flush=True)
+    for dinfo in placed_doors:
+        add_point_entity(
+            "prop_door_rotating",
+            dinfo["origin"],
+            dinfo["angles"],
+            {
+                "targetname": f"zd_door_{doors_added}",
+                "model": dinfo["model"],
+                "spawnflags": "8192",
+                "distance": "90",
+                "speed": "110",
+                "spawnpos": "0",
+                "opendir": "0",
+                "hardware": "0",
+                "health": "0",
+                "returndelay": "-1",
+                "forceclosed": "0",
+                "solid": "6",
+            },
+            f"door_{doors_added}",
+            scl=dinfo["scales"],
+        )
+        doors_added += 1
+    print(f"Added authentic flush prop_door_rotating doors: {doors_added}", flush=True)
 
     # 4. Add CS2 native spawns (16 CT + 16 T) so map loads cleanly even without plugins
     for si, sp in enumerate(spawns[:32]):
@@ -1857,15 +2585,54 @@ def main():
     print(f"Embedded VMAP gameplay metadata info_target entities: {dict(meta_counts)} | lights={lights_added}", flush=True)
 
     world["children"].extend(new_children)
+    if "visbility" in root:
+        vis_mgr = root["visbility"].val_elem
+        if not vis_mgr.is_null:
+            vis_mgr["nodes"] = Attribute.array("nodes", ValueType.ELEMENT, [])
+            vis_mgr["hiddenFlags"] = Attribute.array("hiddenFlags", ValueType.INTEGER, [])
     out_vmap = CONTENT / "maps" / f"{MAP_NAME}.vmap"
     out_vmap.parent.mkdir(parents=True, exist_ok=True)
     from dmx_bin9 import export_vmap_bin9
     export_vmap_bin9(root, out_vmap, fmt_name="vmap", fmt_ver=40)
     print(
         f"WROTE BINARY DMX v9 {out_vmap} ({out_vmap.stat().st_size/1048576:.2f} MiB) in {time.time()-t0:.1f}s! "
-        f"terrain={ter_added}, props={len(static_props):,}, lights={lights_added}, spawns={len(spawns)}",
+        f"terrain={ter_added}, props={len(static_props):,}, doors={doors_added}, lights={lights_added}, spawns={len(spawns)}",
         flush=True,
     )
+
+    if not args.no_compile:
+        ensure_gameinfo_visbuilder()
+        compiled_map_vpk = GAME / "maps" / f"{MAP_NAME}.vpk"
+        if compiled_map_vpk.exists():
+            print(f"Removing stale compiled map VPK: {compiled_map_vpk}", flush=True)
+            compiled_map_vpk.unlink()
+        print(f"Running full resourcecompiler.exe -f on {out_vmap} (timeout=7200s) ...", flush=True)
+        t_rc = time.time()
+        subprocess.run(
+            [str(RC_EXE), "-i", str(out_vmap), "-game", str(GAME), "-nop4", "-f"],
+            env=rc_env,
+            timeout=7200,
+            check=True,
+        )
+        print(f"Full map compile finished in {time.time() - t_rc:.1f}s -> {compiled_map_vpk}", flush=True)
+
+        # Check if native headless RC emitted cubemaps/env_cubemap_array.vtex_c; if not, generate & verify BC6H cubemap array
+        cubemap_rel = f"maps/{MAP_NAME}/cubemaps/env_cubemap_array.vtex_c"
+        cubemap_out = GAME / cubemap_rel
+        has_native_cm = False
+        if compiled_map_vpk.is_file():
+            with open(compiled_map_vpk, "rb") as vf:
+                sig, ver, tree_sz = struct.unpack("<III", vf.read(12))
+                if ver == 2:
+                    vf.read(16)
+                vpk_head = vf.read(min(tree_sz, 2 * 1024 * 1024))
+                if b"env_cubemap_array" in vpk_head:
+                    has_native_cm = True
+        if not has_native_cm and not cubemap_out.is_file():
+            build_cubemap_array_vtex_c(cubemap_out, depth=max(1, total_lpvs))
+            print(f"Generated BC6H cubemap array ({cubemap_out.stat().st_size:,} B, depth={total_lpvs}) -> {cubemap_out}", flush=True)
+        elif has_native_cm:
+            print(f"Native RC emitted {cubemap_rel} inside {compiled_map_vpk}", flush=True)
 
 
 if __name__ == "__main__":

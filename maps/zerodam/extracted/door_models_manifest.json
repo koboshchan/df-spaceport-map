@@ -1,0 +1,275 @@
+{
+  "25688c1275e81391|": {
+    "vmdl": "models/df_zd_doors/d_25688c1275e81391.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.0,
+        -1.093,
+        -0.0
+      ],
+      [
+        23.04,
+        0.0,
+        86.4
+      ]
+    ]
+  },
+  "2cd88e6d919870ca|": {
+    "vmdl": "models/df_zd_doors/d_2cd88e6d919870ca.vmdl",
+    "hinge_offset_cs2": [
+      186.0836,
+      -43.4446,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -2.85,
+        58.713
+      ],
+      [
+        89.274,
+        2.85,
+        136.695
+      ]
+    ]
+  },
+  "34ab9bf30aefc3f1|": {
+    "vmdl": "models/df_zd_doors/d_34ab9bf30aefc3f1.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -1.002,
+        -6.169,
+        -0.0
+      ],
+      [
+        52.375,
+        2.822,
+        88.56
+      ]
+    ]
+  },
+  "3f2e3d083e870638|": {
+    "vmdl": "models/df_zd_doors/d_3f2e3d083e870638.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.347,
+        -1.464,
+        -0.0
+      ],
+      [
+        52.032,
+        1.416,
+        88.56
+      ]
+    ]
+  },
+  "7a425ac6f5839fcd|": {
+    "vmdl": "models/df_zd_doors/d_7a425ac6f5839fcd.vmdl",
+    "hinge_offset_cs2": [
+      -25.8095,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -5.517,
+        -0.149
+      ],
+      [
+        51.955,
+        8.78,
+        89.391
+      ]
+    ]
+  },
+  "7c7a14308e3a355c|": {
+    "vmdl": "models/df_zd_doors/d_7c7a14308e3a355c.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.243,
+        -1.838,
+        -0.0
+      ],
+      [
+        51.84,
+        4.144,
+        88.56
+      ]
+    ]
+  },
+  "a2fffb5e95129ec0|": {
+    "vmdl": "models/df_zd_doors/d_a2fffb5e95129ec0.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.797,
+        -4.327,
+        0.0
+      ],
+      [
+        52.892,
+        4.246,
+        88.56
+      ]
+    ]
+  },
+  "b6e96770c05aad35|": {
+    "vmdl": "models/df_zd_doors/d_b6e96770c05aad35.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -0.0,
+        -0.0
+      ],
+      [
+        23.04,
+        1.093,
+        86.4
+      ]
+    ]
+  },
+  "cb13b1b66290835f|": {
+    "vmdl": "models/df_zd_doors/d_cb13b1b66290835f.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.347,
+        -3.585,
+        -0.0
+      ],
+      [
+        52.362,
+        4.763,
+        88.56
+      ]
+    ]
+  },
+  "cb4074214f39e829|": {
+    "vmdl": "models/df_zd_doors/d_cb4074214f39e829.vmdl",
+    "hinge_offset_cs2": [
+      96.8095,
+      -43.4442,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -2.851,
+        58.713
+      ],
+      [
+        89.274,
+        2.851,
+        136.695
+      ]
+    ]
+  },
+  "d00cd02e2013679d|": {
+    "vmdl": "models/df_zd_doors/d_d00cd02e2013679d.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.241,
+        -2.756,
+        0.006
+      ],
+      [
+        51.695,
+        2.797,
+        88.566
+      ]
+    ]
+  },
+  "d8def9f41af0c9ca|": {
+    "vmdl": "models/df_zd_doors/d_d8def9f41af0c9ca.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.255,
+        -2.741,
+        0.72
+      ],
+      [
+        51.681,
+        2.812,
+        89.28
+      ]
+    ]
+  },
+  "f7802921fc5b74cb|": {
+    "vmdl": "models/df_zd_doors/d_f7802921fc5b74cb.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.797,
+        -4.327,
+        -0.0
+      ],
+      [
+        52.892,
+        4.246,
+        88.56
+      ]
+    ]
+  }
+}

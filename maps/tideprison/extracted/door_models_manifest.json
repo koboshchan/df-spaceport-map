@@ -1,0 +1,359 @@
+{
+  "02ffc4afbb4b2103|": {
+    "vmdl": "models/df_tp_doors/d_02ffc4afbb4b2103.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.0,
+        -6.918,
+        0.306
+      ],
+      [
+        76.363,
+        6.918,
+        93.038
+      ]
+    ]
+  },
+  "3254339e17965c22|": {
+    "vmdl": "models/df_tp_doors/d_3254339e17965c22.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.008,
+        -3.305,
+        0.021
+      ],
+      [
+        50.613,
+        -0.004,
+        88.708
+      ]
+    ]
+  },
+  "328de542d57698b5|": {
+    "vmdl": "models/df_tp_doors/d_328de542d57698b5.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.0,
+        -6.918,
+        0.306
+      ],
+      [
+        75.701,
+        6.918,
+        93.038
+      ]
+    ]
+  },
+  "536cd90a02652928|": {
+    "vmdl": "models/df_tp_doors/d_536cd90a02652928.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.035,
+        -3.866,
+        0.002
+      ],
+      [
+        51.894,
+        3.866,
+        89.273
+      ]
+    ]
+  },
+  "5fdfffc6c7148688|": {
+    "vmdl": "models/df_tp_doors/d_5fdfffc6c7148688.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 90.0,
+    "local_bounds_cs2": [
+      [
+        -0.358,
+        -5.084,
+        0.0
+      ],
+      [
+        37.109,
+        5.084,
+        37.048
+      ]
+    ]
+  },
+  "6214a5062c99e46c|": {
+    "vmdl": "models/df_tp_doors/d_6214a5062c99e46c.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.035,
+        -5.295,
+        0.0
+      ],
+      [
+        51.84,
+        5.295,
+        88.56
+      ]
+    ]
+  },
+  "6a9c4688af981f3d|": {
+    "vmdl": "models/df_tp_doors/d_6a9c4688af981f3d.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -3.514,
+        0.598
+      ],
+      [
+        51.736,
+        3.514,
+        88.518
+      ]
+    ]
+  },
+  "7221e207f1ee94e5|": {
+    "vmdl": "models/df_tp_doors/d_7221e207f1ee94e5.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.023,
+        -3.701,
+        0.002
+      ],
+      [
+        51.882,
+        3.701,
+        89.273
+      ]
+    ]
+  },
+  "7a00b04794a73716|": {
+    "vmdl": "models/df_tp_doors/d_7a00b04794a73716.vmdl",
+    "hinge_offset_cs2": [
+      -47.154,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -9.175,
+        0.0
+      ],
+      [
+        94.308,
+        9.175,
+        126.196
+      ]
+    ]
+  },
+  "89246d6d588723d6|": {
+    "vmdl": "models/df_tp_doors/d_89246d6d588723d6.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.02,
+        -3.706,
+        -0.045
+      ],
+      [
+        49.549,
+        3.706,
+        89.893
+      ]
+    ]
+  },
+  "92d4e63b86e65122|": {
+    "vmdl": "models/df_tp_doors/d_92d4e63b86e65122.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.292,
+        -3.198,
+        -0.0
+      ],
+      [
+        48.954,
+        3.281,
+        135.841
+      ]
+    ]
+  },
+  "a2fffb5e95129ec0|": {
+    "vmdl": "models/df_tp_doors/d_a2fffb5e95129ec0.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.797,
+        -4.327,
+        0.0
+      ],
+      [
+        52.892,
+        4.246,
+        88.56
+      ]
+    ]
+  },
+  "a6765cbce9b643dd|": {
+    "vmdl": "models/df_tp_doors/d_a6765cbce9b643dd.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        -0.053,
+        -3.905,
+        -0.0
+      ],
+      [
+        49.006,
+        3.956,
+        89.28
+      ]
+    ]
+  },
+  "b4e19cd68363a9e1|": {
+    "vmdl": "models/df_tp_doors/d_b4e19cd68363a9e1.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -3.514,
+        0.598
+      ],
+      [
+        51.736,
+        3.514,
+        88.518
+      ]
+    ]
+  },
+  "cb13b1b66290835f|": {
+    "vmdl": "models/df_tp_doors/d_cb13b1b66290835f.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.347,
+        -3.585,
+        -0.0
+      ],
+      [
+        52.362,
+        4.763,
+        88.56
+      ]
+    ]
+  },
+  "cf2d909f577d5513|": {
+    "vmdl": "models/df_tp_doors/d_cf2d909f577d5513.vmdl",
+    "hinge_offset_cs2": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 180.0,
+    "local_bounds_cs2": [
+      [
+        -0.347,
+        -3.585,
+        -0.0
+      ],
+      [
+        52.362,
+        4.763,
+        88.56
+      ]
+    ]
+  },
+  "ff6df4064fca5c92|": {
+    "vmdl": "models/df_tp_doors/d_ff6df4064fca5c92.vmdl",
+    "hinge_offset_cs2": [
+      -25.8095,
+      0.0,
+      0.0
+    ],
+    "hinge_yaw_delta_deg": 0.0,
+    "local_bounds_cs2": [
+      [
+        0.0,
+        -5.517,
+        -0.149
+      ],
+      [
+        51.955,
+        8.78,
+        89.391
+      ]
+    ]
+  }
+}

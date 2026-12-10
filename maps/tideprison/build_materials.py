@@ -384,7 +384,8 @@ def apply_uv1_overlay(base_lin: np.ndarray, rough: np.ndarray | None, ov_tp: str
 
 
 def process_one_material(args):
-    mpath, info, tex_index, tex_meta = args
+    mpath, info, tex_index, tex_meta, decal_flags = args
+    is_decal_only, needs_decal_clone = decal_flags
     h16 = info["hash"]
     name = info.get("name", h16)
     blend_mode = info.get("blendMode", "BLEND_Opaque")
@@ -418,7 +419,7 @@ def process_one_material(args):
             '\tTextureTranslucency "materials/df_tp/shared/black.png"\n}\n',
             encoding="utf-8",
         )
-        return str(vmat_p), "invisible_helper"
+        return [(str(vmat_p), "invisible_helper")]
 
     is_water = "water" in name.lower() or "water" in root_lo or "river" in name.lower()
     is_glass = root == "M_VariousGlassMaster" or ("glass" in name.lower() and blend_mode == "BLEND_Translucent") or ("window" in name.lower() and blend_mode == "BLEND_Translucent")
@@ -454,13 +455,13 @@ def process_one_material(args):
             '}\n',
             encoding="utf-8",
         )
-        return str(vmat_p), "water"
+        return [(str(vmat_p), "water")]
 
-    # ======================== 2. GLASS (crystal-clear translucent CS2 glass) ========================
+    # ======================== 2. GLASS (non-blooming matte-tinted translucent CS2 glass) ========================
     if is_glass:
-        bcs = get_vec(vectors, "BaseColorScaler", "BaseColorTint", "TintColor", "BaseColor", default=(0.55, 0.72, 0.80, 1.0))[:3]
-        tint_srgb = lin_to_srgb(np.clip(bcs, 0.15, 0.90))
-        opac = float(np.clip(get_sca(scalars, "OpacityMaskMax", 0.28), 0.18, 0.38))
+        bcs = get_vec(vectors, "BaseColorScaler", "BaseColorTint", "TintColor", "BaseColor", default=(0.06, 0.09, 0.11, 1.0))[:3]
+        tint_srgb = np.clip(lin_to_srgb(np.clip(bcs, 0.02, 0.12)), 0.08, 0.35)
+        opac = float(np.clip(get_sca(scalars, "OpacityMaskMax", 0.26), 0.22, 0.32))
         lines = [
             "Layer0", "{",
             '\tshader "csgo_complex.vfx"',
@@ -470,18 +471,18 @@ def process_one_material(args):
             "\tF_TRANSLUCENT 1",
             "\tF_DO_NOT_CAST_SHADOWS 1",
             "\tF_RENDER_BACKFACES 1",
-            '\tg_flMetalness "0.150000"',
+            '\tg_flMetalness "0.000000"',
             f'\tg_flOpacityScale "{opac:.4f}"',
             f'\tTextureColor "[{tint_srgb[0]:.6f} {tint_srgb[1]:.6f} {tint_srgb[2]:.6f} 0.000000]"',
             '\tTextureNormal "[0.500000 0.500000 1.000000 0.000000]"',
-            '\tTextureRoughness "[0.060000 0.060000 0.060000 0.000000]"',
+            '\tTextureRoughness "[0.280000 0.280000 0.280000 0.000000]"',
             '\tTextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"',
             '\tTextureTranslucency "[1.000000 1.000000 1.000000 0.000000]"',
             '\tSystemAttributes\n\t{\n\t\tPhysicsSurfaceProperties "glass"\n\t}',
             "}",
         ]
         vmat_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return str(vmat_p), "glass"
+        return [(str(vmat_p), "glass")]
 
     # ======================== 3. MATBLEND (Exact Spaceport DXBC bake_matblend_550.py) ========================
     if is_matblend and pick_tp("01_R_Base", "02_G_Base"):
@@ -658,7 +659,7 @@ def process_one_material(args):
             lines.append(f'\tTextureMetalness "{mt_rel}"')
         lines.append("}")
         vmat_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return str(vmat_p), "matblend"
+        return [(str(vmat_p), "matblend")]
 
     # ======================== 4. ROCKS (Exact bake_rocks_approx.py NAR layout!) ========================
     if is_rock and pick_tp("BaseLayer_BaseColor_Height", "R_BaseColor_Height", "BaseColorMap"):
@@ -736,24 +737,43 @@ def process_one_material(args):
                 "}\n",
                 encoding="utf-8",
             )
-            return str(vmat_p), "rock"
+            return [(str(vmat_p), "rock")]
 
-    # ======================== 5. DEFERRED MESH DECALS (Exact bake_nrmac_decal.py) ========================
+    def write_overlay_vmat(out_path: Path, col_v: str, nrm_v: str, rgh_v: str, ao_v: str, alpha_v: str, op_s: str, mt_v: str = "materials/df_tp/shared/black.png"):
+        out_path.write_text(
+            "Layer0\n{\n"
+            '\tshader "csgo_static_overlay.vfx"\n'
+            "\tF_BLEND_MODE 1\n"
+            "\tF_LIT 1\n"
+            f'\tg_flOpacityScale "{op_s}"\n'
+            f'\tTextureColor "{col_v}"\n'
+            f'\tTextureNormal "{nrm_v}"\n'
+            f'\tTextureRoughness "{rgh_v}"\n'
+            f'\tTextureAmbientOcclusion "{ao_v}"\n'
+            f'\tTextureTranslucency "{alpha_v}"\n'
+            f'\tTextureMetalness "{mt_v}"\n'
+            '\tTextureSelfIllumMask "materials/df_tp/shared/black.png"\n'
+            "}\n",
+            encoding="utf-8",
+        )
+
+    # ======================== 5. DEFERRED MESH DECALS (csgo_static_overlay.vfx) ========================
     if is_decal:
         bc_tp = pick_tp("BaseColorMap", "BaseColor", "DecalTex", "Diffuse")
-        mra_tp = pick_tp("Metalic_Roughness_Alpha_Map", "MRAMap", "MACMap")
+        mrc_tp = pick_tp("Metalic_Roughness_Alpha_Map", "MACMap")
+        mra_tp = mrc_tp or pick_tp("MRAMap")
         if bc_tp is None or root == "M_DeferredMeshDecal_NormalOnly":
-            # Normal-only or missing-albedo decal -> invisible transparent overlay (never opaque grey!)
-            vmat_p.write_text(
-                'Layer0\n{\n\tshader "csgo_complex.vfx"\n\tF_METALNESS_TEXTURE 0\n\tg_flMetalness "0.000000"\n'
-                '\tF_SELF_ILLUM 0\n\tF_ALPHA_TEST 0\n\tF_TRANSLUCENT 1\n\tg_flOpacityScale "0.00"\n'
-                '\tTextureColor "[0.500000 0.500000 0.500000 0.000000]"\n\tTextureNormal "[0.500000 0.500000 1.000000 0.000000]"\n'
-                '\tTextureRoughness "[0.800000 0.800000 0.800000 0.000000]"\n'
-                '\tTextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"\n'
-                '\tTextureTranslucency "materials/df_tp/shared/black.png"\n}\n',
-                encoding="utf-8",
+            # Normal-only or missing-albedo decal -> invisible overlay (never opaque grey!)
+            write_overlay_vmat(
+                vmat_p,
+                "[0.500000 0.500000 0.500000 0.000000]",
+                "[0.500000 0.500000 1.000000 0.000000]",
+                "[0.800000 0.800000 0.800000 0.000000]",
+                "[1.000000 1.000000 1.000000 0.000000]",
+                "materials/df_tp/shared/black.png",
+                "0.00",
             )
-            return str(vmat_p), "decal_skip"
+            return [(str(vmat_p), "decal_skip")]
         bc_r = load_tex_f32(bc_tp, tex_index, tex_meta, cap=256, resample=Image.Resampling.LANCZOS)
         if bc_r is not None:
             bc, _ = bc_r
@@ -767,44 +787,43 @@ def process_one_material(args):
                 c_tl = bc[..., :3] * tl_tint[:3]
                 c_bc = bc[..., :3] * bc_tint[:3]
                 base_lin = np.clip(c_tl + w_tl * (c_bc - c_tl), 0.0, 1.0)
-                # Exact DXBC PS#260 / PS#38343: opacity = saturate(MRA.B * BaseColor.A)
-                alpha = np.clip(mra[..., 2] * bc_tint[3], 0.0, 1.0)
+                if mrc_tp is not None and root != "M_DeferredDecal" and not (float(mra[..., 2].min()) > 0.98 and float(bc[..., 3].min()) < 0.98):
+                    # Metalic_Roughness_Alpha_Map (_MRC_HD): opacity = saturate(MRA.B * BaseColorTint.A)
+                    alpha = np.clip(mra[..., 2] * bc_tint[3], 0.0, 1.0)
+                    ao = None
+                else:
+                    # MRAMap (_MRA_HD on M_DeferredDecal): MRA.B is AO, opacity is BaseColor.A
+                    alpha = np.clip(bc[..., 3] * bc_tint[3], 0.0, 1.0)
+                    ao = np.clip(mra[..., 2], 0.0, 1.0)
                 metal = np.clip(mra[..., 0], 0.0, 1.0)
                 rough = np.clip(mra[..., 1], 0.06, 1.0)
             else:
                 base_lin = np.clip(bc[..., :3] * bc_tint[:3], 0.0, 1.0)
                 alpha = np.clip(bc[..., 3] * bc_tint[3], 0.0, 1.0)
+                ao = None
                 metal = np.zeros(col_hw, dtype=np.float32)
                 rough = np.full(col_hw, 0.75, dtype=np.float32)
 
             if float(alpha.max()) < 0.02:
                 alpha_v = "materials/df_tp/shared/black.png"
                 op_s = "0.00"
+                cat_d = "decal_skip"
             else:
                 alpha_v = save_dedup_png(to_u8_lin(alpha), "L", "a")
                 op_s = "1.00"
+                cat_d = "decal_overlay"
             n_r = load_tex_f32(pick_tp("NormalMap"), tex_index, tex_meta, dims=(col_hw[1], col_hw[0]), force_linear=True)
             N = unpack_normal(n_r[0]) if n_r is not None else None
-            # Emit translucent csgo_complex.vfx (compiles cleanly in CS2 with zero z-fight shadows!)
-            vmat_p.write_text(
-                "Layer0\n{\n"
-                '\tshader "csgo_complex.vfx"\n'
-                "\tF_METALNESS_TEXTURE 0\n"
-                '\tg_flMetalness "0.000000"\n'
-                "\tF_SELF_ILLUM 0\n"
-                "\tF_ALPHA_TEST 0\n"
-                "\tF_TRANSLUCENT 1\n"
-                "\tF_DO_NOT_CAST_SHADOWS 1\n"
-                f'\tg_flOpacityScale "{op_s}"\n'
-                f'\tTextureColor "{emit_color(base_lin)}"\n'
-                f'\tTextureNormal "{emit_normal(N)}"\n'
-                f'\tTextureRoughness "{emit_scalar_tex(rough, 0.75, "r")}"\n'
-                '\tTextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"\n'
-                f'\tTextureTranslucency "{alpha_v}"\n'
-                "}\n",
-                encoding="utf-8",
+            write_overlay_vmat(
+                vmat_p,
+                emit_color(base_lin),
+                emit_normal(N),
+                emit_scalar_tex(rough, 0.75, "r"),
+                emit_scalar_tex(ao, 1.0, "ao"),
+                alpha_v,
+                op_s,
             )
-            return str(vmat_p), "decal"
+            return [(str(vmat_p), cat_d)]
 
     # ======================== 6. STANDARD PBR / NRMAC / TWOLAYER / SPEEDTREE ========================
     is_arch = any(k in mpath for k in ("/Structures/", "/Building/", "/Ground/", "/Wall", "/Floor", "/Road", "/Dam", "/Concrete", "/Terrain"))
@@ -817,6 +836,17 @@ def process_one_material(args):
         bc_tp = pick_tp("BAMap", "BaseColorMap", "ColorAo", "BaseColorOpacity", "01_Base", "BaseColor", "Diffuse", "BaseTex", "01_R_Base")
     bc_r = load_tex_f32(bc_tp, tex_index, tex_meta, cap=col_cap, resample=Image.Resampling.LANCZOS)
     if bc_r is None:
+        if is_decal:
+            write_overlay_vmat(
+                vmat_p,
+                "[0.500000 0.500000 0.500000 0.000000]",
+                "[0.500000 0.500000 1.000000 0.000000]",
+                "[0.800000 0.800000 0.800000 0.000000]",
+                "[1.000000 1.000000 1.000000 0.000000]",
+                "materials/df_tp/shared/black.png",
+                "0.00",
+            )
+            return [(str(vmat_p), "decal_skip")]
         # Fallback neutral tinted material
         col_lin = np.clip(get_vec(vectors, "BaseColorScaler", "BaseColorTint", "BaseColor", default=(0.42, 0.42, 0.42, 1.0))[:3], 0.05, 0.95)
         cs = lin_to_srgb(col_lin)
@@ -831,7 +861,7 @@ def process_one_material(args):
             "}\n",
             encoding="utf-8",
         )
-        return str(vmat_p), "fallback_color"
+        return [(str(vmat_p), "fallback_color")]
 
     bc_arr, bc_meta = bc_r
     base_lin = bc_arr[..., :3].copy()
@@ -1059,14 +1089,35 @@ def process_one_material(args):
             metal, rough, ao = np.clip(mra_r[0][..., 0], 0, 1), np.clip(mra_r[0][..., 1], 0.04, 1), np.clip(mra_r[0][..., 2], 0, 1)
         elif mac_r is not None:
             metal, ao = np.clip(mac_r[0][..., 0], 0, 1), np.clip(mac_r[0][..., 1], 0, 1)
-            if blend_mode in ("BLEND_Masked", "BLEND_Translucent"):
+            if blend_mode in ("BLEND_Masked", "BLEND_Translucent") and not (float(mac_r[0][..., 2].min()) > 0.98 and float(bc_arr[..., 3].min()) < 0.96):
                 alpha = np.clip(mac_r[0][..., 2], 0.0, 1.0)
 
-    # Alpha / Masked / Translucent emission
+    # Alpha / Masked / Translucent emission + Decal isolation/cloning
     is_masked = (blend_mode == "BLEND_Masked") or (is_foliage and alpha is not None)
     is_translucent = blend_mode in ("BLEND_Translucent", "BLEND_Additive") and not is_masked
     if alpha is None and (is_masked or is_translucent) and float(bc_arr[..., 3].min()) < 0.96:
         alpha = np.clip(bc_arr[..., 3], 0.0, 1.0)
+
+    # Defensive guard: any glass/window-like translucent material never gets metalness>0 / ultra-low roughness
+    if is_translucent and any(k in (name + " " + root).lower() for k in ("glass", "window")):
+        base_lin = np.clip(base_lin, 0.02, 0.12)
+        rough = np.full(aux_hw, 0.28, dtype=np.float32)
+        metal = np.zeros(aux_hw, dtype=np.float32)
+        em_block = "\tF_SELF_ILLUM 0\n"
+
+    col_v = emit_color(base_lin)
+    nrm_v = emit_normal(N)
+    rgh_v = emit_scalar_tex(rough, 0.65, "r")
+    ao_v = emit_scalar_tex(ao, 1.0, "ao")
+
+    has_decal_alpha = (is_masked or is_translucent) and (alpha is not None) and (float(alpha.min()) < 0.96)
+    if is_decal_only and has_decal_alpha:
+        if float(alpha.max()) < 0.02:
+            a_v, op_s, dcat = "materials/df_tp/shared/black.png", "0.00", "decal_skip"
+        else:
+            a_v, op_s, dcat = save_dedup_png(to_u8_lin(alpha), "L", "a"), "1.00", "decal_overlay"
+        write_overlay_vmat(vmat_p, col_v, nrm_v, rgh_v, ao_v, a_v, op_s)
+        return [(str(vmat_p), dcat)]
 
     alpha_lines = []
     if is_masked and alpha is not None and float(alpha.min()) < 0.96:
@@ -1079,10 +1130,11 @@ def process_one_material(args):
         ]
     elif is_translucent and alpha is not None and float(alpha.min()) < 0.96:
         a_v = save_dedup_png(to_u8_lin(alpha), "L", "a")
+        op_sc = float(np.clip(get_sca(scalars, "OpacityMaskMax", 0.26), 0.22, 0.32)) if any(k in (name + " " + root).lower() for k in ("glass", "window")) else 1.0
         alpha_lines = [
             "\tF_ALPHA_TEST 0",
             "\tF_TRANSLUCENT 1",
-            '\tg_flOpacityScale "1.00"',
+            f'\tg_flOpacityScale "{op_sc:.2f}"',
             f'\tTextureTranslucency "{a_v}"',
         ]
     else:
@@ -1106,16 +1158,25 @@ def process_one_material(args):
     if abs(uv_ox) > 1e-3 or abs(uv_oy) > 1e-3:
         lines.append(f'\tg_vTexCoordOffset "[{uv_ox:.4f} {uv_oy:.4f}]"')
     lines.extend([
-        f'\tTextureColor "{emit_color(base_lin)}"',
-        f'\tTextureNormal "{emit_normal(N)}"',
-        f'\tTextureRoughness "{emit_scalar_tex(rough, 0.65, "r")}"',
-        f'\tTextureAmbientOcclusion "{emit_scalar_tex(ao, 1.0, "ao")}"',
+        f'\tTextureColor "{col_v}"',
+        f'\tTextureNormal "{nrm_v}"',
+        f'\tTextureRoughness "{rgh_v}"',
+        f'\tTextureAmbientOcclusion "{ao_v}"',
     ])
     if has_mt and mt_rel:
         lines.append(f'\tTextureMetalness "{mt_rel}"')
     lines.append("}")
     vmat_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return str(vmat_p), "pbr"
+    out_list = [(str(vmat_p), "pbr")]
+    if needs_decal_clone and has_decal_alpha:
+        clone_p = MAT_OUT / f"mat_{h16}_decal.vmat"
+        if float(alpha.max()) < 0.02:
+            a_v, op_s, dcat = "materials/df_tp/shared/black.png", "0.00", "decal_skip_clone"
+        else:
+            a_v, op_s, dcat = save_dedup_png(to_u8_lin(alpha), "L", "a"), "1.00", "decal_overlay_clone"
+        write_overlay_vmat(clone_p, col_v, nrm_v, rgh_v, ao_v, a_v, op_s)
+        out_list.append((str(clone_p), dcat))
+    return out_list
 
 
 def main():
@@ -1159,6 +1220,35 @@ def main():
     mat_meta = json.loads((ASSETS / "materials_meta.json").read_text(encoding="utf-8-sig"))
     tex_index = json.loads((ASSETS / "texture_index.json").read_text(encoding="utf-8-sig"))
     tex_meta = json.loads((ASSETS / "texture_meta.json").read_text(encoding="utf-8-sig"))
+
+    # Classify decal-only vs shared-with-non-decal materials (Bug 3 isolation)
+    mi = json.loads((ASSETS / "mesh_index.json").read_text(encoding="utf-8-sig"))
+    decal_mat_paths = set()
+    non_decal_mat_paths = set()
+    for mpath_m, minfo in mi.items():
+        mh16 = minfo["hash"]
+        meta_mp = ASSETS / "meshes" / mh16 / "meta.json"
+        if not meta_mp.exists():
+            continue
+        mmeta = json.loads(meta_mp.read_text(encoding="utf-8-sig"))
+        mname_m = (mmeta.get("name") or minfo.get("name") or "").lower()
+        is_dec_mesh = ("decal" in mname_m) or ("decal" in mpath_m.lower())
+        for sm in (mmeta.get("materials") or []):
+            smp = sm.get("material") or ""
+            if smp:
+                (decal_mat_paths if is_dec_mesh else non_decal_mat_paths).add(smp)
+    pl_p = ROOT / "extracted" / "placements.jsonl"
+    if pl_p.exists():
+        for ln in open(pl_p, encoding="utf-8-sig"):
+            d = json.loads(ln)
+            om = d.get("overrideMats")
+            if not om:
+                continue
+            is_dec_mesh = "decal" in (d.get("mesh") or "").lower()
+            for smp in om:
+                if smp:
+                    (decal_mat_paths if is_dec_mesh else non_decal_mat_paths).add(smp)
+
     print(f"Generating {len(mat_meta)} DXBC-decoded Tide Prison VMATs ({len(tex_index)} textures, {len(tex_meta)} metas)...", flush=True)
 
     changed_only = "--changed-only" in sys.argv
@@ -1167,22 +1257,40 @@ def main():
         for vp in MAT_OUT.glob("mat_*.vmat"):
             old_vmat_hashes[str(vp)] = hashlib.sha256(vp.read_bytes()).hexdigest()
 
-    # Clear stale t2/ PNGs before clean rebuild? No, content-addressed SHA-256 PNGs are deterministic & safe to reuse!
-    jobs = [(mp, info, tex_index, tex_meta) for mp, info in mat_meta.items()]
+    jobs = []
+    for mp, info in mat_meta.items():
+        is_dec_only = (mp in decal_mat_paths) and (mp not in non_decal_mat_paths)
+        needs_clone = (mp in decal_mat_paths) and (mp in non_decal_mat_paths)
+        jobs.append((mp, info, tex_index, tex_meta, (is_dec_only, needs_clone)))
+
     vmat_files = [str(MAT_OUT / "mat_fallback.vmat"), str(MAT_OUT / "mat_tide_ocean.vmat")]
     cat_counts = collections.Counter()
+    decal_clone_map = {}
+    decal_mat_cats = {}
 
     workers = max(4, min(12, os.cpu_count() or 8))
     with ProcessPoolExecutor(max_workers=workers) as ex:
         futs = [ex.submit(process_one_material, j) for j in jobs]
         done = 0
         for f in as_completed(futs):
-            vp, cat = f.result()
-            vmat_files.append(vp)
-            cat_counts[cat] += 1
+            res_list = f.result()
+            for vp, cat in res_list:
+                vmat_files.append(vp)
+                cat_counts[cat] += 1
+                stem = Path(vp).stem
+                if stem.endswith("_decal"):
+                    base_h16 = stem[4:-6]
+                    decal_clone_map[base_h16] = stem
+                    decal_mat_cats[stem] = cat
+                elif cat in ("decal_overlay", "decal_skip"):
+                    decal_mat_cats[stem] = cat
             done += 1
             if done % 500 == 0 or done == len(jobs):
                 print(f"  Baked {done}/{len(jobs)} VMATs ({time.time()-t0:.1f}s)", flush=True)
+
+    (ROOT / "extracted" / "decal_clone_map.json").write_text(json.dumps(decal_clone_map, indent=2), encoding="utf-8")
+    (ROOT / "extracted" / "decal_materials_info.json").write_text(json.dumps(decal_mat_cats, indent=2), encoding="utf-8")
+    print(f"  Decal isolation: {len(decal_clone_map)} cloned _decal VMATs, {len(decal_mat_cats)} total decal overlay/skip VMATs", flush=True)
 
     print("  Material category breakdown:", dict(cat_counts), flush=True)
     png_cnt = sum(1 for _ in TEX_OUT.glob("*.png"))

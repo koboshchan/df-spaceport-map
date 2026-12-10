@@ -70,7 +70,7 @@ def parse_rerl(blob: bytes):
     if len(blob) < 16:
         return []
     file_sz, hdr_ver, ver, block_off, block_cnt = struct.unpack_from("<IHHII", blob, 0)
-    if block_cnt > 64 or block_off > len(blob):
+    if block_cnt > 1024 or block_off > len(blob):
         return []
     blk_table = 8 + block_off
     refs = []
@@ -107,68 +107,76 @@ def main():
 
     manifest = {}
 
-    # Collect exact referenced models/df_tp & materials/df_tp from compiled map VPK so unused assets aren't bloated into VPK!
+    # Collect exact referenced models/df_tp, models/df_tp_doors & materials/df_tp from compiled map VPK so unused assets aren't bloated into VPK!
     map_idx = read_vpk_index(COMPILED_MAP_VPK)
-    used_tp_models = set()
-    direct_tp_mats = set()
+    tp_seeds = collections.deque()
     with open(COMPILED_MAP_VPK, "rb") as mf:
         for k, (_, off, elen, pl) in map_idx.items():
-            if k.endswith((".vwnod_c", ".vents_c", ".vwrld_c", ".vmdl_c", ".vrman_c", ".vmap_c")):
+            if k.endswith((".vmap_c", ".vwrld_c", ".vwnod_c", ".vents_c", ".vrman_c", ".vmdl_c")):
                 mf.seek(off)
-                blob = pl + mf.read(elen)
-                for ref in parse_rerl(blob):
-                    rc = ref if ref.endswith("_c") else ref + "_c"
-                    if rc.startswith("models/df_tp/"):
-                        used_tp_models.add(rc)
-                    elif rc.startswith("materials/df_tp/"):
-                        direct_tp_mats.add(rc)
-
-    mat_q = collections.deque(direct_tp_mats)
-    for sub in ("models/df_tp_terrain", "models/df_tp_ziplines"):
+                for ref in parse_rerl(pl + mf.read(elen)):
+                    tp_seeds.append(ref)
+                    tp_seeds.append(ref + "_c")
+    dam_ev_path = ROOT / "gameplay" / "dam_event_states.json"
+    if dam_ev_path.is_file():
+        for sc_list in json.loads(dam_ev_path.read_text(encoding="utf-8")).values():
+            for it in sc_list:
+                mrel = it["model"].lower()
+                tp_seeds.append(mrel)
+                tp_seeds.append(mrel + "_c")
+    for sub in ("models/df_tp_terrain", "models/df_tp_ziplines", "models/df_tp_doors"):
         d = G_TP / sub
         if d.is_dir():
             for p in d.rglob("*.vmdl_c"):
                 for ref in parse_rerl(p.read_bytes()):
-                    rc = ref if ref.endswith("_c") else ref + "_c"
-                    if rc.startswith("materials/df_tp/"):
-                        mat_q.append(rc)
-    for rel in used_tp_models:
-        p = G_TP / rel
-        if p.is_file():
-            for ref in parse_rerl(p.read_bytes()):
-                rc = ref if ref.endswith("_c") else ref + "_c"
-                if rc.startswith("materials/df_tp/"):
-                    mat_q.append(rc)
+                    tp_seeds.append(ref)
+                    tp_seeds.append(ref + "_c")
 
-    used_tp_mats = set()
-    while mat_q:
-        cur = mat_q.popleft()
-        if cur in used_tp_mats:
+    referenced_tp = set()
+    while tp_seeds:
+        rk = tp_seeds.popleft()
+        if rk in referenced_tp:
             continue
-        p = G_TP / cur
-        if not p.is_file():
+        if not rk.startswith(("models/df_tp/", "materials/df_tp/", "models/df_tp_doors/")):
             continue
-        used_tp_mats.add(cur)
-        for ref in parse_rerl(p.read_bytes()):
-            rc = ref if ref.endswith("_c") else ref + "_c"
-            if rc.startswith("materials/df_tp/") and rc not in used_tp_mats:
-                mat_q.append(rc)
-    print(f"Referenced in compiled map VPK: models/df_tp={len(used_tp_models)}, materials/df_tp={len(used_tp_mats)}", flush=True)
+        p_rk = G_TP / rk
+        if not p_rk.is_file():
+            continue
+        referenced_tp.add(rk)
+        for ref in parse_rerl(p_rk.read_bytes()):
+            for cand in (ref, ref + "_c"):
+                if cand not in referenced_tp:
+                    tp_seeds.append(cand)
+    print(f"Referenced in compiled map VPK closure: {len(referenced_tp)} resources", flush=True)
 
-    # 1. All Tide Prison compiled materials, referenced prop models, terrain chunks, ziplines, postprocessing, radar, and map vote thumbnails!
-    for sub in ("materials/df_tp", "materials/default", "models/df_tp", "models/df_tp_terrain", "models/df_tp_ziplines", "lighting/postprocessing", "panorama/images/overheadmaps", "panorama/images/map_icons", "resource/overviews"):
+    # 1. All Tide Prison compiled materials, referenced prop models, terrain chunks, ziplines, doors, cubemaps, postprocessing, radar, and map vote thumbnails!
+    for sub in (
+        "materials/df_tp",
+        "materials/default",
+        "models/df_tp",
+        "models/df_tp_terrain",
+        "models/df_tp_ziplines",
+        "models/df_tp_doors",
+        "lighting/postprocessing",
+        "panorama/images/overheadmaps",
+        "panorama/images/map_icons",
+        "resource/overviews",
+    ):
         d = G_TP / sub
         if not d.is_dir():
             continue
         for p in sorted(d.rglob("*")):
             if p.is_file() and p.name.endswith((".vmat_c", ".vtex_c", ".vmdl_c", ".vpost_c", ".txt")):
                 rel = p.relative_to(G_TP).as_posix().lower()
-                if sub == "models/df_tp" and used_tp_models and rel not in used_tp_models:
-                    continue
-                if sub == "materials/df_tp" and used_tp_mats and rel not in used_tp_mats:
-                    continue
+                if sub in ("models/df_tp", "materials/df_tp"):
+                    if (rel not in referenced_tp) and not rel.startswith(("materials/df_tp/terrain", "materials/df_tp/shared/", "materials/df_tp/mat_zipline_")):
+                        continue
                 manifest[rel] = str(p)
-    print(f"[1/3] Staged Tide Prison map assets (materials, models, terrain, radar): {len(manifest)}", flush=True)
+    cubemap_rel = f"maps/{MAP_NAME}/cubemaps/env_cubemap_array.vtex_c"
+    cubemap_file = G_TP / cubemap_rel
+    if cubemap_rel not in map_idx and cubemap_file.is_file():
+        manifest[cubemap_rel] = str(cubemap_file)
+    print(f"[1/3] Staged Tide Prison map assets (materials, models, terrain, ziplines, doors, cubemaps, radar): {len(manifest)}", flush=True)
 
     # 2. Extract shared DFCS gameplay HUDs, weapon SVGs, item/container models from SP_BASE_VPK (so Tide Prison is 100% playable with ItemSpawner!)
     sp_idx = read_vpk_index(SP_BASE_VPK)
@@ -331,9 +339,11 @@ def main():
                 f.seek(off)
                 blob = pl + f.read(elen)
                 for ref in parse_rerl(blob):
-                    if ref.startswith(("materials/", "models/", "lighting/", "panorama/")) and not ref.endswith(".vmap"):
-                        if (ref not in available) and ((ref + "_c") not in available):
-                            missing[ref].append(k)
+                    ref = ref.strip()
+                    if not ref or ref.startswith("_bakeresourcecache/") or ref.endswith(".vmap"):
+                        continue
+                    if (ref not in available) and ((ref + "_c") not in available):
+                        missing[ref].append(k)
     print(f"Missing RERL refs across all {len(final_entries)} VPK entries: {len(missing)}", flush=True)
     if missing:
         for r, owners in list(missing.items())[:15]:

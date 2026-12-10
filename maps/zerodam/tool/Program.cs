@@ -3342,6 +3342,793 @@ else if (mode == "extract-native-foliage")
     File.WriteAllText(Path.Combine(assetsDir, "texture_meta.json"), JsonConvert.SerializeObject(texMetaConc, Formatting.Indented));
     Console.WriteLine($"  New foliage mats={recOk}/{missingMatList.Count}, new tex={ntOk}/{toDecodeTex.Count} | DONE extract-native-foliage in {sw.Elapsed.TotalSeconds:F1}s!");
 }
+else if (mode == "extract-doors-vehicles")
+{
+    var sw = Stopwatch.StartNew();
+    string exDir = Path.Combine(outRoot, "extracted");
+    string assetsDir = Path.Combine(outRoot, "assets");
+    string meshDir = Path.Combine(assetsDir, "meshes");
+    string texDir = Path.Combine(assetsDir, "textures");
+    Directory.CreateDirectory(exDir);
+    Directory.CreateDirectory(meshDir);
+    Directory.CreateDirectory(texDir);
+
+    static string Hash16DV(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s.ToLowerInvariant()))).ToLowerInvariant()[..16];
+    static string? NormalizeAssetPathDV(string? p)
+    {
+        if (string.IsNullOrWhiteSpace(p)) return null;
+        p = p.Trim();
+        if (p.Equals("None", StringComparison.OrdinalIgnoreCase)) return null;
+        if (p.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) return "DeltaForce/Content/" + p[6..];
+        if (p.StartsWith("Game/", StringComparison.OrdinalIgnoreCase)) return "DeltaForce/Content/" + p[5..];
+        if (p.StartsWith("/Engine/", StringComparison.OrdinalIgnoreCase)) return "Engine/Content/" + p[8..];
+        return p;
+    }
+    static string ObjPathToPkgDV(string objPath)
+    {
+        var p = objPath.Contains('.') ? objPath[..objPath.LastIndexOf('.')] : objPath;
+        if (p.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) p = "DeltaForce/Content/" + p[6..];
+        else if (p.StartsWith("Game/", StringComparison.OrdinalIgnoreCase)) p = "DeltaForce/Content/" + p[5..];
+        else if (p.StartsWith("/Engine/", StringComparison.OrdinalIgnoreCase)) p = "Engine/Content/" + p[8..];
+        if (!p.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)) p += ".uasset";
+        return p;
+    }
+
+    var propsCache = new ConcurrentDictionary<string, JObject?>(StringComparer.OrdinalIgnoreCase);
+    JObject? GetProps(UObject? o)
+    {
+        if (o == null) return null;
+        string path = o.GetPathName();
+        bool cacheable = !path.Contains(":PersistentLevel.", StringComparison.OrdinalIgnoreCase);
+        if (cacheable && propsCache.TryGetValue(path, out var cached)) return cached;
+        JObject? props = null;
+        try { props = JObject.Parse(JsonConvert.SerializeObject(o))["Properties"] as JObject; } catch { }
+        if (cacheable) propsCache[path] = props;
+        return props;
+    }
+
+    List<UObject> GetTemplateChain(UObject? instObj, UObject? bpTmplObj)
+    {
+        var list = new List<UObject>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Walk(UObject? start)
+        {
+            UObject? cur = start;
+            int guard = 0;
+            while (cur != null && guard++ < 16)
+            {
+                string p = cur.GetPathName();
+                if (!seen.Add(p)) break;
+                list.Add(cur);
+                try { cur = cur.Template?.Load(); } catch { break; }
+            }
+        }
+        Walk(instObj);
+        Walk(bpTmplObj);
+        return list;
+    }
+
+    (string? Mesh, List<string?> OverrideMats, FTransform LocalTr, bool Visible, bool HiddenInGame) ResolveCompProps(UObject? instObj, UObject? bpTmplObj)
+    {
+        var chain = GetTemplateChain(instObj, bpTmplObj);
+        string? mesh = null;
+        bool meshDecided = false;
+        FVector? loc = null;
+        FRotator? rot = null;
+        FVector? scl = null;
+        bool? visible = null;
+        bool? hidden = null;
+        var ovSlots = new Dictionary<int, string?>();
+        int maxOvLen = 0;
+
+        foreach (var obj in chain)
+        {
+            var pr = GetProps(obj);
+            if (!meshDecided)
+            {
+                string? foundMesh = null;
+                if (obj is UStaticMeshComponent smc)
+                {
+                    foundMesh = NormalizeAssetPathDV(smc.GetStaticMesh()?.ResolvedObject?.GetPathName());
+                }
+                if (string.IsNullOrEmpty(foundMesh) && obj.TryGetValue(out FPackageIndex smIdx, "StaticMesh") && smIdx != null && !smIdx.IsNull)
+                {
+                    foundMesh = NormalizeAssetPathDV(smIdx.ResolvedObject?.GetPathName());
+                }
+                if (string.IsNullOrEmpty(foundMesh) && pr != null && pr.ContainsKey("StaticMeshPath"))
+                {
+                    foundMesh = NormalizeAssetPathDV(pr["StaticMeshPath"]?["AssetPathName"]?.ToString());
+                }
+                if (!string.IsNullOrEmpty(foundMesh))
+                {
+                    mesh = foundMesh;
+                    meshDecided = true;
+                }
+            }
+            if (pr != null)
+            {
+                if (loc == null && pr["RelativeLocation"] is JObject rlo)
+                    loc = new FVector((float)(rlo["X"] ?? 0), (float)(rlo["Y"] ?? 0), (float)(rlo["Z"] ?? 0));
+                if (rot == null && pr["RelativeRotation"] is JObject rro)
+                    rot = new FRotator((float)(rro["Pitch"] ?? 0), (float)(rro["Yaw"] ?? 0), (float)(rro["Roll"] ?? 0));
+                if (scl == null && pr["RelativeScale3D"] is JObject rso)
+                    scl = new FVector((float)(rso["X"] ?? 1), (float)(rso["Y"] ?? 1), (float)(rso["Z"] ?? 1));
+                if (visible == null && pr["bVisible"] != null && pr["bVisible"]!.Type != JTokenType.Null)
+                    visible = (bool)pr["bVisible"]!;
+                if (hidden == null && pr["bHiddenInGame"] != null && pr["bHiddenInGame"]!.Type != JTokenType.Null)
+                    hidden = (bool)pr["bHiddenInGame"]!;
+                if (pr["OverrideMaterials"] is JArray oma && oma.Count > 0)
+                {
+                    if (oma.Count > maxOvLen) maxOvLen = oma.Count;
+                    for (int i = 0; i < oma.Count; i++)
+                    {
+                        if (!ovSlots.ContainsKey(i) && oma[i] != null && oma[i].Type != JTokenType.Null)
+                        {
+                            var mp = NormalizeAssetPathDV(oma[i]["ObjectPath"]?.ToString());
+                            if (!string.IsNullOrEmpty(mp)) ovSlots[i] = mp;
+                        }
+                    }
+                }
+            }
+        }
+
+        var ovList = new List<string?>();
+        if (ovSlots.Count > 0)
+        {
+            for (int i = 0; i < maxOvLen; i++)
+                ovList.Add(ovSlots.TryGetValue(i, out var m) ? m : null);
+        }
+        var finalLoc = loc ?? FVector.ZeroVector;
+        var finalRot = rot ?? FRotator.ZeroRotator;
+        var finalScl = scl ?? FVector.OneVector;
+        return (mesh, ovList, new FTransform(finalRot.Quaternion(), finalLoc, finalScl), visible ?? true, hidden ?? false);
+    }
+
+    var bpHierarchyCache = new ConcurrentDictionary<string, (bool UseBaseFrame, HashSet<string> DoorLeafNames, Dictionary<string, (UObject? Template, string? ParentName, string ExportType)> Comps)>(StringComparer.OrdinalIgnoreCase);
+
+    (bool UseBaseFrame, HashSet<string> DoorLeafNames, Dictionary<string, (UObject? Template, string? ParentName, string ExportType)> Comps) GetBpHierarchy(string clsPath)
+    {
+        if (string.IsNullOrWhiteSpace(clsPath))
+            return (true, new HashSet<string>(StringComparer.OrdinalIgnoreCase), new Dictionary<string, (UObject?, string?, string)>(StringComparer.OrdinalIgnoreCase));
+
+        return bpHierarchyCache.GetOrAdd(clsPath, key =>
+        {
+            bool? useBaseFrame = null;
+            var doorLeafNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var comps = new Dictionary<string, (UObject? Template, string? ParentName, string ExportType)>(StringComparer.OrdinalIgnoreCase);
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string? cur = key;
+            int guard = 0;
+
+            while (!string.IsNullOrEmpty(cur) && visited.Add(cur) && guard++ < 16)
+            {
+                string bpPkgPath = ObjPathToPkgDV(cur);
+                if (!provider.Files.ContainsKey(bpPkgPath)) break;
+                Package? bpPkg;
+                try { bpPkg = provider.LoadPackage(bpPkgPath) as Package; } catch { break; }
+                if (bpPkg == null) break;
+
+                string? nextSuper = null;
+                var scsNodesByPath = new Dictionary<string, (string VarName, string? ParentName, UObject? Tmpl, List<string> ChildPaths)>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var bl in bpPkg.ExportsLazy)
+                {
+                    UObject bo; try { bo = bl.Value; } catch { continue; }
+                    if (bo is UStruct ust && ust.SuperStruct != null && !ust.SuperStruct.IsNull)
+                        nextSuper = ust.SuperStruct.ResolvedObject?.GetPathName();
+
+                    if (bo.Name.StartsWith("Default__", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var cdoProps = GetProps(bo);
+                        if (cdoProps != null)
+                        {
+                            if (useBaseFrame == null)
+                            {
+                                if (cdoProps["UseBaseFrame"] != null && cdoProps["UseBaseFrame"]!.Type != JTokenType.Null)
+                                    useBaseFrame = (bool)cdoProps["UseBaseFrame"]!;
+                                else if (cdoProps["bUseBaseFrame"] != null && cdoProps["bUseBaseFrame"]!.Type != JTokenType.Null)
+                                    useBaseFrame = (bool)cdoProps["bUseBaseFrame"]!;
+                            }
+                            if (cdoProps["CachedDoorMeshComponentNames"] is JArray cdn)
+                                foreach (var item in cdn)
+                                {
+                                    var s = item?.ToString();
+                                    if (!string.IsNullOrEmpty(s)) doorLeafNames.Add(s);
+                                }
+                            foreach (var prop in cdoProps.Properties())
+                            {
+                                if (prop.Value is JObject po && po["ObjectName"]?.ToString() is string oname &&
+                                    (oname.Contains("StaticMeshComponent", StringComparison.OrdinalIgnoreCase) || oname.StartsWith("DFMDesStaticMeshComponent", StringComparison.OrdinalIgnoreCase)))
+                                {
+                                    if (bo.TryGetValue(out FPackageIndex subIdx, prop.Name) && subIdx != null && !subIdx.IsNull)
+                                    {
+                                        try
+                                        {
+                                            var subObj = subIdx.Load();
+                                            if (subObj != null && !comps.ContainsKey(subObj.Name))
+                                                comps[subObj.Name] = (subObj, null, subObj.ExportType);
+                                        }
+                                        catch { }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else if (bo.ExportType == "SCS_Node")
+                    {
+                        var np = GetProps(bo);
+                        string varName = np?["InternalVariableName"]?.ToString() ?? "";
+                        if (string.IsNullOrEmpty(varName)) continue;
+                        string? parentName = np?["ParentComponentOrVariableName"]?.ToString();
+                        if (string.IsNullOrEmpty(parentName) || parentName == "None") parentName = null;
+                        UObject? tmpl = null;
+                        if (bo.TryGetValue(out FPackageIndex ctIdx, "ComponentTemplate") && ctIdx != null && !ctIdx.IsNull)
+                            try { tmpl = ctIdx.Load(); } catch { }
+                        var childPaths = new List<string>();
+                        if (bo.TryGetValue(out FPackageIndex[] cnArr, "ChildNodes") && cnArr != null)
+                        {
+                            foreach (var ci in cnArr)
+                            {
+                                var cp = ci?.ResolvedObject?.GetPathName();
+                                if (!string.IsNullOrEmpty(cp)) childPaths.Add(cp);
+                            }
+                        }
+                        scsNodesByPath[bo.GetPathName()] = (varName, parentName, tmpl, childPaths);
+                    }
+                }
+
+                var scsChildParent = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in scsNodesByPath)
+                    foreach (var cp in kv.Value.ChildPaths)
+                        scsChildParent[cp] = kv.Value.VarName;
+
+                foreach (var kv in scsNodesByPath)
+                {
+                    var v = kv.Value;
+                    string? pName = v.ParentName ?? (scsChildParent.TryGetValue(kv.Key, out var cpName) ? cpName : null);
+                    if (!comps.TryGetValue(v.VarName, out var existing))
+                        comps[v.VarName] = (v.Tmpl, pName, v.Tmpl?.ExportType ?? "SceneComponent");
+                    else
+                        comps[v.VarName] = (existing.Template ?? v.Tmpl, existing.ParentName ?? pName, existing.ExportType);
+                }
+
+                foreach (var bl in bpPkg.ExportsLazy)
+                {
+                    UObject bo; try { bo = bl.Value; } catch { continue; }
+                    if (bo.ExportType != "InheritableComponentHandler") continue;
+                    var ip = GetProps(bo);
+                    if (ip?["Records"] is JArray recs)
+                    {
+                        for (int ri = 0; ri < recs.Count; ri++)
+                        {
+                            var rec = recs[ri] as JObject;
+                            string? varName = rec?["ComponentKey"]?["SCSVariableName"]?.ToString();
+                            string? tmplObjPath = rec?["ComponentTemplate"]?["ObjectPath"]?.ToString();
+                            if (string.IsNullOrEmpty(varName) || string.IsNullOrEmpty(tmplObjPath)) continue;
+                            string tmplName = varName + "_GEN_VARIABLE";
+                            UObject? tmplObj = null;
+                            foreach (var bl2 in bpPkg.ExportsLazy)
+                            {
+                                try
+                                {
+                                    var o2 = bl2.Value;
+                                    if (o2.Name.Equals(tmplName, StringComparison.OrdinalIgnoreCase) && !o2.Name.StartsWith("ICH-", StringComparison.OrdinalIgnoreCase))
+                                    { tmplObj = o2; break; }
+                                }
+                                catch { }
+                            }
+                            if (tmplObj != null)
+                            {
+                                if (!comps.TryGetValue(varName, out var existing))
+                                    comps[varName] = (tmplObj, null, tmplObj.ExportType);
+                                else if (existing.Template == null)
+                                    comps[varName] = (tmplObj, existing.ParentName, tmplObj.ExportType);
+                            }
+                        }
+                    }
+                }
+
+                cur = nextSuper;
+            }
+
+            return (useBaseFrame ?? true, doorLeafNames, comps);
+        });
+    }
+
+    static int ZdUmapPriority(string u)
+    {
+        if (u.Contains("/Maps/Dam_Iris_Long3/", StringComparison.OrdinalIgnoreCase) ||
+            u.Contains("/Maps/Dam_Iris_Underground/", StringComparison.OrdinalIgnoreCase))
+            return 0;
+        if (u.Contains("/Maps/Dam_Iris_Level1/", StringComparison.OrdinalIgnoreCase) ||
+            u.Contains("/Maps/Dam_Iris_Level2/", StringComparison.OrdinalIgnoreCase))
+            return 1;
+        return 2;
+    }
+
+    var allUmaps = provider.Files.Keys
+        .Where(k => k.EndsWith(".umap", StringComparison.OrdinalIgnoreCase) &&
+                    k.Contains("Dam_Iris", StringComparison.OrdinalIgnoreCase) &&
+                    !k.Contains("/QA/", StringComparison.OrdinalIgnoreCase) &&
+                    (k.Contains("/InterActors/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/InterActors_HD/", StringComparison.OrdinalIgnoreCase) ||
+                     k.Contains("/Gameplay", StringComparison.OrdinalIgnoreCase)))
+        .OrderBy(ZdUmapPriority)
+        .ThenBy(k => k, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    Console.WriteLine($"Scanning {allUmaps.Count} Zero Dam InterActors/Gameplay umaps...");
+
+    var doorCatalogCandidates = new List<(int Priority, string Actor, string ActorType, FTransform RootWt, List<Dictionary<string, object?>> Comps)>();
+    var interactorCandidates = new List<(int Priority, Dictionary<string, object?> Entry)>();
+    var newMeshSet = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+    var catLock = new object();
+
+    Parallel.ForEach(allUmaps, new ParallelOptions { MaxDegreeOfParallelism = 8 }, u =>
+    {
+        try
+        {
+            var pkg = provider.LoadPackage(u) as Package;
+            if (pkg == null) return;
+            int prio = ZdUmapPriority(u);
+
+            var actors = new Dictionary<string, (UObject Obj, string Type, string ClsPath, string RootCompName)>(StringComparer.OrdinalIgnoreCase);
+            var compsByActor = new Dictionary<string, Dictionary<string, UObject>>(StringComparer.OrdinalIgnoreCase);
+
+            for (int ei = 0; ei < pkg.ExportsLazy.Length; ei++)
+            {
+                UObject obj; try { obj = pkg.ExportsLazy[ei].Value; } catch { continue; }
+                string et = obj.ExportType ?? "";
+                if (et is "World" or "Level" or "Model" or "Polys" or "MetaData" or "LevelBounds" or "NavigationSystemModuleConfig" or "DFMWorldSettings") continue;
+                if (!et.EndsWith("Component"))
+                {
+                    string etl = et.ToLowerInvariant();
+                    bool isDoor = etl.Contains("door") || etl.Contains("gate");
+                    bool isInteractorMeshActor = isDoor || etl.Contains("glass") || etl.Contains("window") || etl.Contains("breakable") ||
+                                                 etl.Contains("containertruck") || etl.Contains("pickuptruck") || etl.Contains("truckvehicle") ||
+                                                 etl.Contains("forklift") || etl.Contains("mixertruck") || etl.Contains("aerialworkplatform");
+                    if (!isInteractorMeshActor) continue;
+                    string clsPath = pkg.ExportMap[ei].ClassIndex.ResolvedObject?.GetPathName() ?? "";
+                    string rcName = "";
+                    if (obj.TryGetValue(out FPackageIndex rcIdx, "RootComponent") && rcIdx != null && !rcIdx.IsNull)
+                        rcName = rcIdx.ResolvedObject?.Name.Text ?? "";
+                    actors[obj.Name] = (obj, et, clsPath, rcName);
+                }
+            }
+            if (actors.Count == 0) return;
+
+            foreach (var l in pkg.ExportsLazy)
+            {
+                UObject obj; try { obj = l.Value; } catch { continue; }
+                string outerName = obj.Outer?.Name.Text ?? "";
+                if (!actors.ContainsKey(outerName)) continue;
+                if (!compsByActor.TryGetValue(outerName, out var dict))
+                    compsByActor[outerName] = dict = new Dictionary<string, UObject>(StringComparer.OrdinalIgnoreCase);
+                dict[obj.Name] = obj;
+            }
+
+            foreach (var kv in actors)
+            {
+                string actorName = kv.Key;
+                var (actorObj, actorType, clsPath, rootCompName) = kv.Value;
+                string atl = actorType.ToLowerInvariant();
+                bool isDoorActor = (atl.Contains("door") || atl.Contains("gate")) && !atl.Contains("computer");
+                var instComps = compsByActor.TryGetValue(actorName, out var ic) ? ic : new Dictionary<string, UObject>(StringComparer.OrdinalIgnoreCase);
+                var bpH = GetBpHierarchy(clsPath);
+
+                var allCompNames = new HashSet<string>(bpH.Comps.Keys, StringComparer.OrdinalIgnoreCase);
+                foreach (var k in instComps.Keys) allCompNames.Add(k);
+                if (string.IsNullOrEmpty(rootCompName))
+                    rootCompName = allCompNames.Contains("DefaultSceneRoot") ? "DefaultSceneRoot" : (allCompNames.FirstOrDefault() ?? "");
+
+                var resolved = new Dictionary<string, (string? Mesh, List<string?> OverrideMats, FTransform LocalTr, bool Visible, bool Hidden, string? ParentName, string ExportType)>(StringComparer.OrdinalIgnoreCase);
+                foreach (var cname in allCompNames)
+                {
+                    instComps.TryGetValue(cname, out var instObj);
+                    bpH.Comps.TryGetValue(cname, out var bpEntry);
+                    var (mesh, ovMats, localTr, vis, hid) = ResolveCompProps(instObj, bpEntry.Template);
+                    string? parentName = null;
+                    if (instObj != null && instObj.TryGetValue(out FPackageIndex apIdx, "AttachParent") && apIdx != null && !apIdx.IsNull)
+                        parentName = apIdx.ResolvedObject?.Name.Text;
+                    if (string.IsNullOrEmpty(parentName))
+                        parentName = bpEntry.ParentName;
+                    string expType = instObj?.ExportType ?? bpEntry.ExportType;
+                    resolved[cname] = (mesh, ovMats, localTr, vis, hid, parentName, expType);
+                }
+
+                FTransform ComposeRelToRoot(string cname, bool stopAtRoot)
+                {
+                    FTransform acc = FTransform.Identity;
+                    var seenC = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    string? curName = cname;
+                    int guard = 0;
+                    while (!string.IsNullOrEmpty(curName) && seenC.Add(curName) && guard++ < 16)
+                    {
+                        if (stopAtRoot && curName.Equals(rootCompName, StringComparison.OrdinalIgnoreCase))
+                            break;
+                        if (!resolved.TryGetValue(curName, out var info)) break;
+                        acc = acc * info.LocalTr;
+                        curName = info.ParentName;
+                    }
+                    return acc;
+                }
+
+                FTransform ComposeExternalChain(UObject? startComp)
+                {
+                    var chain = new List<FTransform>();
+                    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    UObject? cur = startComp;
+                    int guard = 0;
+                    while (cur != null && guard++ < 24)
+                    {
+                        var path = cur.GetPathName();
+                        if (!seen.Add(path)) break;
+                        UObject? tmpl = null;
+                        if (string.Equals(cur.Outer?.Name.Text, actorName, StringComparison.OrdinalIgnoreCase) &&
+                            bpH.Comps.TryGetValue(cur.Name, out var bpE))
+                            tmpl = bpE.Template;
+                        var (_, _, localTr, _, _) = ResolveCompProps(cur, tmpl);
+                        chain.Add(localTr);
+
+                        UObject? next = null;
+                        if (cur.TryGetValue(out FPackageIndex ap, "AttachParent") && ap != null && !ap.IsNull)
+                        {
+                            try { next = ap.Load(); } catch { }
+                        }
+                        if (next == null)
+                        {
+                            try
+                            {
+                                var outerObj = cur.Outer?.Load();
+                                if (outerObj != null)
+                                {
+                                    if (outerObj.TryGetValue(out FPackageIndex rootIdx, "RootComponent") && rootIdx != null && !rootIdx.IsNull)
+                                    {
+                                        var rootComp = rootIdx.Load();
+                                        if (rootComp != null && !string.Equals(rootComp.GetPathName(), path, StringComparison.OrdinalIgnoreCase))
+                                            next = rootComp;
+                                    }
+                                    if (next == null && outerObj.TryGetValue(out FPackageIndex parentCompIdx, "ParentComponent") && parentCompIdx != null && !parentCompIdx.IsNull)
+                                        next = parentCompIdx.Load();
+                                }
+                            }
+                            catch { }
+                        }
+                        cur = next;
+                    }
+                    FTransform world = FTransform.Identity;
+                    for (int i = chain.Count - 1; i >= 0; i--)
+                        world = chain[i] * world;
+                    return world;
+                }
+
+                FTransform rootWt;
+                if (!string.IsNullOrEmpty(rootCompName) && instComps.TryGetValue(rootCompName, out var rootInstObj))
+                {
+                    rootWt = ComposeExternalChain(rootInstObj);
+                }
+                else
+                {
+                    rootWt = !string.IsNullOrEmpty(rootCompName) ? ComposeRelToRoot(rootCompName, false) : FTransform.Identity;
+                    if (actorObj.TryGetValue(out FPackageIndex pCompIdx, "ParentComponent") && pCompIdx != null && !pCompIdx.IsNull)
+                    {
+                        try
+                        {
+                            var pComp = pCompIdx.Load();
+                            if (pComp != null) rootWt = rootWt * ComposeExternalChain(pComp);
+                        }
+                        catch { }
+                    }
+                }
+                var rPos = rootWt.Translation;
+                if (rPos.X < 295000 || rPos.X > 425000 || rPos.Y < -825000 || rPos.Y > -705000) continue;
+
+                var doorCompsOut = new List<Dictionary<string, object?>>();
+
+                foreach (var cname in allCompNames.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                {
+                    var info = resolved[cname];
+                    if (!info.ExportType.Contains("StaticMeshComponent", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (string.IsNullOrEmpty(info.Mesh)) continue;
+                    if (!info.Visible || info.Hidden) continue;
+                    var relTr = ComposeRelToRoot(cname, true);
+                    var worldTr = relTr * rootWt;
+                    var ws = worldTr.Scale3D;
+                    if (Math.Abs(ws.X) < 1e-4 || Math.Abs(ws.Y) < 1e-4 || Math.Abs(ws.Z) < 1e-4) continue;
+                    if (worldTr.Translation.X < 295000 || worldTr.Translation.X > 425000 || worldTr.Translation.Y < -825000 || worldTr.Translation.Y > -705000) continue;
+
+                    if (isDoorActor && !bpH.UseBaseFrame && cname.Equals("SM_GEN_Building_door_05_Frame", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    var wr = worldTr.Rotator();
+                    var rr = relTr.Rotator();
+                    var rs = relTr.Scale3D;
+
+                    lock (catLock)
+                    {
+                        interactorCandidates.Add((prio, new Dictionary<string, object?>
+                        {
+                            ["umap"] = u,
+                            ["actor"] = actorName,
+                            ["actorType"] = actorType,
+                            ["comp"] = cname,
+                            ["mesh"] = info.Mesh,
+                            ["overrideMats"] = info.OverrideMats.Count > 0 ? info.OverrideMats : null,
+                            ["pos"] = new[] { worldTr.Translation.X, worldTr.Translation.Y, worldTr.Translation.Z },
+                            ["rot"] = new[] { wr.Pitch, wr.Yaw, wr.Roll },
+                            ["scale"] = new[] { ws.X, ws.Y, ws.Z },
+                        }));
+                    }
+                    newMeshSet.TryAdd(info.Mesh, 0);
+
+                    if (isDoorActor)
+                    {
+                        string cl = cname.ToLowerInvariant();
+                        string ml = info.Mesh.ToLowerInvariant();
+                        if (cl.Contains("lock") || ml.Contains("electronics_lock")) continue;
+
+                        bool isFrame = cl.Contains("frame") || ml.Contains("frame") ||
+                                       cl.Contains("electronic_gate_11_00") || cl.Contains("electronic_gate_11_l") || cl.Contains("electronic_gate_11_r") ||
+                                       cl.Contains("fencing") || ml.Contains("fencing");
+                        bool isLeaf = !isFrame && (
+                            bpH.DoorLeafNames.Contains(cname) ||
+                            cl == "door" || cl == "door1" || cl == "door2" ||
+                            cl.Contains("door") || cl.Contains("gate") ||
+                            (info.ParentName != null && info.ParentName.Contains("DoorProxy", StringComparison.OrdinalIgnoreCase)) ||
+                            cl.Contains("staticmeshcomponent"));
+                        if (!isFrame && !isLeaf) continue;
+
+                        doorCompsOut.Add(new Dictionary<string, object?>
+                        {
+                            ["comp"] = cname,
+                            ["role"] = isFrame ? "frame" : "leaf",
+                            ["mesh"] = info.Mesh,
+                            ["overrideMats"] = info.OverrideMats,
+                            ["rel_pos"] = new[] { relTr.Translation.X, relTr.Translation.Y, relTr.Translation.Z },
+                            ["rel_rot"] = new[] { rr.Pitch, rr.Yaw, rr.Roll },
+                            ["rel_scale"] = new[] { rs.X, rs.Y, rs.Z },
+                            ["world_pos"] = new[] { worldTr.Translation.X, worldTr.Translation.Y, worldTr.Translation.Z },
+                            ["world_rot"] = new[] { wr.Pitch, wr.Yaw, wr.Roll },
+                            ["world_scale"] = new[] { ws.X, ws.Y, ws.Z },
+                        });
+                    }
+                }
+
+                if (isDoorActor && doorCompsOut.Count > 0)
+                {
+                    lock (catLock)
+                        doorCatalogCandidates.Add((prio, actorName, actorType, rootWt, doorCompsOut));
+                }
+            }
+        }
+        catch { }
+    });
+
+    var doorCatalogOut = new List<object>();
+    var seenDoorPos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var dc in doorCatalogCandidates.OrderBy(x => x.Priority).ThenBy(x => x.Actor, StringComparer.OrdinalIgnoreCase))
+    {
+        var rp = dc.RootWt.Translation;
+        string sk = $"{Math.Round(rp.X / 5.0)},{Math.Round(rp.Y / 5.0)},{Math.Round(rp.Z / 5.0)}";
+        if (!seenDoorPos.Add(sk)) continue;
+        var rr = dc.RootWt.Rotator();
+        var rs = dc.RootWt.Scale3D;
+        doorCatalogOut.Add(new Dictionary<string, object?>
+        {
+            ["actor"] = dc.Actor,
+            ["actorType"] = dc.ActorType,
+            ["root_pos"] = new[] { rp.X, rp.Y, rp.Z },
+            ["root_rot"] = new[] { rr.Pitch, rr.Yaw, rr.Roll },
+            ["root_scale"] = new[] { rs.X, rs.Y, rs.Z },
+            ["components"] = dc.Comps,
+        });
+    }
+    File.WriteAllText(Path.Combine(exDir, "door_bp_catalog.json"), JsonConvert.SerializeObject(doorCatalogOut, Formatting.Indented));
+
+    var interactorOut = new List<object>();
+    var seenIaPos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var ic in interactorCandidates.OrderBy(x => x.Priority).ThenBy(x => x.Entry["actor"]?.ToString(), StringComparer.OrdinalIgnoreCase))
+    {
+        var pos = (float[])ic.Entry["pos"]!;
+        string sk = $"{ic.Entry["mesh"]}|{Math.Round(pos[0])}|{Math.Round(pos[1])}|{Math.Round(pos[2])}";
+        if (!seenIaPos.Add(sk)) continue;
+        interactorOut.Add(ic.Entry);
+    }
+    File.WriteAllText(Path.Combine(exDir, "interactor_meshes.json"), JsonConvert.SerializeObject(interactorOut));
+
+    var allMatSet = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+    foreach (var ic in interactorCandidates)
+    {
+        if (ic.Entry["overrideMats"] is List<string?> oma)
+            foreach (var m in oma) if (!string.IsNullOrEmpty(m)) allMatSet.TryAdd(m, 0);
+    }
+
+    var existingMeshIdx = JsonConvert.DeserializeObject<Dictionary<string, JObject>>(File.ReadAllText(Path.Combine(assetsDir, "mesh_index.json"))) ?? new(StringComparer.OrdinalIgnoreCase);
+    var meshIdxConc = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    foreach (var kv in existingMeshIdx) meshIdxConc[kv.Key] = kv.Value;
+
+    var existingMatMeta = JsonConvert.DeserializeObject<Dictionary<string, JObject>>(File.ReadAllText(Path.Combine(assetsDir, "materials_meta.json"))) ?? new(StringComparer.OrdinalIgnoreCase);
+    var matMetaConc = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    foreach (var kv in existingMatMeta) matMetaConc[kv.Key] = kv.Value;
+
+    var toExport = newMeshSet.Keys.Where(m => !meshIdxConc.ContainsKey(m)).OrderBy(x => x).ToList();
+    var exportOpts = new ExportOptions(meshFormat: EMeshFormat.Gltf2, meshQuality: EMeshQuality.Highest, exportMaterials: false, socketFormat: ESocketFormat.None, includeDisabledMeshSections: true);
+    int mOk = 0, mErr = 0;
+    Parallel.ForEach(toExport, new ParallelOptions { MaxDegreeOfParallelism = 8 }, mpath =>
+    {
+        string h = Hash16DV(mpath);
+        string mdir = Path.Combine(meshDir, h);
+        Directory.CreateDirectory(mdir);
+        try
+        {
+            string pkgPath = ObjPathToPkgDV(mpath);
+            if (!provider.Files.ContainsKey(pkgPath)) { Interlocked.Increment(ref mErr); return; }
+            var pkg = provider.LoadPackage(pkgPath);
+            var sm = pkg.GetExports().OfType<UStaticMesh>().FirstOrDefault();
+            if (sm == null) { Interlocked.Increment(ref mErr); return; }
+            string glbOut = Path.Combine(mdir, h + ".glb");
+            if (!File.Exists(glbOut))
+            {
+                using var dto = new StaticMeshDto(sm, exportOpts);
+                foreach (var f in new GltfMeshFormat().BuildStaticMesh(sm.Name, sm.GetPathName(), exportOpts, dto))
+                    if (f.Extension.Equals("glb", StringComparison.OrdinalIgnoreCase)) { File.WriteAllBytes(glbOut, f.Data); break; }
+            }
+            var matSlots = new List<object>();
+            if (sm.StaticMaterials != null)
+            {
+                for (int si = 0; si < sm.StaticMaterials.Length; si++)
+                {
+                    var s = sm.StaticMaterials[si];
+                    var mp2 = NormalizeAssetPathDV(s.MaterialInterface?.ResolvedObject?.GetPathName());
+                    if (!string.IsNullOrEmpty(mp2)) allMatSet.TryAdd(mp2, 0);
+                    matSlots.Add(new { slot = si, name = s.MaterialSlotName?.Text ?? $"slot_{si}", material = mp2 });
+                }
+            }
+            object? physMeta = null;
+            if (sm.BodySetup != null && !sm.BodySetup.IsNull)
+            {
+                try
+                {
+                    var bs = sm.BodySetup.Load<UBodySetup>();
+                    if (bs != null)
+                    {
+                        var boxes = new List<object>(); var spheres = new List<object>(); var sphyls = new List<object>(); var convexes = new List<object>();
+                        var ag = bs.AggGeom;
+                        if (ag?.BoxElems != null) foreach (var b in ag.BoxElems) boxes.Add(new { center = new[] { b.Center.X, b.Center.Y, b.Center.Z }, rotation = new[] { b.Rotation.Pitch, b.Rotation.Yaw, b.Rotation.Roll }, x = b.X, y = b.Y, z = b.Z });
+                        if (ag?.SphereElems != null) foreach (var sp in ag.SphereElems) spheres.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, radius = sp.Radius });
+                        if (ag?.SphylElems != null) foreach (var sp in ag.SphylElems) sphyls.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, rotation = new[] { sp.Rotation.Pitch, sp.Rotation.Yaw, sp.Rotation.Roll }, radius = sp.Radius, length = sp.Length });
+                        if (ag?.ConvexElems != null) foreach (var cv in ag.ConvexElems) if (cv.VertexData != null && cv.VertexData.Length >= 4) convexes.Add(new { verts = cv.VertexData.Select(v => new[] { v.X, v.Y, v.Z }).ToList() });
+                        string tf = bs.TryGetValue(out FName tfName, "CollisionTraceFlag") ? tfName.Text : "UNSET_DEFAULT";
+                        physMeta = new { traceFlag = tf, hasPhysxObj = false, boxes, spheres, sphyls, convexes };
+                    }
+                }
+                catch { }
+            }
+            var rd = sm.RenderData;
+            int lod0Tris = (rd?.LODs != null && rd.LODs.Length > 0 && rd.LODs[0].IndexBuffer != null) ? rd.LODs[0].IndexBuffer.Length / 3 : 0;
+            File.WriteAllText(Path.Combine(mdir, "meta.json"), JsonConvert.SerializeObject(new { hash = h, meshPath = mpath, pkgPath, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, materials = matSlots, physics = physMeta }, Formatting.Indented));
+            meshIdxConc[mpath] = new { hash = h, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, slots = matSlots.Count };
+            Interlocked.Increment(ref mOk);
+        }
+        catch { Interlocked.Increment(ref mErr); }
+    });
+    if (mOk > 0) File.WriteAllText(Path.Combine(assetsDir, "mesh_index.json"), JsonConvert.SerializeObject(meshIdxConc, Formatting.Indented));
+
+    foreach (var mpath in newMeshSet.Keys)
+    {
+        string mh = Hash16DV(mpath);
+        string metaPath = Path.Combine(meshDir, mh, "meta.json");
+        if (File.Exists(metaPath))
+        {
+            try
+            {
+                var mj = JObject.Parse(File.ReadAllText(metaPath));
+                if (mj["materials"] is JArray ma)
+                    foreach (var s in ma)
+                    {
+                        var mp2 = NormalizeAssetPathDV(s["material"]?.ToString());
+                        if (!string.IsNullOrEmpty(mp2)) allMatSet.TryAdd(mp2, 0);
+                    }
+            }
+            catch { }
+        }
+    }
+
+    var missingMatList = allMatSet.Keys.Where(m => !matMetaConc.ContainsKey(m)).OrderBy(x => x).ToList();
+    var newTexSet = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+    int recOk = 0;
+    Parallel.ForEach(missingMatList, new ParallelOptions { MaxDegreeOfParallelism = 8 }, mpath =>
+    {
+        try
+        {
+            UObject? matObj = null;
+            string pkgPath = ObjPathToPkgDV(mpath);
+            if (provider.Files.ContainsKey(pkgPath))
+            {
+                var pkg = provider.LoadPackage(pkgPath) as Package;
+                if (pkg != null)
+                    foreach (var l in pkg.ExportsLazy)
+                    {
+                        UObject ex; try { ex = l.Value; } catch { continue; }
+                        if (ex is UMaterialInterface || ex.ExportType.Contains("Material", StringComparison.OrdinalIgnoreCase)) { matObj = ex; break; }
+                    }
+            }
+            if (matObj == null) return;
+            var scalars = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+            var vectors = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+            var switches = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var textures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var parentChain = new List<string>();
+            string blendMode = "BLEND_Opaque"; bool twoSided = false; float opacityClip = 0.333f;
+            UObject? cur = matObj;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (cur != null && seen.Add(cur.GetPathName()))
+            {
+                parentChain.Add(cur.Name);
+                var j = JObject.Parse(JsonConvert.SerializeObject(cur));
+                var props = j["Properties"] as JObject;
+                if (props != null)
+                {
+                    if (blendMode == "BLEND_Opaque") { var bm = props["BlendMode"]?.ToString() ?? props["BasePropertyOverrides"]?["BlendMode"]?.ToString(); if (!string.IsNullOrEmpty(bm)) blendMode = bm; }
+                    if (!twoSided && ((bool?)props["TwoSided"] == true || (bool?)props["BasePropertyOverrides"]?["TwoSided"] == true)) twoSided = true;
+                    if (props["OpacityMaskClipValue"] != null) opacityClip = (float)props["OpacityMaskClipValue"]!;
+                    if (props["ScalarParameterValues"] is JArray spv)
+                        foreach (var e in spv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !scalars.ContainsKey(pn) && e["ParameterValue"] is JValue jv && jv.Value != null) scalars[pn] = Convert.ToSingle(jv.Value); }
+                    if (props["VectorParameterValues"] is JArray vpv)
+                        foreach (var e in vpv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !vectors.ContainsKey(pn) && e["ParameterValue"] is JObject vo) vectors[pn] = vo; }
+                    if ((props["StaticParameters"] as JObject)?["StaticSwitchParameters"] is JArray ssw)
+                        foreach (var e in ssw) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; if (!string.IsNullOrEmpty(pn) && !switches.ContainsKey(pn) && e["Value"] is JValue bv && bv.Value != null) switches[pn] = Convert.ToBoolean(bv.Value); }
+                    if (props["TextureParameterValues"] is JArray tpv)
+                        foreach (var e in tpv) { string pn = (string?)(e["ParameterInfo"] as JObject)?["Name"] ?? ""; string tp = NormalizeAssetPathDV((string?)(e["ParameterValue"] as JObject)?["ObjectPath"]) ?? ""; if (!string.IsNullOrEmpty(pn) && !string.IsNullOrEmpty(tp) && !textures.ContainsKey(pn)) { textures[pn] = tp; newTexSet.TryAdd(tp, 0); } }
+                }
+                UObject? nextParent = null;
+                if (cur is UMaterialInstance mi) { try { nextParent = mi.Parent?.Load(); } catch { } }
+                else if (cur.TryGetValue(out FPackageIndex pIdx, "Parent") && pIdx != null && !pIdx.IsNull) { try { nextParent = pIdx.Load(); } catch { } }
+                cur = nextParent;
+            }
+            matMetaConc[mpath] = new { hash = Hash16DV(mpath), name = matObj.Name, blendMode, twoSided, opacityClip, parentChain, scalars, vectors, switches, textures };
+            Interlocked.Increment(ref recOk);
+        }
+        catch { }
+    });
+    if (recOk > 0) File.WriteAllText(Path.Combine(assetsDir, "materials_meta.json"), JsonConvert.SerializeObject(matMetaConc, Formatting.Indented));
+
+    var existingTexIdx = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(Path.Combine(assetsDir, "texture_index.json"))) ?? new(StringComparer.OrdinalIgnoreCase);
+    var existingTexMeta = JsonConvert.DeserializeObject<Dictionary<string, JObject>>(File.ReadAllText(Path.Combine(assetsDir, "texture_meta.json"))) ?? new(StringComparer.OrdinalIgnoreCase);
+    var texIdxConc = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var texMetaConc = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+    foreach (var kv in existingTexIdx) texIdxConc[kv.Key] = kv.Value;
+    foreach (var kv in existingTexMeta) texMetaConc[kv.Key] = kv.Value;
+    var toDecodeTex = newTexSet.Keys.Where(t => !texMetaConc.ContainsKey(t)).OrderBy(x => x).ToList();
+    int ntOk = 0;
+    Parallel.ForEach(toDecodeTex, new ParallelOptions { MaxDegreeOfParallelism = 8 }, tpath =>
+    {
+        string th = Hash16DV(tpath);
+        string pngPath = Path.Combine(texDir, th + ".png");
+        try
+        {
+            string pkgPath = ObjPathToPkgDV(tpath);
+            if (!provider.Files.ContainsKey(pkgPath)) return;
+            var tex = provider.LoadPackage(pkgPath).GetExports().OfType<UTexture2D>().FirstOrDefault();
+            if (tex == null) return;
+            if (!File.Exists(pngPath)) DecodeTextureToPng(tex, pngPath);
+            if (File.Exists(pngPath))
+            {
+                texIdxConc[tpath] = th + ".png";
+                texMetaConc[tpath] = new { file = th + ".png", srgb = tex.SRGB, format = tex.Format.ToString(), width = tex.PlatformData?.SizeX ?? 0, height = tex.PlatformData?.SizeY ?? 0 };
+                Interlocked.Increment(ref ntOk);
+            }
+        }
+        catch { }
+    });
+    if (ntOk > 0)
+    {
+        File.WriteAllText(Path.Combine(assetsDir, "texture_index.json"), JsonConvert.SerializeObject(texIdxConc, Formatting.Indented));
+        File.WriteAllText(Path.Combine(assetsDir, "texture_meta.json"), JsonConvert.SerializeObject(texMetaConc, Formatting.Indented));
+    }
+
+    Console.WriteLine($"DONE extract-doors-vehicles (ZD) in {sw.Elapsed.TotalSeconds:F1}s | doorBPs={doorCatalogOut.Count} | interactor_meshes={interactorOut.Count} | newMeshes={mOk}/{toExport.Count} (err={mErr}) | newMats={recOk}/{missingMatList.Count} | newTex={ntOk}/{toDecodeTex.Count}");
+}
 else if (mode == "extract-lights")
 {
     var sw = Stopwatch.StartNew();
