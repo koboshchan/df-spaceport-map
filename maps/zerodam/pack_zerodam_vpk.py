@@ -1,4 +1,4 @@
-import collections
+﻿import collections
 import hashlib
 import json
 import os
@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(r"F:\dfcs\df-zerodam-20261208")
 G_ZD = ROOT / "game" / "zerodam"
 G_SP = Path(r"F:\dfcs\df-spaceport-single-20261201\game\single")
-SP_BASE_VPK = Path(r"F:\dfcs\cs2-spaceport-private\latest-20261104\df_spaceport_release30_0.vpk")
+SP_BASE_VPK = Path(r"F:\dfcs\cs2-spaceport-dev\latest-20261104\kobosh_dfcs_spaceport_dev_0293d40.vpk")
 PACK_REPLACE = Path(r"F:\dfcs\ui-pack-build12-20261201\pack-replace\bin\Release\net10.0\PackReplace.dll")
 S2V_CLI = Path(r"F:\dfcs\spaceport-kat-rebuild-20261105\vrf\Source2Viewer-CLI.exe")
 CS = Path(r"F:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive")
@@ -156,6 +156,8 @@ def main():
         "models/df_zd_terrain",
         "models/df_zd_ziplines",
         "models/df_zd_doors",
+        "models/df_glass",  # ZD-compiled breakable glass (sp_win_* sizes missing from Spaceport); Spaceport ones come via shared_prefixes
+        "materials/default",  # default_tga (river water wave normal placeholder)
         "lighting/postprocessing",
         "panorama/images/overheadmaps",
         "panorama/images/map_icons",
@@ -185,6 +187,7 @@ def main():
         "panorama/images/custom_game/",
         "models/df_containers/",
         "materials/df_containers/",
+        "models/df_glass/",
         "models/df_items_all/",
         "materials/df_items_all/",
         "models/df_items_v1/",

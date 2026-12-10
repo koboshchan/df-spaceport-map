@@ -1055,13 +1055,19 @@ def build_override_vmdls(base_info_by_hash: dict, mi: dict, mat_hash_by_path: di
     return ov_targets
 
 
+# Radar (MapInfoConfig_Dam) extents - used ONLY to crop the radar luma to the bake window
+RADAR_X0, RADAR_XS = 358155.7 - 81086.305, 2.0 * 81086.305
+RADAR_Y0, RADAR_YS = -750191.75 - 80988.5, 2.0 * 80988.5
+BAKE_HALF = 16000.0   # terrain bake/UV window = playable square (was the whole 58k-u radar map)
+
+
 def _bake_hd_zerodam_terrain_textures(kept_tiles, uv_x0, uv_x_span, uv_y0, uv_y_span):
     """Bake rich 2048x2048 HD albedo + normal map from extracted UE4 HD Zero Dam terrain tiles (never MS23_Dam_4K_Mip1.png or normal_flat.png)."""
     tex_src_dir = EXTRACTED / "terrain_tex"
     out_c = MAT_C / "t" / "terrain_zero_dam_c.png"
     out_n = MAT_C / "t" / "terrain_zero_dam_n.png"
     out_c.parent.mkdir(parents=True, exist_ok=True)
-    N = 2048
+    N = 4096
 
     H_grid = np.full((N, N), -17000.0, dtype=np.float32)
     for t in kept_tiles:
@@ -1086,7 +1092,11 @@ def _bake_hd_zerodam_terrain_textures(kept_tiles, uv_x0, uv_x_span, uv_y0, uv_y_
     radar_src = EXTRACTED / "radar_raw" / "Dam" / "MS23_Dam_4K_Mip1.png"
     if radar_src.exists():
         with Image.open(radar_src) as rim:
-            luma = np.asarray(rim.convert("L").resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
+            r_im = rim.convert("L")
+            Wr, Hr = r_im.size
+            box = (int((uv_x0 - RADAR_X0) / RADAR_XS * Wr), int((uv_y0 - RADAR_Y0) / RADAR_YS * Hr),
+                   int((uv_x0 + uv_x_span - RADAR_X0) / RADAR_XS * Wr), int((uv_y0 + uv_y_span - RADAR_Y0) / RADAR_YS * Hr))
+            luma = np.asarray(r_im.crop(box).resize((N, N), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
     else:
         luma = np.full((N, N), 0.19, dtype=np.float32)
 
@@ -1100,18 +1110,18 @@ def _bake_hd_zerodam_terrain_textures(kept_tiles, uv_x0, uv_x_span, uv_y0, uv_y_
         rep = N // tile_size
         return np.tile(arr, (rep, rep, 1))
 
-    grass_c = load_tiled("T_Terrain_Grass_11_HD_C_17.png", 64, (98, 86, 57))
-    grass_n = load_tiled("T_Terrain_Grass_11_HD_N_49.png", 64, (128, 128, 255))
-    dry_grass_c = load_tiled("T_Terrain_Grass_10_HD_C_16.png", 64, (106, 90, 64))
-    dry_grass_n = load_tiled("T_Terrain_Grass_10_HD_N_48.png", 64, (128, 128, 255))
-    soil_c = load_tiled("T_Terrain_Soil_15_HD_C_13.png", 64, (151, 113, 85))
-    soil_n = load_tiled("T_Terrain_Soil_15_HD_N_45.png", 64, (128, 128, 255))
-    gravel_c = load_tiled("T_Terrain_Gravel_14B_HD_C_20.png", 64, (142, 114, 96))
-    gravel_n = load_tiled("T_Terrain_Gravel_14B_HD_N_52.png", 64, (128, 128, 255))
-    sand_gravel_c = load_tiled("T_Terrain_Gravel_16_HD_C_12.png", 64, (185, 147, 105))
-    sand_gravel_n = load_tiled("T_Terrain_Gravel_16_HD_N_44.png", 64, (128, 128, 255))
-    rock_c = load_tiled("T_Terrain_Rock_05_HD_C_9.png", 64, (125, 97, 76))
-    rock_n = load_tiled("T_Terrain_Rock_05_HD_N_41.png", 64, (128, 128, 255))
+    grass_c = load_tiled("T_Terrain_Grass_11_HD_C_17.png", N // 64, (98, 86, 57))
+    grass_n = load_tiled("T_Terrain_Grass_11_HD_N_49.png", N // 64, (128, 128, 255))
+    dry_grass_c = load_tiled("T_Terrain_Grass_10_HD_C_16.png", N // 64, (106, 90, 64))
+    dry_grass_n = load_tiled("T_Terrain_Grass_10_HD_N_48.png", N // 64, (128, 128, 255))
+    soil_c = load_tiled("T_Terrain_Soil_15_HD_C_13.png", N // 64, (151, 113, 85))
+    soil_n = load_tiled("T_Terrain_Soil_15_HD_N_45.png", N // 64, (128, 128, 255))
+    gravel_c = load_tiled("T_Terrain_Gravel_14B_HD_C_20.png", N // 64, (142, 114, 96))
+    gravel_n = load_tiled("T_Terrain_Gravel_14B_HD_N_52.png", N // 64, (128, 128, 255))
+    sand_gravel_c = load_tiled("T_Terrain_Gravel_16_HD_C_12.png", N // 64, (185, 147, 105))
+    sand_gravel_n = load_tiled("T_Terrain_Gravel_16_HD_N_44.png", N // 64, (128, 128, 255))
+    rock_c = load_tiled("T_Terrain_Rock_05_HD_C_9.png", N // 64, (125, 97, 76))
+    rock_n = load_tiled("T_Terrain_Rock_05_HD_N_41.png", N // 64, (128, 128, 255))
 
     def smoothstep(e0, e1, x):
         t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
@@ -1149,8 +1159,8 @@ def build_terrain_models():
 
     # Verified exact MapInfoConfig_Dam.uasset bounds for MS23_Dam_4K_Mip1.png:
     # WorldCenter=(358155.7, -750191.75), WorldExtent=(81086.305, 80988.5)
-    uv_x0, uv_x_span = 358155.7 - 81086.305, 2.0 * 81086.305
-    uv_y0, uv_y_span = -750191.75 - 80988.5, 2.0 * 80988.5
+    uv_x0, uv_x_span = (-BAKE_HALF - OX) / SCALE, 2.0 * BAKE_HALF / SCALE
+    uv_y0, uv_y_span = (OY - BAKE_HALF) / SCALE, 2.0 * BAKE_HALF / SCALE
 
     tile_files = sorted((EXTRACTED / "terrain_tiles").glob("*.json"))
     # Keep ONLY tiles overlapping CS2 safe bounds [-15950, +15950]
@@ -1363,6 +1373,11 @@ def build_terrain_models():
         terrain_vmdls.append(str(vmdl_p))
         terrain_manifest.append({"name": cname, "model": f"models/df_zd_terrain/{cname}.vmdl", "origin": chunk_cs2, "tris": tri_cnt, "tiles": len(tlist)})
 
+    import zd_river_water
+    river_vmat, river_vmdl, river_entry = zd_river_water.build(EXTRACTED, TER_DIR, ROOT)
+    terrain_vmdls.append(river_vmdl)
+    terrain_manifest.append(river_entry)
+
     keep_names = {x["name"] for x in terrain_manifest}
     for d in (TER_DIR, GAME / "models" / "df_zd_terrain"):
         if d.is_dir():
@@ -1374,7 +1389,7 @@ def build_terrain_models():
 
     (EXTRACTED / "terrain_chunks_manifest.json").write_text(json.dumps(terrain_manifest, indent=2), encoding="utf-8")
     print(f"Built {len(terrain_vmdls)} Zero Dam terrain chunks ({sum(x['tiles'] for x in terrain_manifest)} tiles, {sum(x['tris'] for x in terrain_manifest):,} tris)", flush=True)
-    return [str(ter_vmat)] + terrain_vmdls
+    return [river_vmat, str(ter_vmat)] + terrain_vmdls
 
 
 def _compute_door_hinge_transform(pts_cs2: np.ndarray) -> tuple[np.ndarray, float]:

@@ -141,7 +141,7 @@ BP_TO_CONTAINER_ID = {
     "bp_interactor_singleitemcontainer_agitatinglorry_c": "safe_code",
     "bp_interact_shoppingbag_c": "travel_bag",
     "bp_interact_nest_c": "bird_nest",
-    "bp_interact_welllid_c": "wilderness_crate",
+    "bp_interact_welllid_c": "well_lid",
 }
 
 HIGH_VALUE_CONTAINERS = {"safe_code", "server_rack", "aviation_crate", "luxury_suitcase", "flight_case", "medical_kit", "computer_case"}
@@ -862,6 +862,7 @@ def export_gameplay_specs():
         "vending_machine": ([-22.5, -15.3, 0.0], [22.5, 15.3, 67.29]),
         "waste_container": ([-85.76, -60.25, 0.05], [85.76, 60.25, 119.54]),
         "wilderness_crate": ([-18.39, -14.78, 0.0], [18.39, 14.78, 14.4]),
+        "well_lid": ([-18.0, -18.0, 0.0], [18.0, 18.0, 9.11]),
     }
     cont_rot_mats = [_cs2_qangle_mat(c["ang"][0], c["ang"][1], c["ang"][2]) for c in containers]
     cont_pos_arrs = [np.asarray(c["pos"], dtype=np.float64) for c in containers]
@@ -1114,7 +1115,7 @@ def main():
     decal_stripped = 0
     dup_skipped = 0
 
-    SKIP_NAME_SUBSTRS = ("fogbox", "sm_emissive_plane", "_collider")
+    SKIP_NAME_SUBSTRS = ("fogbox", "sm_emissive_plane", "_collider", "dammain_collision_", "metal_09_gray_06")
     LAYER_PRIORITY = {
         "BigMeshGroup": 5,
         "MidMeshGroup": 5,
@@ -1270,10 +1271,10 @@ def main():
                         continue
                 if layer == "Grass":
                     grass_seen += 1
-                    # Keep ~18k lush grass clusters (1 in 6, 1.3x scale) -> 6x faster compile & 200+ FPS!
-                    if (grass_seen % 6) != 0:
+                    # Keep 1 in 3 grass clusters (~36.6k, 1.15x scale) -> total props ~121k (< 131072 cap)
+                    if (grass_seen % 3) != 0:
                         continue
-                    scl = [round(s * 1.30, 4) for s in scl]
+                    scl = [round(s * 1.15, 4) for s in scl]
             ang = ue_to_cs2_ang(f["rot"])
             if not rotated_verts_in_bounds(info["hash"], model_aabbs.get(info["hash"]), pos, ang, scl, MAX_COORD):
                 oob_skipped += 1
@@ -1349,6 +1350,8 @@ def main():
                 continue
 
             at_lo = ia.get("actorType", "").lower()
+            if at_lo.startswith("bp_breakable_glass"):  # emitted as breakable prop_physics (3c) instead
+                continue
             comp_lo = ia.get("comp", "").lower()
             nm_lo = info["name"].lower()
             is_frame = ("frame" in comp_lo) or ("frame" in nm_lo)
@@ -1410,9 +1413,9 @@ def main():
         '\t\t\t\tm_flExposureBiasShadows = 0.25\n'
         '\t\t\t\tm_flExposureBiasHighlights = 0.0\n'
         '\t\t\t\tm_flMinShadowLum = 0.0\n'
-        '\t\t\t\tm_flMaxShadowLum = 0.0\n'
-        '\t\t\t\tm_flMinHighlightLum = 0.0\n'
-        '\t\t\t\tm_flMaxHighlightLum = 0.0\n'
+        '\t\t\t\tm_flMaxShadowLum = 0.5\n'
+        '\t\t\t\tm_flMinHighlightLum = 2.0\n'
+        '\t\t\t\tm_flMaxHighlightLum = 8.0\n'
         '\t\t\t}\n'
         '\t\t},\n'
         '\t\t{\n'
@@ -1425,11 +1428,11 @@ def main():
         '\t\t\t{\n'
         '\t\t\t\tm_blendMode = "BLOOM_BLEND_SCREEN"\n'
         '\t\t\t\tm_flBloomStrength = 0.03\n'
-        '\t\t\t\tm_flScreenBloomStrength = 1.0\n'
+        '\t\t\t\tm_flScreenBloomStrength = 0.03\n'
         '\t\t\t\tm_flBlurBloomStrength = 0.0\n'
         '\t\t\t\tm_flBloomThreshold = 1.15\n'
-        '\t\t\t\tm_flBloomThresholdWidth = 1.0\n'
-        '\t\t\t\tm_flSkyboxBloomStrength = 1.0\n'
+        '\t\t\t\tm_flBloomThresholdWidth = 1.5\n'
+        '\t\t\t\tm_flSkyboxBloomStrength = 0.5\n'
         '\t\t\t\tm_flBloomStartValue = 1.0\n'
         '\t\t\t\tm_flComputeBloomStrength = 0.03\n'
         '\t\t\t\tm_flComputeBloomThreshold = 1.15\n'
@@ -1738,7 +1741,10 @@ def main():
     ter_added = 0
     for tc in ter_man:
         if tc["name"] in compiled_terrain and in_bounds_cs2(tc["origin"]):
-            add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True, in_cubemap=True, vis_occluder=True)
+            if tc.get("water"):
+                add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], False, tc["name"], bake_light=False, cast_shadow=False, in_cubemap=False, vis_occluder=False)
+            else:
+                add_prop_static(tc["model"], tc["origin"], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], True, tc["name"], bake_light=True, cast_shadow=True, in_cubemap=True, vis_occluder=True)
             ter_added += 1
 
     # 2. Add all Zero Dam static props, foliage & interactors (MVTX TEXCOORD1-verified bakelighting="1" capped <=1900 & <=4.2M tris, visoccluder="1" on large opaque shells, disablemerging="false")
@@ -2440,6 +2446,37 @@ def main():
         doors_added += 1
     print(f"Added authentic flush prop_door_rotating doors: {doors_added}", flush=True)
 
+    # 3c. Breakable building glass: BP_Breakable_Glass_* -> Voronoi-breakable prop_physics (same recipe as Spaceport sp_win_*)
+    #     extracted/breakable_glass.json (extract_breakable_glass_json.py) + models via build_zerodam_glass.py (rows carry "model")
+    glass_added = 0
+    glass_path = EXTRACTED / "breakable_glass.json"
+    if glass_path.exists():
+        import zd_glass_common as _zgc
+        for g in json.loads(glass_path.read_text(encoding="utf-8")):
+            if not g.get("model"):
+                continue
+            gpos = ue_to_cs2_pos(g["pos"])
+            if not in_bounds_cs2(gpos):
+                continue
+            gang, _gn = _zgc.pane_qangle_cs2(g["rot"])  # normalised UE rotator -> CS2 QAngle (model +X = glass normal)
+            add_point_entity(
+                "prop_physics",
+                gpos,
+                gang,
+                {
+                    "targetname": f"zd_glass_{glass_added}",
+                    "model": f"models/df_glass/{g['model']}.vmdl",
+                    "spawnflags": "1032",
+                    "health": "1",
+                    "minhealthdmg": "0",
+                    "nodamageforces": "1",
+                    "disableshadows": "0",
+                },
+                f"glass_{glass_added}",
+            )
+            glass_added += 1
+    print(f"Added breakable glass prop_physics panes: {glass_added}", flush=True)
+
     # 4. Add CS2 native spawns (16 CT + 16 T) so map loads cleanly even without plugins
     for si, sp in enumerate(spawns[:32]):
         proto_sp = spawn_proto_ct if (si % 2 == 0 and spawn_proto_ct is not None) else (spawn_proto_t or spawn_proto_ct)
@@ -2581,6 +2618,14 @@ def main():
     if zip_compile_targets and not args.no_compile:
         subprocess.run([str(RC_EXE), "-game", str(GAME), "-nop4", "-f"] + zip_compile_targets, env=rc_env, check=True)
         print(f"Compiled {len(zip_compile_targets) - 2} visible Zero Dam zipline cable models!", flush=True)
+
+    # 5f. Swimmable river rectangles: df_water_rect_<hx>_<hy>_<depth>_<n>
+    wrects_path = EXTRACTED / "water_swim_rects.json"
+    if wrects_path.exists():
+        for wi, wr in enumerate(json.loads(wrects_path.read_text(encoding="utf-8-sig"))):
+            tn = f"df_water_rect_{wr['hx']:.1f}_{wr['hy']:.1f}_{wr['depth']:.1f}_{wi}"
+            add_point_entity("info_target", [wr["cx"], wr["cy"], wr["surface_z"]], [0.0, 0.0, 0.0], {"targetname": tn}, f"df_wrect_{wi}")
+            meta_counts["water_rect"] += 1
 
     print(f"Embedded VMAP gameplay metadata info_target entities: {dict(meta_counts)} | lights={lights_added}", flush=True)
 

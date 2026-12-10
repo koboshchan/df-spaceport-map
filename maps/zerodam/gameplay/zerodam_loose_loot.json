@@ -2,11 +2,11 @@
   "hoa": [
     {
       "pos": [
-        8112.82,
-        4816.74,
-        90.27
+        8071.04,
+        4914.24,
+        133.03
       ],
-      "yaw": 122.0,
+      "yaw": 32.0,
       "label": "zd_hoa_18"
     },
     {
@@ -483,56 +483,56 @@
   "safe": [
     {
       "pos": [
-        8129.78,
-        4827.34,
-        90.27
+        8081.64,
+        4897.28,
+        133.03
       ],
-      "yaw": 122.0,
+      "yaw": 32.0,
       "label": "zd_safe_code_18"
     },
     {
       "pos": [
-        2086.23,
-        406.27,
-        1.7
+        2058.1,
+        326.1,
+        46.69
       ],
-      "yaw": 250.043,
+      "yaw": 160.032,
       "label": "zd_safe_code_209"
     },
     {
       "pos": [
-        -7675.08,
-        7206.79,
-        11.71
+        -7703.39,
+        7126.73,
+        54.41
       ],
-      "yaw": 247.94,
+      "yaw": 157.94,
       "label": "zd_safe_code_232"
     },
     {
       "pos": [
-        -7636.91,
-        4282.06,
-        -21.46
+        -7611.33,
+        4201.09,
+        21.31
       ],
-      "yaw": 285.0,
+      "yaw": 195.0,
       "label": "zd_safe_code_260"
     },
     {
       "pos": [
-        -8716.1,
-        3419.82,
-        24.68
+        -8794.58,
+        3452.24,
+        67.45
       ],
-      "yaw": 155.014,
+      "yaw": 65.014,
       "label": "zd_safe_code_261"
     },
     {
       "pos": [
-        -10167.66,
-        4738.45,
-        -21.28
+        -10092.45,
+        4777.9,
+        21.29
       ],
-      "yaw": 25.005,
+      "yaw": 295.005,
       "label": "zd_safe_code_262"
     }
   ],
@@ -616,7 +616,7 @@
         85.1
       ],
       "yaw": 160.0,
-      "label": "zd_wilderness_crate_8"
+      "label": "zd_well_lid_8"
     },
     {
       "pos": [
@@ -670,7 +670,7 @@
         1131.76
       ],
       "yaw": 67.5,
-      "label": "zd_wilderness_crate_16"
+      "label": "zd_well_lid_16"
     },
     {
       "pos": [
@@ -994,7 +994,7 @@
         85.46
       ],
       "yaw": 160.0,
-      "label": "zd_wilderness_crate_58"
+      "label": "zd_well_lid_58"
     },
     {
       "pos": [
@@ -1003,7 +1003,7 @@
         85.1
       ],
       "yaw": 150.0,
-      "label": "zd_wilderness_crate_59"
+      "label": "zd_well_lid_59"
     },
     {
       "pos": [
@@ -1084,7 +1084,7 @@
         85.46
       ],
       "yaw": 160.0,
-      "label": "zd_wilderness_crate_69"
+      "label": "zd_well_lid_69"
     },
     {
       "pos": [
@@ -1093,7 +1093,7 @@
         85.46
       ],
       "yaw": 180.0,
-      "label": "zd_wilderness_crate_70"
+      "label": "zd_well_lid_70"
     },
     {
       "pos": [
@@ -1201,7 +1201,7 @@
         1137.3
       ],
       "yaw": 180.0,
-      "label": "zd_wilderness_crate_86"
+      "label": "zd_well_lid_86"
     },
     {
       "pos": [
@@ -1210,7 +1210,7 @@
         1130.24
       ],
       "yaw": 180.0,
-      "label": "zd_wilderness_crate_87"
+      "label": "zd_well_lid_87"
     },
     {
       "pos": [
@@ -1840,7 +1840,7 @@
         85.1
       ],
       "yaw": 180.0,
-      "label": "zd_wilderness_crate_186"
+      "label": "zd_well_lid_186"
     },
     {
       "pos": [
@@ -2182,7 +2182,7 @@
         -27.66
       ],
       "yaw": 180.0,
-      "label": "zd_wilderness_crate_233"
+      "label": "zd_well_lid_233"
     },
     {
       "pos": [

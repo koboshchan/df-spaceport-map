@@ -4129,6 +4129,76 @@ else if (mode == "extract-doors-vehicles")
 
     Console.WriteLine($"DONE extract-doors-vehicles (ZD) in {sw.Elapsed.TotalSeconds:F1}s | doorBPs={doorCatalogOut.Count} | interactor_meshes={interactorOut.Count} | newMeshes={mOk}/{toExport.Count} (err={mErr}) | newMats={recOk}/{missingMatList.Count} | newTex={ntOk}/{toDecodeTex.Count}");
 }
+else if (mode == "export-mesh-list")
+{
+    // usage: export-mesh-list <file.json: ["DeltaForce/Content/.../X.X", ...]>   (exports GLB + meta.json + mesh_index entry for each static mesh)
+    string assetsDir = Path.Combine(outRoot, "assets");
+    string meshDir = Path.Combine(assetsDir, "meshes");
+    static string Hash16EL(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s.ToLowerInvariant()))).ToLowerInvariant()[..16];
+    static string? NormEL(string? p)
+    {
+        if (string.IsNullOrWhiteSpace(p) || p.Trim().Equals("None", StringComparison.OrdinalIgnoreCase)) return null;
+        p = p.Trim();
+        if (p.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) return "DeltaForce/Content/" + p[6..];
+        if (p.StartsWith("Game/", StringComparison.OrdinalIgnoreCase)) return "DeltaForce/Content/" + p[5..];
+        if (p.StartsWith("/Engine/", StringComparison.OrdinalIgnoreCase)) return "Engine/Content/" + p[8..];
+        return p;
+    }
+    var listPaths = JsonConvert.DeserializeObject<List<string>>(File.ReadAllText(args[1])) ?? new List<string>();
+    var idxAll = JsonConvert.DeserializeObject<Dictionary<string, JObject>>(File.ReadAllText(Path.Combine(assetsDir, "mesh_index.json"))) ?? new(StringComparer.OrdinalIgnoreCase);
+    var exportOpts2 = new ExportOptions(meshFormat: EMeshFormat.Gltf2, meshQuality: EMeshQuality.Highest, exportMaterials: false, socketFormat: ESocketFormat.None, includeDisabledMeshSections: true);
+    foreach (var mpath in listPaths)
+    {
+        string h = Hash16EL(mpath);
+        string mdir = Path.Combine(meshDir, h);
+        Directory.CreateDirectory(mdir);
+        string pkgPath = mpath.Contains('.') ? mpath[..mpath.LastIndexOf('.')] : mpath;
+        if (!pkgPath.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)) pkgPath += ".uasset";
+        if (!provider.Files.ContainsKey(pkgPath)) { Console.WriteLine($"MISSING pkg {pkgPath}"); continue; }
+        var pkg = provider.LoadPackage(pkgPath);
+        var sm = pkg.GetExports().OfType<UStaticMesh>().FirstOrDefault();
+        if (sm == null) { Console.WriteLine($"NOT A STATICMESH {pkgPath}"); continue; }
+        string glbOut = Path.Combine(mdir, h + ".glb");
+        using (var dto = new StaticMeshDto(sm, exportOpts2))
+            foreach (var f in new GltfMeshFormat().BuildStaticMesh(sm.Name, sm.GetPathName(), exportOpts2, dto))
+                if (f.Extension.Equals("glb", StringComparison.OrdinalIgnoreCase)) { File.WriteAllBytes(glbOut, f.Data); break; }
+        var matSlots = new List<object>();
+        if (sm.StaticMaterials != null)
+            for (int si = 0; si < sm.StaticMaterials.Length; si++)
+            {
+                var s = sm.StaticMaterials[si];
+                var mp2 = NormEL(s.MaterialInterface?.ResolvedObject?.GetPathName());
+                matSlots.Add(new { slot = si, name = s.MaterialSlotName?.Text ?? $"slot_{si}", material = mp2 });
+            }
+        object? physMeta = null;
+        if (sm.BodySetup != null && !sm.BodySetup.IsNull)
+        {
+            try
+            {
+                var bs = sm.BodySetup.Load<UBodySetup>();
+                if (bs != null)
+                {
+                    var boxes = new List<object>(); var spheres = new List<object>(); var sphyls = new List<object>(); var convexes = new List<object>();
+                    var ag = bs.AggGeom;
+                    if (ag?.BoxElems != null) foreach (var b in ag.BoxElems) boxes.Add(new { center = new[] { b.Center.X, b.Center.Y, b.Center.Z }, rotation = new[] { b.Rotation.Pitch, b.Rotation.Yaw, b.Rotation.Roll }, x = b.X, y = b.Y, z = b.Z });
+                    if (ag?.SphereElems != null) foreach (var sp in ag.SphereElems) spheres.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, radius = sp.Radius });
+                    if (ag?.SphylElems != null) foreach (var sp in ag.SphylElems) sphyls.Add(new { center = new[] { sp.Center.X, sp.Center.Y, sp.Center.Z }, rotation = new[] { sp.Rotation.Pitch, sp.Rotation.Yaw, sp.Rotation.Roll }, radius = sp.Radius, length = sp.Length });
+                    if (ag?.ConvexElems != null) foreach (var cv in ag.ConvexElems) if (cv.VertexData != null && cv.VertexData.Length >= 4) convexes.Add(new { verts = cv.VertexData.Select(v => new[] { v.X, v.Y, v.Z }).ToList() });
+                    string tf = bs.TryGetValue(out FName tfName, "CollisionTraceFlag") ? tfName.Text : "UNSET_DEFAULT";
+                    physMeta = new { traceFlag = tf, hasPhysxObj = false, boxes, spheres, sphyls, convexes };
+                }
+            }
+            catch { }
+        }
+        var rd = sm.RenderData;
+        int lod0Tris = (rd?.LODs != null && rd.LODs.Length > 0 && rd.LODs[0].IndexBuffer != null) ? rd.LODs[0].IndexBuffer.Length / 3 : 0;
+        File.WriteAllText(Path.Combine(mdir, "meta.json"), JsonConvert.SerializeObject(new { hash = h, meshPath = mpath, pkgPath, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, materials = matSlots, physics = physMeta }, Formatting.Indented));
+        idxAll[mpath] = JObject.FromObject(new { hash = h, name = sm.Name, hasGlb = File.Exists(glbOut), lod0Tris, slots = matSlots.Count });
+        Console.WriteLine($"EXPORTED {mpath} -> {h} tris={lod0Tris} slots={matSlots.Count}");
+        foreach (dynamic ms in matSlots) Console.WriteLine($"  slot {ms.slot} {ms.name} {ms.material}");
+    }
+    File.WriteAllText(Path.Combine(assetsDir, "mesh_index.json"), JsonConvert.SerializeObject(idxAll, Formatting.Indented));
+}
 else if (mode == "extract-lights")
 {
     var sw = Stopwatch.StartNew();

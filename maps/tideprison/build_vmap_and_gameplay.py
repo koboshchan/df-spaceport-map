@@ -89,7 +89,7 @@ BP_TO_CONTAINER_ID = {
     "bp_interactor_singleitemcontainer_agitatinglorry_c": "safe_code",
     "bp_interact_shoppingbag_c": "travel_bag",
     "bp_interact_nest_c": "bird_nest",
-    "bp_interact_welllid_c": "wilderness_crate",
+    "bp_interact_welllid_c": "well_lid",
     "bp_interact_smallsafebox_c": "safe_code",
     "bp_interactor_singleitemcontainer_deltashell_c": "tactical_supply_box",
 }
@@ -949,6 +949,7 @@ def export_gameplay_specs():
         "tool_cabinet_b": ([-20.39, -11.76, -0.22], [20.39, 11.76, 43.51]),
         "travel_bag": ([-0.93, -4.13, -0.26], [1.81, 3.71, 6.27]),
         "wilderness_crate": ([-18.39, -14.78, 0.0], [18.39, 14.78, 14.4]),
+        "well_lid": ([-18.0, -18.0, 0.0], [18.0, 18.0, 9.11]),
     }
 
     def get_container_bounds(cid: str):

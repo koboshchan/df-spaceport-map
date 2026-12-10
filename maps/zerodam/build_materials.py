@@ -189,11 +189,19 @@ def load_tiled_f32(
         tile_y = tile_x
     try:
         with Image.open(p) as im:
-            arr = np.asarray(im.convert("RGBA"), dtype=np.float32) / 255.0
+            im = im.convert("RGBA")
+            im.load()
     except Exception:
         return None
-    h, w, _ = arr.shape
     th, tw = out_hw
+    # PREFILTER: one UV tile spans tw/tile_x output px -> box-reduce source to that size first (kills aliasing)
+    ttw = max(2, int(round(tw / max(abs(float(tile_x)), 1e-3))))
+    tth = max(2, int(round(th / max(abs(float(tile_y)), 1e-3))))
+    if ttw < im.size[0] or tth < im.size[1]:
+        nsz = (min(ttw, im.size[0]), min(tth, im.size[1]))
+        im = Image.merge("RGBA", [b.resize(nsz, Image.Resampling.BOX) for b in im.split()])
+    arr = np.asarray(im, dtype=np.float32) / 255.0
+    h, w, _ = arr.shape
     ys = (np.linspace(0.0, float(tile_y), th, endpoint=False) % 1.0) * h
     xs = (np.linspace(0.0, float(tile_x), tw, endpoint=False) % 1.0) * w
     y0 = np.floor(ys).astype(np.int32) % h

@@ -82,7 +82,7 @@
       ]
     },
     "BP_Interact_WellLid_C": {
-      "container_id": "wilderness_crate",
+      "container_id": "well_lid",
       "rloc": [
         0.0,
         0.0,
@@ -516,14 +516,14 @@
     "BP_Interactor_SingleItemContainer_AgitatingLorry_C": {
       "container_id": "safe_code",
       "rloc": [
-        0.0,
-        0.0,
-        0.0
+        -341.2,
+        116.0,
+        118.8
       ],
       "rrot": [
         0.0,
-        0.0,
-        -0.0
+        90.0,
+        0.0
       ],
       "rscale": [
         1.0,
@@ -566,6 +566,23 @@
       ],
       "z_offset": 0.22,
       "reason": "Bottom-origin model (Z=0 at base): clamp upright (pitch=0, roll=0) so extreme UE leaned/wreckage rolls (-50..-90 deg) do not clip halfway underground."
+    },
+    "well_lid": {
+      "clamp_upright": true,
+      "max_tilt_deg": 0.0,
+      "front_axis_cs2": "+X",
+      "bounds_min": [
+        -18.0,
+        -18.0,
+        0.0
+      ],
+      "bounds_max": [
+        18.0,
+        18.0,
+        9.11
+      ],
+      "z_offset": 0.0,
+      "reason": "Flush ground manhole cover (props_collect_box_699, 100cm dia): keep flat."
     },
     "wilderness_crate": {
       "clamp_upright": false,

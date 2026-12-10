@@ -130,5 +130,17 @@
     ],
     "tris": 1664,
     "tiles": 3
+  },
+  {
+    "name": "terrain_river_water",
+    "model": "models/df_zd_terrain/terrain_river_water.vmdl",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tris": 564,
+    "tiles": 282,
+    "water": true
   }
 ]
